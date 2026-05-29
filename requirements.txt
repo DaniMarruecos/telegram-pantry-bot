@@ -1,0 +1,7 @@
+# Dependencias de ejecución del bot (se instalan al empezar a construir).
+python-telegram-bot>=21,<22
+openai>=1.0
+APScheduler>=3.10,<4
+
+# Desarrollo
+pytest>=8

@@ -5,8 +5,10 @@
 
 ## 1. Antes de empezar (siempre)
 
-1. Lee `progress/current.md` — estado de la última sesión.
-2. Si vas a tocar código, lee la fila relevante del mapa (§2) antes de escribir.
+1. Lee `progress/current.md` — estado vivo del proyecto: qué existe y qué viene.
+2. **No leas `src/` ni `tests/` en el arranque.** Lee solo el fichero que la tarea
+   concreta necesite, cuando lo necesite. La orientación viene de `current.md`, no
+   de recorrer el código.
 
 ## 2. Mapa del repositorio
 
@@ -14,8 +16,8 @@
 |-------------------------|-------------------------------------------------------|---------------|
 | `producto.md`           | Qué hace el bot y para quién (visión, funcionalidades) | Para entender el porqué de una feature |
 | `tecnico.md`            | Stack, arquitectura, flujos, esquema de BD. **Manda.** | Antes de implementar cualquier cosa |
-| `progress/current.md`   | Estado de la sesión actual                            | Siempre, al empezar |
-| `progress/history.md`   | Bitácora append-only de sesiones pasadas              | Si necesitas contexto histórico |
+| `progress/current.md`   | Foto viva: qué hay construido, qué viene. Actualízalo al cerrar; nunca lo vacíes. | Siempre, al empezar |
+| `progress/history.md`   | Bitácora append-only de sesiones pasadas              | Solo si necesitas contexto histórico concreto |
 | `docs/conventions.md`   | Estilo, nombres, estructura de ficheros, errores      | Antes de escribir código |
 | `docs/verification.md`  | Qué cuenta como "correcto" y cómo testear (LLM stub)  | Antes de declarar algo hecho |
 | `tests/`                | Tests automáticos (deterministas, LLM stubbeado)      | Para verificar |
@@ -35,8 +37,9 @@ limpio, etc.). Las de proceso:
 ## 4. Cierre de sesión
 
 1. Tests en verde (el hook lo verifica al editar; confírmalo a mano si hace falta).
-2. Mueve el resumen de `progress/current.md` al final de `progress/history.md`.
-3. Deja `progress/current.md` con la plantilla limpia.
+2. Añade el resumen de la feature al final de `progress/history.md`.
+3. **Actualiza** `progress/current.md`: qué existe ahora, qué viene, decisiones relevantes.
+   No lo vacíes — es el único fichero que leerá la próxima sesión al arrancar.
 4. Sin `print()` de debug, sin TODOs sin contexto, sin ficheros temporales.
 
 ## 5. Cuándo escalar a subagentes (tripwire)

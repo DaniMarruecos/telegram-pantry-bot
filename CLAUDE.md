@@ -20,10 +20,13 @@ No esperes a que el usuario te diga "mira este archivo". El mapa ya te lo dice.
 
 - **Mientras trabajas, no al final**, vas anotando en `progress/current.md`: feature en
   curso, plan en 3-5 bullets, decisiones y bloqueos.
-- Al cerrar una feature, mueves el resumen a `progress/history.md` (append-only) y dejas
-  `progress/current.md` con la plantilla limpia.
+- Al cerrar una feature, **actualiza** `progress/current.md` (qué existe ahora, qué viene
+  a continuación) y añade el resumen al final de `progress/history.md` (append-only).
+- **Nunca vacíes `current.md`.** Contiene el estado vivo del proyecto; vaciarlo es
+  destruir lo que la siguiente sesión necesita para arrancar sin leer código.
 - El estado vive en disco, no en el chat. Una sesión nueva debe poder retomar leyendo
-  `progress/`, sin que el usuario re-explique nada.
+  `CLAUDE.md` + `AGENTS.md` + `progress/current.md`, sin tocar `src/` ni `tests/` hasta
+  que la tarea concreta lo requiera.
 
 ## Invariantes duros (no negociables — salen de `tecnico.md`)
 

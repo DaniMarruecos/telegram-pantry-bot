@@ -237,3 +237,31 @@ Bugs identificados y anotados en `current.md` (pendientes de corregir):
   decidir si guardar la fecha exacta o avisar que es estimación.
 
 Commit: `c507c16`.
+
+---
+
+## 2026-06-01 — Fase 4 paso 2: preparación del despliegue (puerto + persistencia + artefacto)
+
+Trabajo de despliegue para JustRunMy.App, todo lo que se puede hacer sin cuenta/panel.
+
+**Dos riesgos abiertos resueltos por investigación** (web oficial, no doc con SLA):
+- **Puerto HTTP:** la plataforma soporta bots de polling tal cual ("Polling works out of the
+  box; add HTTPS for webhooks"); su health-check es de recuperación de crashes, no de liveness
+  de puerto. **No hace falta** el mini-servidor HTTP de salud que se barajaba. Riesgo cerrado.
+- **Persistencia de la BD:** el disco persiste entre restarts ("Keep config, caches, and data
+  between restarts", feature "Files & disk"); la plataforma tiene concepto de volúmenes. El
+  redeploy exacto no está confirmado por la copy. Riesgo bajado de grave a bajo/gestionable.
+
+**Código:** `bot.py` ahora lee la ruta de la BD de `DB_PATH` (`_ruta_db`, default `casita.db`)
+para poder apuntarla al volumen persistente en prod sin tocar código. 2 tests en `test_bot.py`
+(default + override). `.env.example` documenta `DB_PATH`.
+
+**Tooling:** `scripts/build_deploy.py` genera `dist/casita-deploy.zip` con solo `src/` +
+`requirements.txt` de runtime (corta en el marcador `# Desarrollo`, deja pytest fuera). `dist/`
+a `.gitignore`. Comando de arranque: `python -m src.bot`.
+
+Suite: 151 verdes. Reviewer: APROBADO (cazó que el docstring de `build_deploy.py` omitía
+`DB_PATH`; corregido tras el review). Dictamen en `review_fase4-deploy-prep.md`.
+
+Pendiente (manual, ya sin código): subir el zip, configurar env vars + comando en el panel,
+apuntar `DB_PATH` al volumen, capturar `CHAT_ID`, smoke test desde el grupo.

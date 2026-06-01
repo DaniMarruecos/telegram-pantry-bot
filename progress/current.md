@@ -18,7 +18,8 @@
 | `scheduler.py` | `recopilar_alertas` + `arrancar_scheduler`: alertas diarias con APScheduler/JobQueue |
 | `bot.py` | Polling Telegram, filtro chat_id, arranca scheduler; punto de entrada con `main()` |
 
-**Tests:** 149 verdes. **Último cierre:** LOG_LEVEL configurable vía env var (Fase 4, paso 1).
+**Tests:** 151 verdes. **Último cierre:** preparación de despliegue — `DB_PATH` configurable
++ script de build del artefacto (Fase 4, paso 2).
 
 ## Interfaces clave (para no tener que abrir src/)
 
@@ -66,33 +67,37 @@ GestorEstado.limpiar(user_id: int) -> None
 - El scheduler se registra en la `JobQueue` de python-telegram-bot (APScheduler interno).
   `recopilar_alertas` es síncrona y se testa sin Telegram.
 - Zona horaria del scheduler: `Europe/Madrid` (ZoneInfo, built-in Python 3.9+).
-- Configuración de arranque en `.env` (ver `.env.example`): `TELEGRAM_TOKEN`, `CHAT_ID`, `OPENAI_API_KEY`.
+- Configuración de arranque en `.env` (ver `.env.example`): `TELEGRAM_TOKEN`, `CHAT_ID`,
+  `OPENAI_API_KEY`, `LOG_LEVEL`, `DB_PATH`.
+- **Despliegue con polling, sin puerto HTTP.** La plataforma soporta bots de polling tal cual
+  ("Polling works out of the box; add HTTPS for webhooks", justrunmy.app/telegram-bots); su
+  health-check es de recuperación de crashes, no de liveness de puerto. No hace falta servidor
+  HTTP de salud. (Evidencia: página de producto, no doc con SLA; confirmación dura = el deploy.)
+- **Ruta de la BD configurable vía `DB_PATH`** (`bot.py::_ruta_db`, default `casita.db`). El
+  disco de la plataforma persiste entre restarts ("Keep config, caches, and data between
+  restarts", feature "Files & disk"); para sobrevivir a redeploys hay que apuntar `DB_PATH` al
+  volumen persistente que indique el panel. Riesgo de persistencia: bajo y gestionable.
+- El artefacto de deploy se genera con `py scripts/build_deploy.py` → `dist/casita-deploy.zip`
+  (solo `src/` + `requirements.txt` runtime, sin pytest). `dist/` está en `.gitignore`.
 - LLM stubbeado en tests: nunca se llaman APIs reales.
 - Python real: lanzador `py` (3.14.3). Tests a mano: `.venv\Scripts\python.exe -m pytest -q`.
 
 
 ## Siguiente paso: Fase 4 — despliegue en JustRunMy.App
 
-**Investigación de plataforma (2026-06-01, web oficial justrunmy.app):**
-- Despliega por: Git push, imagen Docker, push a su registry, o **subir un .zip**
-  (auto-detecta Python y construye la imagen — la vía más simple, sin Git ni Docker).
-- Variables de entorno y **comando de arranque** se configuran en su **panel web**, no en
-  fichero → un `Procfile` puede no hacer falta; basta `requirements.txt` + comando en panel.
-- Plan gratis: 0.15 vCPU, 0.25 GB RAM, 0.3 GB disco, "always-on" (sin dormir).
-- ⚠️ **RIESGO ABIERTO (bloquea el diseño):** la plataforma está orientada a apps web con
-  **puerto HTTP expuesto**. El bot usa **polling** (no abre puerto). Si la plataforma hace
-  health-check contra el puerto, puede matar el proceso. SIN CONFIRMAR. Hay que verificarlo
-  antes de elegir artefacto: si exige puerto, añadir un mini-servidor HTTP de salud (un hilo
-  que responda 200) junto al polling. No improvisar (AGENTS.md §3).
+**Plataforma (justrunmy.app):** despliega por .zip (auto-detecta Python, sin Git/Docker — vía
+más simple), Git push o Docker. Env vars y comando de arranque en el panel web (no hace falta
+`Procfile`; basta `requirements.txt`). Plan gratis: 0.15 vCPU, 0.25 GB RAM, 0.3 GB disco,
+always-on. **Riesgo del puerto: resuelto** — polling sin puerto soportado (ver Decisiones).
 
-**Estado de artefactos:** `requirements.txt` y `.env.example` ya existen (claves:
-`TELEGRAM_TOKEN`, `CHAT_ID`, `OPENAI_API_KEY`). `openai` está en requirements pero no en el
-venv local (irrelevante para tests, necesario en prod).
+**Artefacto listo:** `dist/casita-deploy.zip` (regenerable con `py scripts/build_deploy.py`).
+Comando de arranque: `python -m src.bot`. `openai` está en requirements pero no en el venv
+local (irrelevante para tests, necesario en prod).
 
-**Tareas pendientes:**
-- Resolver el riesgo del puerto (verificar comportamiento de la plataforma o probar deploy).
-- Logging de producción: nivel configurable vía env var `LOG_LEVEL` (toca `bot.py` → es
-  feature con test + cierre por reviewer). Trabajo seguro y agnóstico de plataforma.
-- `chat_id`: averiguarlo una vez (p. ej. vía `@userinfobot` o getUpdates) y ponerlo en
-  `CHAT_ID` del `.env`. Decidido: hardcodear, no montar `/start` (cero código nuevo).
+**Tareas pendientes (manuales, sin código — requieren cuenta/panel):**
+- Subir el `.zip`; en el panel: comando `python -m src.bot` + env vars (`TELEGRAM_TOKEN`,
+  `CHAT_ID`, `OPENAI_API_KEY`, opcional `LOG_LEVEL`/`DB_PATH`).
+- Apuntar `DB_PATH` al volumen persistente que dé el panel (sobrevivir a redeploys).
+- `CHAT_ID`: averiguarlo una vez (`@userinfobot` o getUpdates). Decidido: hardcodear en env,
+  no montar `/start`.
 - Smoke test manual: mensaje desde el grupo, verificar respuesta del bot.

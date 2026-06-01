@@ -9,7 +9,7 @@ import pytest
 from unittest.mock import AsyncMock, MagicMock
 
 from src import db
-from src.bot import _handle_message
+from src.bot import _handle_message, _ruta_db
 
 
 @pytest.fixture
@@ -86,3 +86,15 @@ def test_log_level_debug_se_aplica(monkeypatch):
 def test_log_level_invalido_cae_a_info(monkeypatch):
     monkeypatch.setenv("LOG_LEVEL", "NONSENSE")
     assert _nivel_desde_env(os.getenv("LOG_LEVEL")) == logging.INFO
+
+
+# --- DB_PATH ------------------------------------------------------------------
+
+def test_db_path_default(monkeypatch):
+    monkeypatch.delenv("DB_PATH", raising=False)
+    assert _ruta_db() == "casita.db"
+
+
+def test_db_path_configurable(monkeypatch):
+    monkeypatch.setenv("DB_PATH", "/data/casita.db")
+    assert _ruta_db() == "/data/casita.db"

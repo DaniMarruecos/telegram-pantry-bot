@@ -23,6 +23,13 @@ from src.scheduler import arrancar_scheduler
 logger = logging.getLogger(__name__)
 
 
+def _ruta_db() -> str:
+    """Ruta del fichero SQLite. Configurable vía `DB_PATH` para apuntar a un
+    volumen persistente en producción (el panel de la plataforma da el punto de
+    montaje); por defecto `casita.db` en el directorio de trabajo."""
+    return os.getenv("DB_PATH", "casita.db")
+
+
 async def _handle_message(update: Update, context) -> None:
     """Handler único: texto → dispatcher → respuesta al chat."""
     # Defensa en profundidad: filters.Chat ya filtra en capa de Application.
@@ -51,7 +58,7 @@ def main() -> None:
         level=nivel,
     )
 
-    conn = db.conectar("casita.db")
+    conn = db.conectar(_ruta_db())
     db.init_db(conn)
     cliente_llm_inst = llm.crear_cliente()
 

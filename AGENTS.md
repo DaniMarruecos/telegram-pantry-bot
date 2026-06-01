@@ -6,9 +6,7 @@
 ## 1. Antes de empezar (siempre)
 
 1. Lee `progress/current.md` — estado vivo del proyecto: qué existe y qué viene.
-2. **No leas `src/` ni `tests/` en el arranque.** Lee solo el fichero que la tarea
-   concreta necesite, cuando lo necesite. La orientación viene de `current.md`, no
-   de recorrer el código.
+2. Si vas a tocar código, lee la fila relevante del mapa (§2) antes de escribir.
 
 ## 2. Mapa del repositorio
 
@@ -41,15 +39,26 @@ limpio, etc.). Las de proceso:
 3. **Actualiza** `progress/current.md`: qué existe ahora, qué viene, decisiones relevantes.
    No lo vacíes — es el único fichero que leerá la próxima sesión al arrancar.
 4. Sin `print()` de debug, sin TODOs sin contexto, sin ficheros temporales.
+5. **Stagea TODO** lo de la feature, incluidos los `progress/*` que acabas de tocar
+   (`git add`), y **lanza el subagente `reviewer`** (ver §5). Audita el `git diff --staged`
+   en frío. Si devuelve `BLOQUEADO`, arregla lo que señale y vuelve a lanzarlo. **No
+   commitees con un review en `BLOQUEADO`.** Es una puerta dura, no un consejo: el código que
+   tú escribiste y testeaste comparte tus puntos ciegos; el reviewer arranca sin ellos.
 
-## 5. Cuándo escalar a subagentes (tripwire)
+## 5. Subagentes
 
-Hoy NO usamos subagentes: el proyecto cabe en una ventana de contexto y lo construye una
-persona supervisando. La estructura líder/implementador/revisor resuelve el problema de
-*profundidad* (llenar el contexto), no el de *anchura* (más dominios). Añadir frigo,
-despensa, etc. es anchura → no la dispara.
+Usamos **un** subagente, y solo uno: el **`reviewer`** (`.claude/agents/reviewer.md`).
 
-**Añade subagentes solo cuando salte alguno de estos, no antes:**
+**Por qué este sí.** El resto de la estructura líder/implementador resuelve el problema de
+*profundidad* (llenar el contexto) o de *anchura* (más dominios), y ninguno de esos saltó
+todavía. Pero el reviewer resuelve un problema distinto, que **sí** se dio: cuando una misma
+sesión escribe el código *y* sus tests, ambos comparten el mismo punto ciego, los tests
+pasan en verde y el bug llega igual. Ahí no falta contexto ni dominio: falta un par de ojos
+**sin** el sesgo del autor. El reviewer arranca en frío y solo ve el diff. Por eso es
+obligatorio en el cierre (§4), no opcional.
+
+**El resto de subagentes sigue diferido.** No montes implementer ni estructura paralela hasta
+que salte alguno de estos tripwires:
 
 - Orientarte para una tarea típica te obliga a leer regularmente >5-6 ficheros antes de
   tocar código.
@@ -57,8 +66,6 @@ despensa, etc. es anchura → no la dispara.
 - Quieres trabajar dos features en paralelo.
 - Empiezas a dejar correr trabajo sin supervisarlo.
 
-**Cómo añadirlos (es aditivo, no reescribe nada):** crea `.claude/agents/implementer.md`
-y `.claude/agents/reviewer.md`, y haz que escriban resultados en `progress/impl_<x>.md` /
-`progress/review_<x>.md` devolviendo solo una línea de referencia (regla
-anti-teléfono-descompuesto). El sustrato que ya tienes (este mapa + `progress/` + `docs/`
-+ tests) es justo lo que esos subagentes necesitan para auto-orientarse en frío.
+**Regla anti-teléfono-descompuesto:** cualquier subagente escribe su resultado en
+`progress/<algo>_<x>.md` y devuelve solo la línea de referencia. El reviewer ya lo hace
+(`progress/review_<feature>.md` + veredicto `APROBADO`/`BLOQUEADO`).

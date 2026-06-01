@@ -25,8 +25,7 @@ No esperes a que el usuario te diga "mira este archivo". El mapa ya te lo dice.
 - **Nunca vacíes `current.md`.** Contiene el estado vivo del proyecto; vaciarlo es
   destruir lo que la siguiente sesión necesita para arrancar sin leer código.
 - El estado vive en disco, no en el chat. Una sesión nueva debe poder retomar leyendo
-  `CLAUDE.md` + `AGENTS.md` + `progress/current.md`, sin tocar `src/` ni `tests/` hasta
-  que la tarea concreta lo requiera.
+  `CLAUDE.md` + `AGENTS.md` + `progress/current.md`, sin que el usuario re-explique nada.
 
 ## Invariantes duros (no negociables — salen de `tecnico.md`)
 
@@ -47,10 +46,13 @@ antes de seguir. No declares nada "hecho" con tests en rojo.
 
 Para correr a mano: `.venv\Scripts\python.exe -m pytest -q`
 
-## Escalado a subagentes
+## Subagentes
 
-Hoy trabajas como un único agente; el codebase cabe en contexto. **No** uses la estructura
-líder/implementador/revisor todavía. El criterio para añadirla está escrito en
-`AGENTS.md` § "Cuándo escalar a subagentes". Mientras no salte un tripwire, si una tarea
-puntual es muy ruidosa puedes lanzar un subagente bajo demanda, pero no montes estructura
-permanente.
+Trabajas como un único agente para implementar; el codebase cabe en contexto. La **única**
+excepción es el subagente `reviewer`: en el cierre de sesión, antes de commitear, lo lanzas
+para que audite el diff en frío (ver `AGENTS.md` §4 y §5). Es obligatorio, no opcional —
+resuelve el punto ciego de escribir código y tests en la misma sesión.
+
+**No** montes el resto de la estructura líder/implementador todavía. El criterio para
+añadirla son los tripwires de `AGENTS.md` §5. Mientras no salte uno, si una tarea puntual es
+muy ruidosa puedes lanzar un subagente bajo demanda, pero no montes estructura permanente.

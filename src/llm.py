@@ -129,8 +129,12 @@ class ClienteLLM:
             "Clasifica el mensaje en una de estas intenciones: "
             "consultar_alimento, consultar_medicamento, anadir_alimento, "
             "anadir_medicamento, quitar, no_entendido. "
-            "Extrae también la entidad principal: nombre del alimento, síntoma, "
-            "o nombre del item. Si no hay entidad clara, usa null. "
+            "Extrae también la entidad principal. "
+            "Para consultar_medicamento, normaliza el síntoma a su forma más general "
+            "en una sola palabra (ej. 'dolor de cabeza' → 'dolor', "
+            "'fiebre alta' → 'fiebre', 'picor en los ojos' → 'alergia'). "
+            "Para el resto, extrae el nombre del alimento o item. "
+            "Si no hay entidad clara, usa null. "
             'Responde solo JSON: {"intencion": "<valor>", "entidad": "<valor o null>"}.'
         )
         datos = self._completar_json(sistema, mensaje)

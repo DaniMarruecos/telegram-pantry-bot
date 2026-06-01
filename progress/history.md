@@ -156,6 +156,28 @@ Pendiente: Fase 4 — despliegue en JustRunMy.App.
 
 ---
 
+## 2026-06-01 — Corrección de dos bugs post-Fase 3
+
+**Bug 1 — Búsqueda de medicamentos por síntoma** (`llm.py` → `analizar_mensaje`):
+el LLM extraía la frase literal ("dolor de cabeza") en vez del síntoma nuclear ("dolor"),
+haciendo que el `LIKE '%dolor de cabeza%'` no encontrara nada en `categorias`.
+Fix: se añadió al prompt la instrucción explícita de normalizar a una sola palabra en
+forma general (ej. 'dolor de cabeza' → 'dolor'). El reviewer bloqueó por falta de test del
+método `analizar_mensaje`; se añadieron 4 tests deterministas en `test_llm.py` (intención +
+entidad, intención desconocida normalizada, entidad vacía/null → None). El efecto semántico
+del prompt no se testea (depende del LLM real; calidad de prompt se evalúa a mano, ver
+`verification.md`).
+
+**Bug 2 — Fecha explícita al añadir alimento** (`handlers.py` → `iniciar_anadir_alimento`):
+se mostraba la fecha literal del usuario pero la BD almacena `hoy + ceil(días/30) meses`,
+creando inconsistencia en consultas posteriores.
+Fix: la confirmación ahora muestra `fechas.sumar_meses(hoy, meses)` — la fecha que el
+sistema calculará — en vez de la fecha original. Test actualizado en consecuencia.
+
+Suite: 146 verdes.
+
+---
+
 ## 2026-06-01 — Subagente reviewer + reconciliación de harness
 
 Identificado y cerrado un gap del harness: cuando una sesión escribe código y tests, ambos

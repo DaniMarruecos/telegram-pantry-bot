@@ -158,7 +158,7 @@ def test_anadir_alimento_con_fecha_guarda_directamente(conn, estado):
     )
     resp = handlers.iniciar_anadir_alimento(MSG_MERLUZA_FECHA, 1, estado, conn, llm, HOY)
     assert "Añadido" in resp
-    assert "15/08/2026" in resp
+    assert "01/09/2026" in resp  # hoy(01/06) + ceil(75días/30) = 3 meses → 01/09
     assert estado.get(1) is None
     filas = db.buscar_alimentos(conn, "merluza")
     assert len(filas) == 1 and filas[0]["cantidad"] == 2

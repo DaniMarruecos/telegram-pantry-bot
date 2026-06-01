@@ -18,7 +18,7 @@
 | `scheduler.py` | `recopilar_alertas` + `arrancar_scheduler`: alertas diarias con APScheduler/JobQueue |
 | `bot.py` | Polling Telegram, filtro chat_id, arranca scheduler; punto de entrada con `main()` |
 
-**Tests:** 142 verdes. **Último commit:** `c507c16` (reviewer + harness reconciliado).
+**Tests:** 146 verdes. **Último cierre:** corrección de 2 bugs post-Fase 3 (síntoma + fecha explícita).
 
 ## Interfaces clave (para no tener que abrir src/)
 
@@ -70,23 +70,8 @@ GestorEstado.limpiar(user_id: int) -> None
 - LLM stubbeado en tests: nunca se llaman APIs reales.
 - Python real: lanzador `py` (3.14.3). Tests a mano: `.venv\Scripts\python.exe -m pytest -q`.
 
-## Bugs conocidos (pendientes de corregir)
 
-- **Búsqueda medicamentos por síntoma** (`llm.py` → `analizar_mensaje`): el LLM extrae la
-  frase literal del usuario ("dolor de cabeza") en vez del síntoma nuclear ("dolor"). La SQL
-  hace `LIKE '%dolor de cabeza%'` sobre `categorias = "dolor,fiebre,inflamacion"` y no
-  encuentra nada. Fix: mejorar el prompt de `analizar_mensaje` para que normalice el síntoma
-  a su forma más general antes de devolverlo como entidad.
-
-- **Fecha alimento con fecha explícita** (`handlers.py` → `iniciar_anadir_alimento`): cuando
-  el usuario da una fecha exacta ("caduca 15/08/2026"), la confirmación muestra esa fecha
-  literal, pero en BD se guarda `fecha_congelacion = hoy` + una regla de N meses redondeada.
-  Las consultas posteriores muestran `hoy + N meses`, que puede diferir de la fecha dicha.
-  Fix: decidir si guardar la fecha exacta en BD o advertir al usuario que es una estimación.
-
-## Siguiente paso
-
-**Fase 4: despliegue en JustRunMy.App**
+## Siguiente paso: Fase 4 — despliegue en JustRunMy.App
 
 - Preparar `Procfile` o script de arranque compatible con la plataforma.
 - Ajustar logging para producción (nivel configurable vía env var `LOG_LEVEL`).

@@ -33,6 +33,31 @@ def test_clasificar_intencion_sin_campo(fake_openai):
     assert c.clasificar_intencion("hmm") == {"intencion": "no_entendido"}
 
 
+# --- analizar_mensaje -------------------------------------------------------
+
+def test_analizar_mensaje_intencion_y_entidad(fake_openai):
+    c = cliente(fake_openai, {"intencion": "consultar_medicamento", "entidad": "dolor"})
+    assert c.analizar_mensaje("¿tengo algo para el dolor de cabeza?") == {
+        "intencion": "consultar_medicamento",
+        "entidad": "dolor",
+    }
+
+
+def test_analizar_mensaje_intencion_desconocida_se_normaliza(fake_openai):
+    c = cliente(fake_openai, {"intencion": "bailar_salsa", "entidad": "x"})
+    assert c.analizar_mensaje("baila")["intencion"] == "no_entendido"
+
+
+def test_analizar_mensaje_entidad_vacia_es_none(fake_openai):
+    c = cliente(fake_openai, {"intencion": "consultar_alimento", "entidad": "   "})
+    assert c.analizar_mensaje("¿qué hay?")["entidad"] is None
+
+
+def test_analizar_mensaje_entidad_null_es_none(fake_openai):
+    c = cliente(fake_openai, {"intencion": "consultar_alimento", "entidad": None})
+    assert c.analizar_mensaje("¿qué hay?")["entidad"] is None
+
+
 # --- inferir_categoria ------------------------------------------------------
 
 def test_inferir_categoria_normaliza_a_minusculas(fake_openai):

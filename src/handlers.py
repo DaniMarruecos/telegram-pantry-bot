@@ -71,13 +71,16 @@ def iniciar_anadir_alimento(mensaje: str, user_id: int, estado, conn, cliente_ll
         categoria = cliente_llm.inferir_categoria(nombre)
 
         if fecha_caduca_str:
-            # Fecha explícita: calcular meses y guardar regla si no existe
+            # Fecha explícita: calcular meses y guardar regla si no existe.
+            # Se muestra la fecha que el sistema calculará (hoy + meses), no la
+            # literal del usuario, para que sea consistente con consultas futuras.
             fecha_cad = date.fromisoformat(fecha_caduca_str)
             meses = max(1, math.ceil((fecha_cad - hoy).days / 30))
             if db.get_meses_regla(conn, categoria) is None:
                 db.set_regla(conn, categoria, meses)
             db.add_alimento(conn, nombre, hoy, cantidad, unidad, categoria)
-            return presentacion.respuesta_alimento_añadido(nombre, cantidad, unidad, fecha_cad)
+            fecha_mostrar = fechas.sumar_meses(hoy, meses)
+            return presentacion.respuesta_alimento_añadido(nombre, cantidad, unidad, fecha_mostrar)
 
         # Sin fecha: buscar o pedir estimación al LLM
         meses = db.get_meses_regla(conn, categoria)

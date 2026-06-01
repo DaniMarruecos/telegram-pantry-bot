@@ -73,8 +73,26 @@ GestorEstado.limpiar(user_id: int) -> None
 
 ## Siguiente paso: Fase 4 — despliegue en JustRunMy.App
 
-- Preparar `Procfile` o script de arranque compatible con la plataforma.
-- Ajustar logging para producción (nivel configurable vía env var `LOG_LEVEL`).
-- Verificar que el `chat_id` real se puede capturar con `/start` desde el grupo
-  (o hardcodear en `.env` si ya se conoce).
-- Smoke test manual: enviar un mensaje desde el grupo, verificar respuesta del bot.
+**Investigación de plataforma (2026-06-01, web oficial justrunmy.app):**
+- Despliega por: Git push, imagen Docker, push a su registry, o **subir un .zip**
+  (auto-detecta Python y construye la imagen — la vía más simple, sin Git ni Docker).
+- Variables de entorno y **comando de arranque** se configuran en su **panel web**, no en
+  fichero → un `Procfile` puede no hacer falta; basta `requirements.txt` + comando en panel.
+- Plan gratis: 0.15 vCPU, 0.25 GB RAM, 0.3 GB disco, "always-on" (sin dormir).
+- ⚠️ **RIESGO ABIERTO (bloquea el diseño):** la plataforma está orientada a apps web con
+  **puerto HTTP expuesto**. El bot usa **polling** (no abre puerto). Si la plataforma hace
+  health-check contra el puerto, puede matar el proceso. SIN CONFIRMAR. Hay que verificarlo
+  antes de elegir artefacto: si exige puerto, añadir un mini-servidor HTTP de salud (un hilo
+  que responda 200) junto al polling. No improvisar (AGENTS.md §3).
+
+**Estado de artefactos:** `requirements.txt` y `.env.example` ya existen (claves:
+`TELEGRAM_TOKEN`, `CHAT_ID`, `OPENAI_API_KEY`). `openai` está en requirements pero no en el
+venv local (irrelevante para tests, necesario en prod).
+
+**Tareas pendientes:**
+- Resolver el riesgo del puerto (verificar comportamiento de la plataforma o probar deploy).
+- Logging de producción: nivel configurable vía env var `LOG_LEVEL` (toca `bot.py` → es
+  feature con test + cierre por reviewer). Trabajo seguro y agnóstico de plataforma.
+- `chat_id`: averiguarlo una vez (p. ej. vía `@userinfobot` o getUpdates) y ponerlo en
+  `CHAT_ID` del `.env`. Decidido: hardcodear, no montar `/start` (cero código nuevo).
+- Smoke test manual: mensaje desde el grupo, verificar respuesta del bot.

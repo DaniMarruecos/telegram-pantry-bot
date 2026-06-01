@@ -8,3 +8,5 @@ __pycache__/
 .env
 # Ajustes locales de la máquina, no compartidos
 .claude/settings.local.json
+
+_commit_msg.tmp

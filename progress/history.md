@@ -40,4 +40,23 @@ SQLite en memoria. Suite total: 52 verdes.
 
 Decisión registrada: se añadió `ubicacion` (DEFAULT 'congelador') a `alimentos`, extensión
 sobre `tecnico.md` §4 acordada para crecer a frigo/despensa. Caducidad de alimentos NO se
-almacena. Pendiente: `src/llm.py` (puerta única al LLM, stubeable). Commit aún pendiente.
+almacena. Pendiente: `src/llm.py` (puerta única al LLM, stubeable). Commit `b1cc0c7`.
+
+---
+
+## 2026-06-01 — `src/llm.py` (puerta única al LLM)
+
+`ClienteLLM` envuelve el cliente OpenAI inyectado (único punto que toca la API, vía
+`_completar_json`). Métodos: `clasificar_intencion` (normaliza intenciones desconocidas a
+'no_entendido'), `inferir_categoria`, `estimar_meses` (None si el LLM no sabe → alimento
+sin fecha) y `describir_medicamento`. `LLMError` para cualquier fallo de API o respuesta
+inválida (invariante: el bot dirá "sistema caído", nunca inventa). `crear_cliente()` importa
+openai dentro, así los tests no lo necesitan.
+
+`conftest.py` ahora tiene dos dobles reutilizables: `fake_openai` (bajo nivel) y
+`fake_cliente_llm` (alto nivel, para handlers futuros). El hook bloqueó al renombrar la
+fixture vieja (`fake_llm`) — se actualizó `test_smoke.py`. 15 tests nuevos (incluye API
+caída, no-JSON y respuesta vacía). Suite total: 67 verdes.
+
+Pendiente: routing de intención + flujos conversacionales (estado en memoria por user_id).
+Commit aún pendiente.

@@ -18,8 +18,11 @@ def test_estado_en_disco_existe():
     assert (ROOT / "progress" / "history.md").exists()
 
 
-def test_fake_llm_es_determinista(fake_llm):
-    llm = fake_llm({"hola": {"intencion": "saludo"}})
-    assert llm.clasificar("hola") == {"intencion": "saludo"}
-    assert llm.clasificar("???") == {"intencion": "no_entendido"}
-    assert llm.calls == ["hola", "???"]
+def test_fake_cliente_llm_es_determinista(fake_cliente_llm):
+    llm = fake_cliente_llm(intenciones={"¿hay pollo?": {"intencion": "consultar_alimento"}})
+    assert llm.clasificar_intencion("¿hay pollo?") == {"intencion": "consultar_alimento"}
+    assert llm.clasificar_intencion("???") == {"intencion": "no_entendido"}
+    assert llm.calls == [
+        ("clasificar_intencion", "¿hay pollo?"),
+        ("clasificar_intencion", "???"),
+    ]

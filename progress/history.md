@@ -122,3 +122,34 @@ completos y invariante LLM caído en handler de escritura). Suite total: 129 ver
 
 Pendiente: Fase 3 — `src/bot.py` (integración Telegram, polling, filtro chat_id) y
 `src/scheduler.py` (APScheduler, alertas diarias).
+
+---
+
+## 2026-06-01 — Fase 3: integración Telegram + scheduler de alertas
+
+`src/scheduler.py`: `recopilar_alertas(conn, hoy)` — síncrona y testable sin Telegram.
+Recorre alimentos/medicamentos pendientes, comprueba con `fechas.py` si tocan, genera
+texto con `presentacion.py`, marca los items como enviados en BD y devuelve lista de
+(texto, id, tipo). `enviar_alertas` es el job async que lee `bot_data` y llama a
+`context.bot.send_message`. `arrancar_scheduler` registra el job en la `JobQueue` de
+python-telegram-bot (APScheduler interno) con zona horaria `Europe/Madrid` (ZoneInfo
+built-in), hora leída de la BD (config 'hora_alertas').
+
+`src/presentacion.py`: añadidos `alerta_alimento` y `alerta_medicamento` (textos de
+alerta con ⚠️).
+
+`src/bot.py`: `main()` carga `.env`, inicializa BD y `ClienteLLM`, construye
+`Application`, almacena `conn`/`cliente_llm`/`chat_id` en `bot_data`. Handler único
+`_handle_message` registrado con `filters.Chat(chat_ids=[chat_id])` (filtro en capa
+Application) más defensa en profundidad dentro del handler. Llama a
+`dispatcher.procesar_mensaje` y responde con `reply_text`. Arranca el scheduler antes
+de `run_polling`.
+
+`requirements.txt` actualizado: `python-telegram-bot[job-queue]`, `python-dotenv>=1.0`,
+`pytest-asyncio>=0.23`. `pytest.ini` añadido `asyncio_mode = auto`. Creado `.env.example`.
+
+12 tests nuevos: `test_scheduler.py` (10 tests: alimentos toca/no-toca/marcado/sin-categoría/
+sin-regla, medicamentos toca/no-toca/marcado, mixto), `test_bot.py` (2 async tests:
+chat no autorizado ignorado, chat autorizado responde). Suite total: 142 verdes.
+
+Pendiente: Fase 4 — despliegue en JustRunMy.App.

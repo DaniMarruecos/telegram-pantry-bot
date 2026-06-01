@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from src.fechas import EstadoAlimento, fin_de_mes
+from src.fechas import EstadoAlimento, estado_alimento, fin_de_mes
 
 
 def _fecha_corta(d: date) -> str:
@@ -244,3 +244,26 @@ def respuesta_no_entendido() -> str:
 
 def respuesta_sistema_caido() -> str:
     return "Sistema caído, vuelve a intentarlo."
+
+
+# --- Alertas del scheduler --------------------------------------------------
+
+def alerta_alimento(fila: dict, meses: int, hoy: date) -> str:
+    """Texto para la alerta diaria de un alimento próximo a caducar o ya superado."""
+    nombre = fila["nombre"]
+    cantidad = fila["cantidad"]
+    unidad = fila["unidad"] or "unidad/es"
+    fecha_cong = date.fromisoformat(fila["fecha_congelacion"])
+    estado = estado_alimento(fecha_cong, hoy, meses)
+    if estado.superado:
+        return f"⚠️ {nombre} ({cantidad} {unidad}): tiempo estimado de congelación superado."
+    dias = estado.dias_restantes
+    return f"⚠️ {nombre} ({cantidad} {unidad}): caduca en aproximadamente {dias} día/s."
+
+
+def alerta_medicamento(fila: dict) -> str:
+    """Texto para la alerta diaria de un medicamento que caduca hoy."""
+    nombre = fila["nombre"]
+    dosis = f" {fila['dosis']}" if fila["dosis"] else ""
+    cantidad = fila["cantidad"]
+    return f"⚠️ {nombre}{dosis} ({cantidad} caja/s) caduca hoy."

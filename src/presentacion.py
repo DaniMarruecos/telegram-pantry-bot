@@ -50,7 +50,7 @@ def linea_alimento(fila: dict, estado: EstadoAlimento) -> str:
         else:
             partes.append(f"{meses_r} meses restantes estimados")
 
-    return ", ".join(partes[:1]) + (", ".join(partes[1:]) if len(partes) > 1 else "")
+    return ", ".join(partes)
 
 
 def respuesta_consultar_alimento(
@@ -117,6 +117,118 @@ def respuesta_consultar_medicamento(
 
     lineas = [linea_medicamento(f, hoy) for f in filas]
     return "Sí:\n" + "\n".join(lineas)
+
+
+# --- Flujo: añadir alimento -------------------------------------------------
+
+def respuesta_confirmar_alimento(nombre: str, meses: int, fecha_cad_est: date) -> str:
+    """Pide confirmación antes de guardar: 'Para X estimo N meses — caduca dd/mm/yyyy. ¿Correcto?'"""
+    return (
+        f"Para {nombre} estimo {meses} mes{'es' if meses != 1 else ''} "
+        f"— caduca {_fecha_larga(fecha_cad_est)}. ¿Correcto?"
+    )
+
+
+def respuesta_alimento_añadido(
+    nombre: str,
+    cantidad: int,
+    unidad: str | None,
+    fecha_cad: date | None = None,
+) -> str:
+    u = unidad or "unidad/es"
+    base = f"Añadido: {cantidad} {u} de {nombre}"
+    if fecha_cad:
+        return f"{base}, caduca {_fecha_larga(fecha_cad)}. ✓"
+    return f"{base}. ✓"
+
+
+def respuesta_alimento_añadido_confirmado() -> str:
+    return "Añadido. ✓"
+
+
+def respuesta_alimento_sin_fecha(nombre: str) -> str:
+    return f"Añadido sin fecha de caducidad ({nombre}). Ya te encargas tú. ✓"
+
+
+# --- Flujo: añadir medicamento ----------------------------------------------
+
+def respuesta_confirmar_medicamento(
+    nombre: str, dosis: str | None, descripcion: str
+) -> str:
+    d = f" {dosis}" if dosis else ""
+    return f"{nombre}{d}: {descripcion}. ¿Correcto?"
+
+
+def respuesta_pedir_descripcion_medicamento(nombre: str) -> str:
+    return (
+        f"No encontré información sobre {nombre}. "
+        '¿Para qué sirve? (o escribe "saltar")'
+    )
+
+
+def respuesta_pedir_fecha_caducidad() -> str:
+    return "¿Cuándo caduca? (ej: 08/2027)"
+
+
+def respuesta_medicamento_añadido(
+    nombre: str, dosis: str | None, cantidad: int, fecha_cad: date
+) -> str:
+    d = f" {dosis}" if dosis else ""
+    return f"Añadido: {cantidad} caja/s de {nombre}{d}, caduca {_fecha_larga(fecha_cad)}. ✓"
+
+
+# --- Flujo: quitar ----------------------------------------------------------
+
+def respuesta_confirmar_quitar_uno(
+    nombre: str, unidad: str | None, nueva_cantidad: int
+) -> str:
+    u = unidad or "unidad/es"
+    return f"Quedará {nueva_cantidad} {u} de {nombre}. ¿Confirmas?"
+
+
+def respuesta_confirmar_quitar_ultimo(nombre: str, unidad: str | None) -> str:
+    u = unidad or "unidad/es"
+    return f"Es el último/a {u} de {nombre}. Se eliminará del registro. ¿Confirmas?"
+
+
+def respuesta_confirmar_quitar_varios(
+    operaciones: list[dict],
+) -> str:
+    lineas = []
+    for op in operaciones:
+        nombre = op["nombre"]
+        u = op.get("unidad") or "unidad/es"
+        cant = op["cantidad_actual"]
+        lineas.append(f"· {nombre} ({cant} {u})")
+    return "Voy a eliminar:\n" + "\n".join(lineas) + "\n¿Confirmas?"
+
+
+def respuesta_quitar_actualizado() -> str:
+    return "Actualizado. ✓"
+
+
+def respuesta_quitar_eliminado() -> str:
+    return "Eliminado. ✓"
+
+
+def respuesta_quitar_eliminados() -> str:
+    return "Eliminados. ✓"
+
+
+def respuesta_cancelado() -> str:
+    return "Vale, cancelado."
+
+
+def respuesta_no_encontrado_para_quitar(nombre: str) -> str:
+    return f'No encontré "{nombre}" en el congelador ni en el botiquín.'
+
+
+def respuesta_ambiguo_para_quitar(nombre: str) -> str:
+    return f'Encontré varios "{nombre}". Sé más específico (por ejemplo, indica la fecha o la cantidad).'
+
+
+def respuesta_fecha_invalida() -> str:
+    return "No entendí la fecha. Escribe el formato MM/AAAA (ej: 08/2027)."
 
 
 # --- Respuestas genéricas ---------------------------------------------------

@@ -82,3 +82,43 @@ que devuelve {intencion, entidad} para evitar dos llamadas por mensaje.
 
 30 tests nuevos (presentacion: 16, handlers: 9, dispatcher: 5). Suite total: 97 verdes.
 Pendiente: Fase 2 — gestor de estado conversacional + handlers de escritura.
+
+---
+
+## 2026-06-01 — Fase 2: estado conversacional + handlers de escritura
+
+`src/estado.py`: `GestorEstado` en memoria, indexado por `user_id`, timeout 10 min,
+thread-safe con `Lock`. `get` limpia expirados en el momento de la consulta.
+
+`src/db.py`: añadido `buscar_medicamentos_por_nombre` (LIKE sobre `nombre`) para el
+flujo de quitar.
+
+`src/llm.py`: tres métodos nuevos de parseo — `parsear_alimento` (nombre, cantidad,
+unidad, fecha_caduca ISO o null), `parsear_medicamento` (nombre, cantidad, dosis),
+`parsear_quitar` (lista de {nombre, cantidad|null}). Todos lanzan `LLMError` si la
+respuesta no es utilizable.
+
+`src/presentacion.py`: textos para todos los flujos de escritura — confirmar alimento,
+añadido/sin-fecha, confirmar/pedir descripción medicamento, pedir fecha caducidad,
+confirmar/cancelar quitar, mensajes de error.
+
+`src/handlers.py`: handlers de escritura con lógica multi-turno —
+`iniciar_anadir_alimento` (con fecha explícita → 1 paso; sin fecha → pide confirmación;
+LLM sin estimación → guarda sin fecha), `continuar_anadir_alimento`,
+`iniciar_anadir_medicamento` (3 pasos: descripción → fecha caducidad),
+`continuar_anadir_medicamento`, `iniciar_quitar` (busca alimentos y luego medicamentos;
+ambigüedad → mensaje; no encontrado → mensaje), `continuar_quitar`.
+
+`src/dispatcher.py`: comprueba flujo activo antes de clasificar intención. Si hay estado,
+va directamente a `_continuar_flujo` sin llamar al LLM. Parámetro `estado` inyectable
+(keyword-only) para tests; usa singleton `_estado_global` en producción.
+
+`tests/conftest.py`: `FakeClienteLLM` extendido con `parsear_alimento`, `parsear_medicamento`,
+`parsear_quitar` configurables por diccionario de mensajes.
+
+Tests nuevos: `test_estado.py` (8 tests), `test_handlers.py` ampliado (+22 tests de
+escritura), `test_dispatcher.py` reescrito (+8 tests de Fase 2, incluyendo flujos
+completos y invariante LLM caído en handler de escritura). Suite total: 129 verdes.
+
+Pendiente: Fase 3 — `src/bot.py` (integración Telegram, polling, filtro chat_id) y
+`src/scheduler.py` (APScheduler, alertas diarias).

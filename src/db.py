@@ -196,6 +196,16 @@ def buscar_medicamentos_por_sintoma(
     ).fetchall()
 
 
+def buscar_medicamentos_por_nombre(
+    conn: sqlite3.Connection, texto: str
+) -> list[sqlite3.Row]:
+    """Búsqueda difusa de medicamentos por nombre. Para el flujo de 'quitar'."""
+    return conn.execute(
+        "SELECT * FROM medicamentos WHERE nombre LIKE ? ORDER BY nombre",
+        (f"%{texto}%",),
+    ).fetchall()
+
+
 def cambiar_cantidad_medicamento(
     conn: sqlite3.Connection, id_: int, cantidad: int
 ) -> None:

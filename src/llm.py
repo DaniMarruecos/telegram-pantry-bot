@@ -142,6 +142,89 @@ class ClienteLLM:
             entidad = None
         return {"intencion": intencion, "entidad": entidad}
 
+    def parsear_alimento(self, mensaje: str) -> dict:
+        """Extrae nombre, cantidad, unidad y fecha de caducidad (si la hay).
+
+        Devuelve ``{"nombre": str, "cantidad": int, "unidad": str|None,
+        "fecha_caduca": "YYYY-MM-DD"|None}``.
+        """
+        sistema = (
+            "Extrae del mensaje: nombre del alimento, cantidad (entero, default 1), "
+            "unidad (texto libre o null), y fecha de caducidad en formato YYYY-MM-DD "
+            "(o null si no se menciona). "
+            'Responde solo JSON: {"nombre": "<str>", "cantidad": <int>, '
+            '"unidad": "<str o null>", "fecha_caduca": "<YYYY-MM-DD o null>"}.'
+        )
+        datos = self._completar_json(sistema, mensaje)
+        nombre = datos.get("nombre")
+        if not isinstance(nombre, str) or not nombre.strip():
+            raise LLMError("El LLM no devolvió un nombre de alimento válido")
+        cantidad = datos.get("cantidad", 1)
+        if not isinstance(cantidad, int) or isinstance(cantidad, bool) or cantidad < 1:
+            cantidad = 1
+        unidad = datos.get("unidad")
+        if not isinstance(unidad, str) or not unidad.strip():
+            unidad = None
+        fecha_caduca = datos.get("fecha_caduca")
+        if not isinstance(fecha_caduca, str) or not fecha_caduca.strip():
+            fecha_caduca = None
+        return {
+            "nombre": nombre.strip(),
+            "cantidad": cantidad,
+            "unidad": unidad,
+            "fecha_caduca": fecha_caduca,
+        }
+
+    def parsear_medicamento(self, mensaje: str) -> dict:
+        """Extrae nombre, cantidad y dosis de un mensaje de añadir medicamento.
+
+        Devuelve ``{"nombre": str, "cantidad": int, "dosis": str|None}``.
+        """
+        sistema = (
+            "Extrae del mensaje: nombre del medicamento, cantidad de cajas/unidades "
+            "(entero, default 1), y dosis (ej. '600mg', '1g', o null si no se menciona). "
+            'Responde solo JSON: {"nombre": "<str>", "cantidad": <int>, "dosis": "<str o null>"}.'
+        )
+        datos = self._completar_json(sistema, mensaje)
+        nombre = datos.get("nombre")
+        if not isinstance(nombre, str) or not nombre.strip():
+            raise LLMError("El LLM no devolvió un nombre de medicamento válido")
+        cantidad = datos.get("cantidad", 1)
+        if not isinstance(cantidad, int) or isinstance(cantidad, bool) or cantidad < 1:
+            cantidad = 1
+        dosis = datos.get("dosis")
+        if not isinstance(dosis, str) or not dosis.strip():
+            dosis = None
+        return {"nombre": nombre.strip(), "cantidad": cantidad, "dosis": dosis}
+
+    def parsear_quitar(self, mensaje: str) -> dict:
+        """Extrae los items a quitar del mensaje.
+
+        Devuelve ``{"items": [{"nombre": str, "cantidad": int|None}]}``.
+        ``cantidad: null`` significa 'quitar todo' (el último o todos los de ese nombre).
+        """
+        sistema = (
+            "Extrae del mensaje los items a quitar. Para cada uno: nombre y cantidad "
+            "(entero si se especifica, null si se quiere quitar todo). "
+            'Responde solo JSON: {"items": [{"nombre": "<str>", "cantidad": <int o null>}]}.'
+        )
+        datos = self._completar_json(sistema, mensaje)
+        items_raw = datos.get("items")
+        if not isinstance(items_raw, list) or not items_raw:
+            raise LLMError("El LLM no devolvió items válidos para quitar")
+        items = []
+        for it in items_raw:
+            nombre = it.get("nombre") if isinstance(it, dict) else None
+            if not isinstance(nombre, str) or not nombre.strip():
+                continue
+            cantidad = it.get("cantidad")
+            if not isinstance(cantidad, int) or isinstance(cantidad, bool) or cantidad < 1:
+                cantidad = None
+            items.append({"nombre": nombre.strip(), "cantidad": cantidad})
+        if not items:
+            raise LLMError("El LLM no devolvió items válidos para quitar")
+        return {"items": items}
+
     def describir_medicamento(self, nombre: str, dosis: str | None = None) -> dict:
         """Describe un medicamento. Devuelve `{"para_que_sirve": str|None,
         "categorias": str}`. `para_que_sirve` es None si el LLM no lo conoce."""

@@ -1,9 +1,12 @@
-"""Tests de handlers de lectura. DB en memoria, sin LLM."""
+"""Tests de handlers. DB en memoria, LLM stubbeado donde hace falta."""
 from datetime import date
 
 import pytest
 
 from src import db, handlers
+from src.estado import GestorEstado
+from src.llm import LLMError
+from tests.conftest import FakeClienteLLM
 
 HOY = date(2026, 6, 1)
 
@@ -57,6 +60,13 @@ def test_consultar_alimento_superado_aparece(conn_con_datos):
     assert "⚠️" in resp
 
 
+def test_linea_alimento_formato_exacto(conn_con_datos):
+    # Verifica que la coma entre fecha y estado no desaparezca (bug regresión).
+    resp = handlers.consultar_alimento("pollo", conn_con_datos, HOY)
+    # "· Pechuga de pollo (2 filetes) — congelado 12/04, N meses..."
+    assert ", " in resp.split("congelado")[1]
+
+
 def test_consultar_alimento_congelador_vacio(conn):
     resp = handlers.consultar_alimento(None, conn, HOY)
     assert "vacío" in resp
@@ -85,3 +95,270 @@ def test_consultar_medicamento_caducado_aparece_con_aviso(conn_con_datos):
 def test_consultar_medicamento_sin_sintoma(conn_con_datos):
     resp = handlers.consultar_medicamento(None, conn_con_datos, HOY)
     assert "entendí" in resp.lower()
+
+
+# ---------------------------------------------------------------------------
+# Escritura: añadir alimento
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def estado():
+    return GestorEstado()
+
+
+MSG_POLLO = "añade pollo"
+MSG_MERLUZA_FECHA = "añade 2 filetes de merluza, caduca 15/08/2026"
+
+
+def _llm_alimento(nombre, categoria, meses=None, fecha_caduca=None, msg=None):
+    msg = msg or MSG_POLLO
+    return FakeClienteLLM(
+        categorias={nombre: categoria},
+        meses={categoria: meses} if meses is not None else {},
+        alimentos_parseados={
+            msg: {"nombre": nombre, "cantidad": 1, "unidad": None, "fecha_caduca": fecha_caduca}
+        },
+    )
+
+
+def test_anadir_alimento_sin_fecha_regla_existente_pide_confirmacion(conn, estado):
+    db.set_regla(conn, "carne", 4)
+    llm = _llm_alimento("pollo", "carne")
+    resp = handlers.iniciar_anadir_alimento(MSG_POLLO, 1, estado, conn, llm, HOY)
+    assert "¿Correcto?" in resp
+    assert "4 mes" in resp
+    assert estado.get(1) is not None
+
+
+def test_anadir_alimento_sin_fecha_regla_nueva_guarda_y_pide_confirmacion(conn, estado):
+    llm = _llm_alimento("pollo", "carne", meses=4)
+    resp = handlers.iniciar_anadir_alimento(MSG_POLLO, 1, estado, conn, llm, HOY)
+    assert "¿Correcto?" in resp
+    assert db.get_meses_regla(conn, "carne") == 4
+
+
+def test_anadir_alimento_sin_fecha_llm_no_sabe_guarda_sin_fecha(conn, estado):
+    msg_kimchi = "añade kimchi"
+    llm = _llm_alimento("kimchi", "otros", meses=None, msg=msg_kimchi)
+    resp = handlers.iniciar_anadir_alimento(msg_kimchi, 1, estado, conn, llm, HOY)
+    assert "sin fecha" in resp.lower()
+    assert estado.get(1) is None
+    assert len(db.buscar_alimentos(conn, "kimchi")) == 1
+
+
+def test_anadir_alimento_con_fecha_guarda_directamente(conn, estado):
+    llm = FakeClienteLLM(
+        categorias={"merluza": "pescado"},
+        alimentos_parseados={
+            MSG_MERLUZA_FECHA: {
+                "nombre": "merluza", "cantidad": 2,
+                "unidad": "filetes", "fecha_caduca": "2026-08-15",
+            }
+        },
+    )
+    resp = handlers.iniciar_anadir_alimento(MSG_MERLUZA_FECHA, 1, estado, conn, llm, HOY)
+    assert "Añadido" in resp
+    assert "15/08/2026" in resp
+    assert estado.get(1) is None
+    filas = db.buscar_alimentos(conn, "merluza")
+    assert len(filas) == 1 and filas[0]["cantidad"] == 2
+
+
+def test_anadir_alimento_confirmar_guarda_en_bd(conn, estado):
+    db.set_regla(conn, "carne", 4)
+    llm = _llm_alimento("pollo", "carne")
+    handlers.iniciar_anadir_alimento(MSG_POLLO, 1, estado, conn, llm, HOY)
+    resp = handlers.continuar_anadir_alimento("sí", 1, estado, conn, estado.get(1)["datos"])
+    assert "Añadido" in resp
+    assert estado.get(1) is None
+    assert len(db.buscar_alimentos(conn, "pollo")) == 1
+
+
+def test_anadir_alimento_cancelar_no_guarda(conn, estado):
+    db.set_regla(conn, "carne", 4)
+    llm = _llm_alimento("pollo", "carne")
+    handlers.iniciar_anadir_alimento(MSG_POLLO, 1, estado, conn, llm, HOY)
+    resp = handlers.continuar_anadir_alimento("no", 1, estado, conn, estado.get(1)["datos"])
+    assert "cancelado" in resp.lower()
+    assert estado.get(1) is None
+    assert len(db.buscar_alimentos(conn, "pollo")) == 0
+
+
+def test_anadir_alimento_llm_caido_devuelve_sistema_caido(conn, estado):
+    class _LLMCaido:
+        def parsear_alimento(self, _): raise LLMError()
+        def inferir_categoria(self, _): raise LLMError()
+    resp = handlers.iniciar_anadir_alimento(MSG_POLLO, 1, estado, conn, _LLMCaido(), HOY)
+    assert "caído" in resp
+    assert estado.get(1) is None
+
+
+# ---------------------------------------------------------------------------
+# Escritura: añadir medicamento
+# ---------------------------------------------------------------------------
+
+MSG_IBUPROFEN = "añade ibuprofeno 600, 2 cajas"
+
+
+def _llm_medicamento(nombre, dosis, cantidad, descripcion):
+    return FakeClienteLLM(
+        medicamentos_parseados={
+            MSG_IBUPROFEN: {"nombre": nombre, "cantidad": cantidad, "dosis": dosis}
+        },
+        descripciones={nombre: descripcion},
+    )
+
+
+def test_anadir_medicamento_con_descripcion_pide_confirmacion(conn, estado):
+    llm = _llm_medicamento(
+        "ibuprofeno", "600mg", 2,
+        {"para_que_sirve": "alivia el dolor", "categorias": "dolor,fiebre"},
+    )
+    resp = handlers.iniciar_anadir_medicamento(MSG_IBUPROFEN, 1, estado, conn, llm, HOY)
+    assert "¿Correcto?" in resp
+    assert "alivia" in resp
+    assert estado.get(1)["paso"] == "esperando_confirmacion_descripcion"
+
+
+def test_anadir_medicamento_sin_descripcion_pide_para_que_sirve(conn, estado):
+    llm = _llm_medicamento(
+        "ibuprofeno", "600mg", 2,
+        {"para_que_sirve": None, "categorias": ""},
+    )
+    resp = handlers.iniciar_anadir_medicamento(MSG_IBUPROFEN, 1, estado, conn, llm, HOY)
+    assert "¿Para qué sirve?" in resp
+    assert estado.get(1)["paso"] == "esperando_descripcion_manual"
+
+
+def test_anadir_medicamento_flujo_completo(conn, estado):
+    llm = _llm_medicamento(
+        "ibuprofeno", "600mg", 2,
+        {"para_que_sirve": "alivia el dolor", "categorias": "dolor,fiebre"},
+    )
+    # Paso 1: arranca
+    handlers.iniciar_anadir_medicamento(MSG_IBUPROFEN, 1, estado, conn, llm, HOY)
+    datos = estado.get(1)["datos"]
+    # Paso 2: confirma descripción
+    resp = handlers.continuar_anadir_medicamento(
+        "sí", 1, estado, conn, "esperando_confirmacion_descripcion", datos
+    )
+    assert "¿Cuándo caduca?" in resp
+    assert estado.get(1)["paso"] == "esperando_fecha_caducidad"
+    # Paso 3: proporciona fecha
+    datos = estado.get(1)["datos"]
+    resp = handlers.continuar_anadir_medicamento(
+        "08/2027", 1, estado, conn, "esperando_fecha_caducidad", datos
+    )
+    assert "Añadido" in resp
+    assert "08/2027" in resp or "31/08/2027" in resp
+    assert estado.get(1) is None
+    filas = db.buscar_medicamentos_por_nombre(conn, "ibuprofeno")
+    assert len(filas) == 1 and filas[0]["cantidad"] == 2
+
+
+def test_anadir_medicamento_fecha_invalida_pide_de_nuevo(conn, estado):
+    llm = _llm_medicamento(
+        "ibuprofeno", "600mg", 2,
+        {"para_que_sirve": "alivia el dolor", "categorias": "dolor"},
+    )
+    handlers.iniciar_anadir_medicamento(MSG_IBUPROFEN, 1, estado, conn, llm, HOY)
+    datos = estado.get(1)["datos"]
+    handlers.continuar_anadir_medicamento(
+        "sí", 1, estado, conn, "esperando_confirmacion_descripcion", datos
+    )
+    datos = estado.get(1)["datos"]
+    resp = handlers.continuar_anadir_medicamento(
+        "no sé cuándo", 1, estado, conn, "esperando_fecha_caducidad", datos
+    )
+    assert "formato" in resp.lower() or "MM/AAAA" in resp
+    assert estado.get(1) is not None
+
+
+def test_anadir_medicamento_saltar_descripcion(conn, estado):
+    llm = _llm_medicamento(
+        "x", None, 1, {"para_que_sirve": None, "categorias": ""}
+    )
+    handlers.iniciar_anadir_medicamento("añade x", 1, estado, conn, llm, HOY)
+    datos = estado.get(1)["datos"]
+    resp = handlers.continuar_anadir_medicamento(
+        "saltar", 1, estado, conn, "esperando_descripcion_manual", datos
+    )
+    assert "¿Cuándo caduca?" in resp
+
+
+# ---------------------------------------------------------------------------
+# Escritura: quitar
+# ---------------------------------------------------------------------------
+
+MSG_QUITAR = "quita la merluza"
+
+
+def _llm_quitar(nombre, cantidad=None):
+    return FakeClienteLLM(
+        quitar_parseado={
+            MSG_QUITAR: {"items": [{"nombre": nombre, "cantidad": cantidad}]}
+        },
+    )
+
+
+@pytest.fixture
+def conn_con_merluza(conn):
+    db.add_alimento(conn, "Merluza", date(2026, 5, 1),
+                    cantidad=2, unidad="filetes", categoria="pescado")
+    return conn
+
+
+@pytest.fixture
+def conn_con_merluza_unica(conn):
+    db.add_alimento(conn, "Merluza", date(2026, 5, 1),
+                    cantidad=1, unidad="filetes", categoria="pescado")
+    return conn
+
+
+def test_quitar_parcial_pide_confirmacion(conn_con_merluza, estado):
+    llm = _llm_quitar("merluza", cantidad=1)
+    resp = handlers.iniciar_quitar(MSG_QUITAR, 1, estado, conn_con_merluza, llm, HOY)
+    assert "Quedará" in resp
+    assert "¿Confirmas?" in resp
+
+
+def test_quitar_ultimo_avisa_eliminar(conn_con_merluza_unica, estado):
+    llm = _llm_quitar("merluza", cantidad=None)
+    resp = handlers.iniciar_quitar(MSG_QUITAR, 1, estado, conn_con_merluza_unica, llm, HOY)
+    assert "eliminará" in resp.lower()
+    assert "¿Confirmas?" in resp
+
+
+def test_quitar_confirmar_parcial_actualiza_cantidad(conn_con_merluza, estado):
+    llm = _llm_quitar("merluza", cantidad=1)
+    handlers.iniciar_quitar(MSG_QUITAR, 1, estado, conn_con_merluza, llm, HOY)
+    datos = estado.get(1)["datos"]
+    resp = handlers.continuar_quitar("sí", 1, estado, conn_con_merluza, datos)
+    assert "Actualizado" in resp
+    filas = db.buscar_alimentos(conn_con_merluza, "merluza")
+    assert filas[0]["cantidad"] == 1
+
+
+def test_quitar_confirmar_ultimo_elimina_fila(conn_con_merluza_unica, estado):
+    llm = _llm_quitar("merluza", cantidad=None)
+    handlers.iniciar_quitar(MSG_QUITAR, 1, estado, conn_con_merluza_unica, llm, HOY)
+    datos = estado.get(1)["datos"]
+    resp = handlers.continuar_quitar("sí", 1, estado, conn_con_merluza_unica, datos)
+    assert "Eliminado" in resp
+    assert len(db.buscar_alimentos(conn_con_merluza_unica, "merluza")) == 0
+
+
+def test_quitar_cancelar_no_modifica_bd(conn_con_merluza, estado):
+    llm = _llm_quitar("merluza", cantidad=1)
+    handlers.iniciar_quitar(MSG_QUITAR, 1, estado, conn_con_merluza, llm, HOY)
+    datos = estado.get(1)["datos"]
+    resp = handlers.continuar_quitar("no", 1, estado, conn_con_merluza, datos)
+    assert "cancelado" in resp.lower()
+    assert db.buscar_alimentos(conn_con_merluza, "merluza")[0]["cantidad"] == 2
+
+
+def test_quitar_no_encontrado_devuelve_mensaje(conn, estado):
+    llm = _llm_quitar("atún")
+    resp = handlers.iniciar_quitar(MSG_QUITAR, 1, estado, conn, llm, HOY)
+    assert "atún" in resp or "encontré" in resp.lower()
+    assert estado.get(1) is None

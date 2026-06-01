@@ -5,9 +5,14 @@ from datetime import date
 import pytest
 
 from src import db, dispatcher
+from src.estado import GestorEstado
 from src.llm import LLMError
+from tests.conftest import FakeClienteLLM
 
 HOY = date(2026, 6, 1)
+MSG_ANADIR = "añade pollo"
+MSG_ANADIR_MED = "añade ibuprofeno 600, 2 cajas"
+MSG_QUITAR = "quita la merluza"
 
 
 @pytest.fixture
@@ -23,68 +28,159 @@ def conn_con_datos(conn):
     db.set_regla(conn, "carne", 4)
     db.add_alimento(conn, "Pechuga de pollo", date(2026, 4, 12),
                     cantidad=2, unidad="filetes", categoria="carne")
+    db.add_alimento(conn, "Merluza", date(2026, 5, 1),
+                    cantidad=2, unidad="filetes", categoria="pescado")
     db.add_medicamento(conn, "Ibuprofeno", date(2027, 8, 31), HOY,
                        dosis="600mg", categorias="dolor,fiebre")
     return conn
 
 
-def _llm(intencion, entidad=None):
-    """Crea un FakeClienteLLM que responde al primer mensaje con la intención dada."""
+@pytest.fixture
+def estado():
+    return GestorEstado()
+
+
+def _llm_lectura(intencion, entidad=None):
+    """LLM mínimo solo para intenciones de lectura (no necesita parsear*)."""
     class _Fake:
         def analizar_mensaje(self, mensaje):
             return {"intencion": intencion, "entidad": entidad}
     return _Fake()
 
 
-# --- enrutado correcto ------------------------------------------------------
+def _llm_anadir_alimento(nombre="pollo", categoria="carne", meses=4):
+    return FakeClienteLLM(
+        analisis={MSG_ANADIR: {"intencion": "anadir_alimento", "entidad": nombre}},
+        categorias={nombre: categoria},
+        meses={categoria: meses},
+        alimentos_parseados={
+            MSG_ANADIR: {"nombre": nombre, "cantidad": 1, "unidad": None, "fecha_caduca": None}
+        },
+    )
 
-def test_consultar_alimento_llega_al_handler(conn_con_datos):
+
+def _llm_quitar(nombre="merluza"):
+    return FakeClienteLLM(
+        analisis={MSG_QUITAR: {"intencion": "quitar", "entidad": nombre}},
+        quitar_parseado={MSG_QUITAR: {"items": [{"nombre": nombre, "cantidad": None}]}},
+    )
+
+
+# --- enrutado correcto: lectura ---------------------------------------------
+
+def test_consultar_alimento_llega_al_handler(conn_con_datos, estado):
     resp = dispatcher.procesar_mensaje(
-        "¿hay pollo?", 1, conn_con_datos, _llm("consultar_alimento", "pollo"), HOY
+        "¿hay pollo?", 1, conn_con_datos,
+        _llm_lectura("consultar_alimento", "pollo"), HOY, estado=estado,
     )
     assert "Pechuga de pollo" in resp
 
 
-def test_consultar_medicamento_llega_al_handler(conn_con_datos):
+def test_consultar_medicamento_llega_al_handler(conn_con_datos, estado):
     resp = dispatcher.procesar_mensaje(
         "¿tengo algo para el dolor?", 1, conn_con_datos,
-        _llm("consultar_medicamento", "dolor"), HOY,
+        _llm_lectura("consultar_medicamento", "dolor"), HOY, estado=estado,
     )
     assert "Ibuprofeno" in resp
 
 
-def test_no_entendido_devuelve_ayuda(conn):
+def test_no_entendido_devuelve_ayuda(conn, estado):
     resp = dispatcher.procesar_mensaje(
-        "cuéntame un chiste", 1, conn, _llm("no_entendido"), HOY
+        "cuéntame un chiste", 1, conn,
+        _llm_lectura("no_entendido"), HOY, estado=estado,
     )
     assert "Añadir" in resp or "entendí" in resp.lower()
 
 
-def test_funcion_pendiente_avisa(conn):
-    resp = dispatcher.procesar_mensaje(
-        "añade pollo", 1, conn, _llm("anadir_alimento", "pollo"), HOY
-    )
-    assert "pronto" in resp or "Añadir" in resp or "añad" in resp.lower()
+# --- enrutado correcto: escritura -------------------------------------------
+
+def test_anadir_alimento_arranca_flujo(conn, estado):
+    llm = _llm_anadir_alimento()
+    resp = dispatcher.procesar_mensaje(MSG_ANADIR, 1, conn, llm, HOY, estado=estado)
+    assert "¿Correcto?" in resp
+    assert estado.get(1) is not None
+
+
+def test_anadir_alimento_confirmar_guarda_en_bd(conn, estado):
+    llm = _llm_anadir_alimento()
+    dispatcher.procesar_mensaje(MSG_ANADIR, 1, conn, llm, HOY, estado=estado)
+    resp = dispatcher.procesar_mensaje("sí", 1, conn, llm, HOY, estado=estado)
+    assert "Añadido" in resp
+    assert estado.get(1) is None
+    assert len(db.buscar_alimentos(conn, "pollo")) == 1
+
+
+def test_anadir_alimento_cancelar_limpia_estado(conn, estado):
+    llm = _llm_anadir_alimento()
+    dispatcher.procesar_mensaje(MSG_ANADIR, 1, conn, llm, HOY, estado=estado)
+    resp = dispatcher.procesar_mensaje("no", 1, conn, llm, HOY, estado=estado)
+    assert "cancelado" in resp.lower()
+    assert estado.get(1) is None
+    assert len(db.buscar_alimentos(conn, "pollo")) == 0
+
+
+def test_quitar_arranca_flujo(conn_con_datos, estado):
+    llm = _llm_quitar()
+    resp = dispatcher.procesar_mensaje(MSG_QUITAR, 1, conn_con_datos, llm, HOY, estado=estado)
+    assert "¿Confirmas?" in resp
+    assert estado.get(1) is not None
+
+
+def test_quitar_confirmar_elimina_de_bd(conn_con_datos, estado):
+    llm = _llm_quitar()
+    dispatcher.procesar_mensaje(MSG_QUITAR, 1, conn_con_datos, llm, HOY, estado=estado)
+    resp = dispatcher.procesar_mensaje("sí", 1, conn_con_datos, llm, HOY, estado=estado)
+    assert "liminado" in resp or "ctualizado" in resp
+    assert estado.get(1) is None
 
 
 # --- invariante: LLM caído → sistema caído (nunca inventa) ------------------
 
-def test_llm_caido_devuelve_sistema_caido(conn):
+def test_llm_caido_devuelve_sistema_caido(conn, estado):
     class _LLMCaido:
         def analizar_mensaje(self, _):
             raise LLMError("API caída")
 
-    resp = dispatcher.procesar_mensaje("¿hay pollo?", 1, conn, _LLMCaido(), HOY)
+    resp = dispatcher.procesar_mensaje("¿hay pollo?", 1, conn, _LLMCaido(), HOY, estado=estado)
     assert "caído" in resp
+
+
+def test_llm_caido_en_handler_escritura(conn, estado):
+    class _LLMCaidoEnParseo:
+        def analizar_mensaje(self, _):
+            return {"intencion": "anadir_alimento", "entidad": "pollo"}
+        def parsear_alimento(self, _):
+            raise LLMError("API caída")
+        def inferir_categoria(self, _):
+            raise LLMError("API caída")
+
+    resp = dispatcher.procesar_mensaje(MSG_ANADIR, 1, conn, _LLMCaidoEnParseo(), HOY, estado=estado)
+    assert "caído" in resp
+    assert estado.get(1) is None
+
+
+# --- flujo continua ignorando al LLM (no re-clasifica) ----------------------
+
+def test_flujo_activo_no_relama_llm(conn, estado):
+    """Con flujo activo, el dispatcher no llama a analizar_mensaje."""
+    llm = _llm_anadir_alimento()
+    dispatcher.procesar_mensaje(MSG_ANADIR, 1, conn, llm, HOY, estado=estado)
+    llamadas_antes = len(llm.calls)
+
+    class _LLMQueNuncaDebeUsarse:
+        def analizar_mensaje(self, _):
+            raise AssertionError("No debería llamarse al LLM con flujo activo")
+
+    dispatcher.procesar_mensaje("sí", 1, conn, _LLMQueNuncaDebeUsarse(), HOY, estado=estado)
+    # Si llegamos aquí sin AssertionError, el dispatcher leyó el estado correctamente
 
 
 # --- hoy inyectable ---------------------------------------------------------
 
-def test_hoy_inyectable_afecta_resultado(conn_con_datos):
-    # Con HOY el pollo tiene tiempo restante; con un HOY futuro habrá caducado.
+def test_hoy_inyectable_afecta_resultado(conn_con_datos, estado):
     hoy_futuro = date(2030, 1, 1)
     resp = dispatcher.procesar_mensaje(
         "¿hay pollo?", 1, conn_con_datos,
-        _llm("consultar_alimento", "pollo"), hoy_futuro,
+        _llm_lectura("consultar_alimento", "pollo"), hoy_futuro, estado=estado,
     )
     assert "⚠️" in resp

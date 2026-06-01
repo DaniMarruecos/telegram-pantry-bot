@@ -74,13 +74,22 @@ class FakeClienteLLM:
         categorias=None,
         meses=None,
         descripciones=None,
+        alimentos_parseados=None,
+        medicamentos_parseados=None,
+        quitar_parseado=None,
     ):
-        # `analisis` es para analizar_mensaje: {mensaje: {"intencion":..., "entidad":...}}
+        # `analisis`: {mensaje: {"intencion":..., "entidad":...}}
         self.analisis = analisis or {}
         self.intenciones = intenciones or {}
         self.categorias = categorias or {}
         self.meses = meses or {}
         self.descripciones = descripciones or {}
+        # `alimentos_parseados`: {mensaje: {"nombre":..., "cantidad":..., ...}}
+        self.alimentos_parseados = alimentos_parseados or {}
+        # `medicamentos_parseados`: {mensaje: {"nombre":..., "cantidad":..., "dosis":...}}
+        self.medicamentos_parseados = medicamentos_parseados or {}
+        # `quitar_parseado`: {mensaje: {"items": [...]}}
+        self.quitar_parseado = quitar_parseado or {}
         self.calls = []
 
     def analizar_mensaje(self, mensaje):
@@ -105,6 +114,27 @@ class FakeClienteLLM:
         self.calls.append(("describir_medicamento", nombre, dosis))
         return self.descripciones.get(
             nombre, {"para_que_sirve": None, "categorias": ""}
+        )
+
+    def parsear_alimento(self, mensaje):
+        self.calls.append(("parsear_alimento", mensaje))
+        return self.alimentos_parseados.get(
+            mensaje,
+            {"nombre": "alimento", "cantidad": 1, "unidad": None, "fecha_caduca": None},
+        )
+
+    def parsear_medicamento(self, mensaje):
+        self.calls.append(("parsear_medicamento", mensaje))
+        return self.medicamentos_parseados.get(
+            mensaje,
+            {"nombre": "medicamento", "cantidad": 1, "dosis": None},
+        )
+
+    def parsear_quitar(self, mensaje):
+        self.calls.append(("parsear_quitar", mensaje))
+        return self.quitar_parseado.get(
+            mensaje,
+            {"items": [{"nombre": "item", "cantidad": None}]},
         )
 
 

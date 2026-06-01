@@ -59,4 +59,26 @@ fixture vieja (`fake_llm`) — se actualizó `test_smoke.py`. 15 tests nuevos (i
 caída, no-JSON y respuesta vacía). Suite total: 67 verdes.
 
 Pendiente: routing de intención + flujos conversacionales (estado en memoria por user_id).
-Commit aún pendiente.
+Commit `0f86650`.
+
+---
+
+## 2026-06-01 — Fase 1: camino de lectura completo (presentacion + handlers + dispatcher)
+
+`src/presentacion.py`: convierte filas de BD + EstadoAlimento en texto español para el
+usuario (linea_alimento, linea_medicamento, respuesta_consultar_*, respuesta_no_entendido,
+respuesta_sistema_caido). Solo formatea, no consulta la BD.
+
+`src/handlers.py`: lógica de lectura — consultar_alimento (búsqueda difusa o lista
+completa agrupada por categoría), consultar_medicamento (por síntoma), no_entendido.
+
+`src/dispatcher.py`: punto de entrada del bot, aislado de Telegram. Contrato:
+(mensaje, user_id, conn, cliente_llm, hoy) → str. Gestiona LLMError devolviendo
+"sistema caído" (invariante duro). Los handlers de escritura quedan marcados como
+"pronto" (Fase 2).
+
+`analizar_mensaje` añadido a `ClienteLLM` y a `FakeClienteLLM`: un único call al LLM
+que devuelve {intencion, entidad} para evitar dos llamadas por mensaje.
+
+30 tests nuevos (presentacion: 16, handlers: 9, dispatcher: 5). Suite total: 97 verdes.
+Pendiente: Fase 2 — gestor de estado conversacional + handlers de escritura.

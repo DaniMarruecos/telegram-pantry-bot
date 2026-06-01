@@ -67,12 +67,27 @@ class FakeClienteLLM:
     Registra las llamadas en `self.calls` para poder hacer aserciones.
     """
 
-    def __init__(self, intenciones=None, categorias=None, meses=None, descripciones=None):
+    def __init__(
+        self,
+        analisis=None,
+        intenciones=None,
+        categorias=None,
+        meses=None,
+        descripciones=None,
+    ):
+        # `analisis` es para analizar_mensaje: {mensaje: {"intencion":..., "entidad":...}}
+        self.analisis = analisis or {}
         self.intenciones = intenciones or {}
         self.categorias = categorias or {}
         self.meses = meses or {}
         self.descripciones = descripciones or {}
         self.calls = []
+
+    def analizar_mensaje(self, mensaje):
+        self.calls.append(("analizar_mensaje", mensaje))
+        return self.analisis.get(
+            mensaje, {"intencion": "no_entendido", "entidad": None}
+        )
 
     def clasificar_intencion(self, mensaje):
         self.calls.append(("clasificar_intencion", mensaje))

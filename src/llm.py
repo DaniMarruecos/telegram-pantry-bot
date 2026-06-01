@@ -116,6 +116,32 @@ class ClienteLLM:
             raise LLMError("El LLM devolvió unos meses inválidos")
         return meses
 
+    def analizar_mensaje(self, mensaje: str) -> dict:
+        """Clasifica el mensaje Y extrae la entidad relevante en un solo call.
+
+        Devuelve ``{"intencion": <str>, "entidad": <str|None>}``.
+        - *intencion*: una de INTENCIONES (desconocida → 'no_entendido').
+        - *entidad*: el término de búsqueda/acción (ej. "pollo", "dolor",
+          "merluza"). None si la intención no lo requiere.
+        """
+        sistema = (
+            "Eres el clasificador de un bot que gestiona congelador y botiquín. "
+            "Clasifica el mensaje en una de estas intenciones: "
+            "consultar_alimento, consultar_medicamento, anadir_alimento, "
+            "anadir_medicamento, quitar, no_entendido. "
+            "Extrae también la entidad principal: nombre del alimento, síntoma, "
+            "o nombre del item. Si no hay entidad clara, usa null. "
+            'Responde solo JSON: {"intencion": "<valor>", "entidad": "<valor o null>"}.'
+        )
+        datos = self._completar_json(sistema, mensaje)
+        intencion = datos.get("intencion")
+        if intencion not in INTENCIONES:
+            intencion = "no_entendido"
+        entidad = datos.get("entidad")
+        if not isinstance(entidad, str) or not entidad.strip():
+            entidad = None
+        return {"intencion": intencion, "entidad": entidad}
+
     def describir_medicamento(self, nombre: str, dosis: str | None = None) -> dict:
         """Describe un medicamento. Devuelve `{"para_que_sirve": str|None,
         "categorias": str}`. `para_que_sirve` es None si el LLM no lo conoce."""

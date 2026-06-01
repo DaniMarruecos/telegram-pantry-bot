@@ -1,0 +1,20 @@
+Añadir presentacion, handlers y dispatcher: Fase 1 completa
+
+src/presentacion.py: datos -> texto español para el usuario. Solo formatea,
+no consulta la BD. Cubre alimentos (linea_alimento con tiempo restante,
+superado o sin regla) y medicamentos (con aviso de caducado).
+
+src/handlers.py: lectura — consultar_alimento (búsqueda difusa o lista
+agrupada por categoría), consultar_medicamento (por síntoma), no_entendido.
+
+src/dispatcher.py: entrada del bot, aislada de Telegram. Contrato:
+(mensaje, user_id, conn, cliente_llm, hoy) -> str. LLMError -> sistema
+caído (invariante duro). Handlers de escritura marcados como "pronto".
+
+ClienteLLM y FakeClienteLLM: añadido analizar_mensaje (intención + entidad
+en un solo call para no hacer dos llamadas al LLM por mensaje).
+
+30 tests nuevos (presentacion: 16, handlers: 9, dispatcher: 5).
+Suite total: 97 verdes.
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>

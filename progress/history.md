@@ -24,4 +24,20 @@ total: 32 verdes. Se añadió `pytest.ini` (pythonpath) y `src/__init__.py`.
 
 Decisión: `fechas.py` solo calcula; el texto en español ("congelado hace 3 meses") se
 deja para la capa de presentación. Pendiente: `src/db.py` (esquema + ops, con campo
-`ubicacion` pensando en frigo). Commit aún pendiente.
+`ubicacion` pensando en frigo). Commit `4c1bf07`.
+
+---
+
+## 2026-06-01 — `src/db.py` (capa de SQLite)
+
+Acceso a BD centralizado: `conectar` + `init_db` (crea las 4 tablas de `tecnico.md` §4 y
+siembra `hora_alertas=11:00`, idempotente). CRUD + consultas para alimentos
+(añadir/get/buscar difuso por nombre y categoría/listar/cambiar_cantidad/eliminar) y
+medicamentos (añadir/get/buscar por síntoma vía `categorias` LIKE/cambiar/eliminar).
+`reglas_caducidad` como caché (`get_meses_regla`/`set_regla` con upsert), `config`
+(`get`/`set` con upsert) y setters de flags de alerta para el scheduler. 20 tests con
+SQLite en memoria. Suite total: 52 verdes.
+
+Decisión registrada: se añadió `ubicacion` (DEFAULT 'congelador') a `alimentos`, extensión
+sobre `tecnico.md` §4 acordada para crecer a frigo/despensa. Caducidad de alimentos NO se
+almacena. Pendiente: `src/llm.py` (puerta única al LLM, stubeable). Commit aún pendiente.

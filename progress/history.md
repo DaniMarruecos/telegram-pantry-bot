@@ -153,3 +153,34 @@ sin-regla, medicamentos toca/no-toca/marcado, mixto), `test_bot.py` (2 async tes
 chat no autorizado ignorado, chat autorizado responde). Suite total: 142 verdes.
 
 Pendiente: Fase 4 — despliegue en JustRunMy.App.
+
+---
+
+## 2026-06-01 — Subagente reviewer + reconciliación de harness
+
+Identificado y cerrado un gap del harness: cuando una sesión escribe código y tests, ambos
+comparten el mismo punto ciego y los tests pueden pasar con bugs reales.
+
+Solución: subagente `reviewer` en `.claude/agents/reviewer.md`. Arranca en frío (sin
+contexto de la conversación), lee `git diff --staged` + ficheros completos tocados, aplica
+dos capas (invariantes duros bloqueantes de `tecnico.md` + calidad general con juicio) y
+emite veredicto `APROBADO`/`BLOQUEADO` en `progress/review_<feature>.md`. Obligatorio en
+§4 de `AGENTS.md` como puerta dura antes de commitear.
+
+`AGENTS.md` §4 y §5 reescritos: reviewer activo (tripwire oficializado), resto de
+subagentes diferido. `CLAUDE.md` sección subagentes reconciliada para que el harness no
+se contradiga. `progress/review_*.md` añadido a `.gitignore` (artefactos efímeros de
+proceso).
+
+Dogfood: el reviewer se auditó a sí mismo en su primer run — cazó que faltaba `Write` en
+su propio frontmatter `tools:`, lo que habría dejado la puerta dura inejecutable. Corregido.
+
+Bugs identificados y anotados en `current.md` (pendientes de corregir):
+- Búsqueda medicamentos: LLM extrae síntoma como frase completa ("dolor de cabeza") en vez
+  de término nuclear ("dolor"), rompe el LIKE contra `categorias`. Fix: prompt de
+  `analizar_mensaje` en `llm.py`.
+- Fecha alimento explícita: confirmación muestra fecha literal del usuario, consultas
+  posteriores muestran `fecha_congelacion + meses` (puede diferir por redondeo). Fix:
+  decidir si guardar la fecha exacta o avisar que es estimación.
+
+Commit: `c507c16`.

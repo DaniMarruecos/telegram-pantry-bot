@@ -156,6 +156,28 @@ Pendiente: Fase 4 — despliegue en JustRunMy.App.
 
 ---
 
+## 2026-06-01 — Endurecimiento del harness: persistencia del review + tripwire de history
+
+Cambio de harness (sin tocar código de bot), tras una auditoría 360 del flujo:
+
+- **El reviewer ya no escribe su fichero; lo persiste el lanzador.** El runtime del subagente
+  le prohíbe escribir ficheros de informe, así que devolvía el dictamen solo como texto y el
+  `progress/review_<feature>.md` no llegaba a disco (gap detectado: el review de la sesión
+  anterior se había quedado sin rastro). `AGENTS.md` §4 punto 5 y §5 + `reviewer.md` ahora
+  reparten la responsabilidad: el reviewer dictamina en texto, el lanzador lo escribe a disco
+  y lo stagea antes de commitear. Persistido retroactivamente `review_fix-bugs-post-fase3.md`.
+- **Reviews durables en git.** Se quitó la regla `progress/review_*.md` de `.gitignore` (era
+  incoherente: `review_reviewer-harness.md` ya estaba trackeado). El veredicto sobrevive a un
+  clon, coherente con la regla anti-teléfono-descompuesto.
+- **Tripwire de `history.md`** (nueva §6 de `AGENTS.md`): es append-only y de lectura perezosa,
+  así que crecer le cuesta disco, no contexto. Leerlo con `grep`/sección, nunca entero; y solo
+  archivar a `history-archive-AAAA.md` cuando pase de ~600 líneas. Diferido a tripwire, mismo
+  criterio que los subagentes — no se monta maquinaria de archivado prematura.
+
+Este propio cambio pasó por la puerta dura (reviewer → APROBADO, dogfooding del flujo nuevo).
+
+---
+
 ## 2026-06-01 — Corrección de dos bugs post-Fase 3
 
 **Bug 1 — Búsqueda de medicamentos por síntoma** (`llm.py` → `analizar_mensaje`):

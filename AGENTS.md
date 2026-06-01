@@ -41,9 +41,12 @@ limpio, etc.). Las de proceso:
 4. Sin `print()` de debug, sin TODOs sin contexto, sin ficheros temporales.
 5. **Stagea TODO** lo de la feature, incluidos los `progress/*` que acabas de tocar
    (`git add`), y **lanza el subagente `reviewer`** (ver §5). Audita el `git diff --staged`
-   en frío. Si devuelve `BLOQUEADO`, arregla lo que señale y vuelve a lanzarlo. **No
-   commitees con un review en `BLOQUEADO`.** Es una puerta dura, no un consejo: el código que
-   tú escribiste y testeaste comparte tus puntos ciegos; el reviewer arranca sin ellos.
+   en frío. El reviewer te devuelve el dictamen **como texto** (su runtime le impide escribir
+   ficheros); **tú, el lanzador, lo persistes** en `progress/review_<feature>.md` antes de
+   commitear, y stageas ese fichero también. Si el veredicto es `BLOQUEADO`, arregla lo que
+   señale y vuelve a lanzarlo. **No commitees con un review en `BLOQUEADO`.** Es una puerta
+   dura, no un consejo: el código que tú escribiste y testeaste comparte tus puntos ciegos;
+   el reviewer arranca sin ellos.
 
 ## 5. Subagentes
 
@@ -66,6 +69,18 @@ que salte alguno de estos tripwires:
 - Quieres trabajar dos features en paralelo.
 - Empiezas a dejar correr trabajo sin supervisarlo.
 
-**Regla anti-teléfono-descompuesto:** cualquier subagente escribe su resultado en
-`progress/<algo>_<x>.md` y devuelve solo la línea de referencia. El reviewer ya lo hace
-(`progress/review_<feature>.md` + veredicto `APROBADO`/`BLOQUEADO`).
+**Regla anti-teléfono-descompuesto:** el resultado de cualquier subagente acaba en disco en
+`progress/<algo>_<x>.md`. Como el runtime de los subagentes les impide escribir ficheros de
+informe, **lo escribe el lanzador** a partir del texto que el subagente devuelve. Para el
+reviewer: `progress/review_<feature>.md` con el dictamen y el veredicto `APROBADO`/`BLOQUEADO`
+(ver §4, punto 5).
+
+## 6. Tripwires diferidos (no actúes hasta que salten)
+
+Mismo criterio que con los subagentes: no añadas maquinaria hasta que el problema sea real.
+
+- **`history.md` engorda.** Es append-only y de lectura perezosa (§2): no entra en contexto
+  al arrancar, así que crecer le cuesta disco, no contexto. **Léelo siempre con `grep`/sección
+  concreta, nunca entero.** Solo cuando pase de ~600 líneas (o no consigas localizar una
+  entrada pasada), archiva lo viejo a `progress/history-archive-AAAA.md` por fase/año. Antes
+  de eso, no toques nada.

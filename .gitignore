@@ -10,4 +10,3 @@ __pycache__/
 .claude/settings.local.json
 
 _commit_msg.tmp
-progress/review_*.md

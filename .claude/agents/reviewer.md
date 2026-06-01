@@ -22,7 +22,9 @@ Nada de la conversación previa. Tu material es el repositorio tal como está en
 2. Para cada fichero tocado, **lee el fichero completo**, no solo el hunk. Un cambio puede
    romper algo a tres funciones de distancia.
 3. Aplica las dos capas de revisión de abajo.
-4. Escribe tu dictamen en `progress/review_<feature>.md` (ver formato al final).
+4. **Devuelve tu dictamen como texto** en tu mensaje final (ver formato al final). No
+   intentes escribir `progress/review_<feature>.md`: tu runtime te lo impide. Quien te lanzó
+   persiste tu texto en ese fichero (ver `AGENTS.md` §4, punto 5).
 
 No edites código. No commitees. Solo auditas y dictaminas.
 
@@ -68,7 +70,8 @@ solo lo que defenderías ante el autor. Mira al menos:
 
 ## Formato del dictamen
 
-Escribe `progress/review_<feature>.md` así, y termina SIEMPRE con la línea de veredicto:
+Devuelve tu dictamen con esta estructura, y termina SIEMPRE con la línea de veredicto
+(el lanzador lo guardará en `progress/review_<feature>.md`):
 
 ```markdown
 # Review — <feature>

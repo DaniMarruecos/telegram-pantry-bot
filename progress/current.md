@@ -18,7 +18,7 @@
 | `scheduler.py` | `recopilar_alertas` + `arrancar_scheduler`: alertas diarias con APScheduler/JobQueue |
 | `bot.py` | Polling Telegram, filtro chat_id, arranca scheduler; punto de entrada con `main()` |
 
-**Tests:** 146 verdes. **Último cierre:** endurecimiento del harness (el lanzador persiste el review del subagente; reviews versionados; tripwire de `history.md`). Antes: 2 bugs post-Fase 3 corregidos.
+**Tests:** 149 verdes. **Último cierre:** LOG_LEVEL configurable vía env var (Fase 4, paso 1).
 
 ## Interfaces clave (para no tener que abrir src/)
 

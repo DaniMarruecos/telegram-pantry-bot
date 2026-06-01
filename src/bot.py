@@ -45,9 +45,10 @@ def main() -> None:
     token = os.environ["TELEGRAM_TOKEN"]
     chat_id = int(os.environ["CHAT_ID"])
 
+    nivel = getattr(logging, os.getenv("LOG_LEVEL", "INFO").upper(), logging.INFO)
     logging.basicConfig(
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-        level=logging.INFO,
+        level=nivel,
     )
 
     conn = db.conectar("casita.db")

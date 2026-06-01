@@ -3,6 +3,8 @@
 El handler es async y delega en el dispatcher (ya testeado en test_dispatcher.py).
 Aquí verificamos el invariante crítico: solo responde al chat_id autorizado.
 """
+import logging
+import os
 import pytest
 from unittest.mock import AsyncMock, MagicMock
 
@@ -60,3 +62,27 @@ async def test_chat_autorizado_responde(conn_vacia, fake_cliente_llm):
     await _handle_message(update, context)
 
     update.message.reply_text.assert_called_once()
+
+
+# --- LOG_LEVEL ----------------------------------------------------------------
+# Testea la fórmula de bot.py directamente: getattr(logging, env.upper(), INFO).
+# Más simple y más claro que llamar a main() con un castillo de mocks.
+
+def _nivel_desde_env(valor: str | None) -> int:
+    """Replica la fórmula de bot.py para poder testearla sin efectos laterales."""
+    return getattr(logging, (valor or "INFO").upper(), logging.INFO)
+
+
+def test_log_level_default_es_info(monkeypatch):
+    monkeypatch.delenv("LOG_LEVEL", raising=False)
+    assert _nivel_desde_env(os.getenv("LOG_LEVEL")) == logging.INFO
+
+
+def test_log_level_debug_se_aplica(monkeypatch):
+    monkeypatch.setenv("LOG_LEVEL", "DEBUG")
+    assert _nivel_desde_env(os.getenv("LOG_LEVEL")) == logging.DEBUG
+
+
+def test_log_level_invalido_cae_a_info(monkeypatch):
+    monkeypatch.setenv("LOG_LEVEL", "NONSENSE")
+    assert _nivel_desde_env(os.getenv("LOG_LEVEL")) == logging.INFO

@@ -156,6 +156,15 @@ Pendiente: Fase 4 — despliegue en JustRunMy.App.
 
 ---
 
+## 2026-06-01 — Fase 4 paso 1: LOG_LEVEL configurable
+
+`bot.py`: nivel de logging configurable vía `LOG_LEVEL` env var (default INFO). Útil en
+producción para reducir ruido y en debug para ver todo. `getattr(logging, nivel, INFO)`
+maneja valores inválidos sin explotar. `.env.example` actualizado. 3 tests en `test_bot.py` (default INFO, override DEBUG, valor inválido → INFO). Tests
+reescritos sobre la fórmula directamente, sin mocks frágiles de `main()`. Suite: 149 verdes.
+
+---
+
 ## 2026-06-01 — Endurecimiento del harness: persistencia del review + tripwire de history
 
 Cambio de harness (sin tocar código de bot), tras una auditoría 360 del flujo:

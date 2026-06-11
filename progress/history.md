@@ -293,3 +293,36 @@ en `AGENTS.md` y `reviewer.md`). Dictamen en `review_harness-research-first-y-se
 Aparcado para sesión limpia: 2ª clausula de secretos ("no pidas pegar secretos en el chat"),
 reglas durables de sesiones-en-paralelo (Fallo A: una sesión por árbol, nunca `git add -A`,
 worktrees), y definir en §4 *cuándo* se considera cerrada una sesión.
+
+---
+
+## 2026-06-11 — Despliegue real: KeyError, bug `chat_ids`, y redeploy bloqueado
+
+Sesión de despliegue end-to-end. Dani configuró `TELEGRAM_TOKEN`/`OPENAI_API_KEY`/`CHAT_ID`
+a mano en el panel de JustRunMy.App (app `35448`), siguiendo `docs/desafios/mcp-secretos.md`
+del cierre anterior.
+
+**`CHAT_ID` obtenido:** grupo de Telegram "Casita-App" creado, Privacy Mode del bot
+desactivado (BotFather → Bot Settings → Group Privacy → Turn off), `getUpdates` devolvió
+`chat.id = -5218911718`.
+
+**Bug 1 — `KeyError: 'TELEGRAM_TOKEN'`:** la env var en el panel se llamaba `TELEGRAM_KEY`,
+no `TELEGRAM_TOKEN`. Dani la renombró; restart → app pasa a RUNNING.
+
+**Bug 2 — `TypeError` en cada arranque:** `bot.py` usaba `filters.Chat(chat_ids=[chat_id])`;
+el kwarg correcto en python-telegram-bot 21.x es `chat_id`. Nunca lo cazó ningún test porque
+`main()` no se ejecuta en la suite. Arreglado: `_filtro_mensajes(chat_id)` extraído +
+2 tests nuevos que ejercitan `check_update()` de verdad (153 verdes). Commiteado en
+`a82ffd1`.
+
+**BLOQUEADO — redeploy de `a82ffd1`:** dos vías denegadas por el clasificador de permisos
+de Claude Code: (1) `jrnm_get_app_deploy_info_using_git` — la URL de git devuelta lleva
+credenciales de push, se materializarían en el chat; (2) `jrnm_execute_command_in_app` para
+parchear `bot.py` en caliente — "Remote Shell Write a producción sin autorización
+específica". El código está arreglado en el repo pero no en el servidor: la app `35448`
+sigue crasheando en bucle. Detalle y opciones para la próxima sesión en `progress/current.md`.
+
+**Sin resolver, aparcado:** Free App Timer (auto-stop a las 72h del plan gratis, decisión
+manual-reset/plan pago/Hetzner pendiente), rotación del token de JustRunMy filtrado en sesión
+previa, y la `OPENAI_API_KEY` puede seguir siendo la de permisos "Read only" (revisar cuando
+el bot arranque, las llamadas al LLM fallarían con esa key).

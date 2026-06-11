@@ -326,3 +326,32 @@ sigue crasheando en bucle. Detalle y opciones para la próxima sesión en `progr
 manual-reset/plan pago/Hetzner pendiente), rotación del token de JustRunMy filtrado en sesión
 previa, y la `OPENAI_API_KEY` puede seguir siendo la de permisos "Read only" (revisar cuando
 el bot arranque, las llamadas al LLM fallarían con esa key).
+
+---
+
+## 2026-06-11 — Redeploy desbloqueado (push manual de Dani) + fuga de TELEGRAM_TOKEN en logs
+
+**Redeploy desbloqueado, vía B (push manual de Dani):** en el panel de JustRunMy.App,
+Deployment → más abajo de "Docker Push Deployment" hay una sección **"Deploy from Git"**
+con el comando `git push -u <url-con-credenciales> HEAD:deploy` (rama `deploy`, no
+`master`/`main`). Dani lo ejecutó desde su terminal con `a82ffd1`+`ddbad33` en `HEAD`. App
+`35448`: RUNNING, 0 reinicios, arranque limpio — scheduler OK, `getMe`/`deleteWebhook` OK,
+polling activo, primer mensaje respondido con éxito (LLM 200 OK + `sendMessage` 200 OK).
+**El bot está vivo.** Esta vía queda disponible para cualquier redeploy futuro (Dani guarda
+la URL como remote local).
+
+**Bug nuevo (seguridad) — `TELEGRAM_TOKEN` expuesto en logs:** `httpx` (cliente HTTP de
+python-telegram-bot) loguea a nivel INFO la URL completa de cada request, que incluye el
+token en la ruta (`https://api.telegram.org/bot<TOKEN>/...`). Al leer `jrnm_get_app_logs`
+(tool de solo lectura, "libre de usar" según `docs/desafios/mcp-secretos.md`) el token quedó
+materializado en el chat → comprometido según la regla de secretos de `CLAUDE.md`.
+Arreglado: `_configurar_logging()` en `bot.py` silencia el logger `httpx` a `WARNING`
+siempre, independientemente de `LOG_LEVEL`. Test nuevo `test_configurar_logging_silencia_httpx`.
+154 verdes.
+
+**Pendiente inmediato (próxima sesión o ya, si Dani lo hace ahora):** Dani rota
+`TELEGRAM_TOKEN` (BotFather → revoke → nuevo token → panel JustRunMy.App), y se repite
+`git push -u <url> HEAD:deploy` para llevar el fix de logging a producción.
+
+**Sigue sin resolver:** Free App Timer, `OPENAI_API_KEY` permisos "Read only" a verificar,
+`DB_PATH` sin apuntar a volumen persistente.

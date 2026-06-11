@@ -29,6 +29,23 @@ def _filtro_mensajes(chat_id: int):
     return filters.TEXT & ~filters.COMMAND & filters.Chat(chat_id=chat_id)
 
 
+def _configurar_logging() -> None:
+    """Configura logging global y silencia `httpx` a WARNING.
+
+    `httpx` (cliente HTTP usado por python-telegram-bot) loguea a nivel INFO la
+    URL completa de cada request a la API de Telegram, que incluye el
+    `TELEGRAM_TOKEN` en la ruta (`https://api.telegram.org/bot<TOKEN>/...`). Sin
+    este silenciado el token queda expuesto en los logs de la aplicación
+    independientemente de `LOG_LEVEL`.
+    """
+    nivel = getattr(logging, os.getenv("LOG_LEVEL", "INFO").upper(), logging.INFO)
+    logging.basicConfig(
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+        level=nivel,
+    )
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
 def _ruta_db() -> str:
     """Ruta del fichero SQLite. Configurable vía `DB_PATH` para apuntar a un
     volumen persistente en producción (el panel de la plataforma da el punto de
@@ -58,11 +75,7 @@ def main() -> None:
     token = os.environ["TELEGRAM_TOKEN"]
     chat_id = int(os.environ["CHAT_ID"])
 
-    nivel = getattr(logging, os.getenv("LOG_LEVEL", "INFO").upper(), logging.INFO)
-    logging.basicConfig(
-        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-        level=nivel,
-    )
+    _configurar_logging()
 
     conn = db.conectar(_ruta_db())
     db.init_db(conn)

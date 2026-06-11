@@ -9,7 +9,7 @@ import pytest
 from unittest.mock import AsyncMock, MagicMock
 
 from src import db
-from src.bot import _filtro_mensajes, _handle_message, _ruta_db
+from src.bot import _configurar_logging, _filtro_mensajes, _handle_message, _ruta_db
 
 
 @pytest.fixture
@@ -113,6 +113,20 @@ def test_log_level_debug_se_aplica(monkeypatch):
 def test_log_level_invalido_cae_a_info(monkeypatch):
     monkeypatch.setenv("LOG_LEVEL", "NONSENSE")
     assert _nivel_desde_env(os.getenv("LOG_LEVEL")) == logging.INFO
+
+
+# --- _configurar_logging --------------------------------------------------------
+# Regresión: httpx loguea a INFO la URL completa de cada request a Telegram, que
+# incluye el TELEGRAM_TOKEN (`https://api.telegram.org/bot<TOKEN>/...`). Debe
+# quedar silenciado a WARNING siempre, sin importar LOG_LEVEL.
+
+def test_configurar_logging_silencia_httpx(monkeypatch):
+    monkeypatch.setenv("LOG_LEVEL", "DEBUG")
+    logging.getLogger("httpx").setLevel(logging.NOTSET)
+
+    _configurar_logging()
+
+    assert logging.getLogger("httpx").level == logging.WARNING
 
 
 # --- DB_PATH ------------------------------------------------------------------

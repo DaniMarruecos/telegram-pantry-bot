@@ -9,7 +9,7 @@ import pytest
 from unittest.mock import AsyncMock, MagicMock
 
 from src import db
-from src.bot import _handle_message, _ruta_db
+from src.bot import _filtro_mensajes, _handle_message, _ruta_db
 
 
 @pytest.fixture
@@ -62,6 +62,33 @@ async def test_chat_autorizado_responde(conn_vacia, fake_cliente_llm):
     await _handle_message(update, context)
 
     update.message.reply_text.assert_called_once()
+
+
+# --- _filtro_mensajes ----------------------------------------------------------
+# Regresión: filters.Chat espera `chat_id` (int o colección), no `chat_ids` —
+# `main()` lanzaba TypeError en runtime y no lo cazaba ningún test porque main()
+# nunca se ejecuta en la suite.
+
+def _make_text_update(chat_id: int, texto: str) -> MagicMock:
+    update = MagicMock()
+    mensaje = MagicMock()
+    mensaje.text = texto
+    mensaje.entities = []
+    mensaje.chat.id = chat_id
+    # Los filtros de python-telegram-bot leen `effective_message` y `message.chat`.
+    update.message = mensaje
+    update.effective_message = mensaje
+    return update
+
+
+def test_filtro_mensajes_acepta_chat_autorizado():
+    f = _filtro_mensajes(123)
+    assert f.check_update(_make_text_update(123, "hola"))
+
+
+def test_filtro_mensajes_rechaza_otro_chat():
+    f = _filtro_mensajes(123)
+    assert not f.check_update(_make_text_update(999, "hola"))
 
 
 # --- LOG_LEVEL ----------------------------------------------------------------

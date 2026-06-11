@@ -57,10 +57,37 @@ always-on. **Riesgo del puerto: resuelto** — polling sin puerto soportado (ver
 Comando de arranque: `python -m src.bot`. `openai` está en requirements pero no en el venv
 local (irrelevante para tests, necesario en prod).
 
-**Tareas pendientes (manuales, sin código — requieren cuenta/panel):**
-- Subir el `.zip`; en el panel: comando `python -m src.bot` + env vars (`TELEGRAM_TOKEN`,
-  `CHAT_ID`, `OPENAI_API_KEY`, opcional `LOG_LEVEL`/`DB_PATH`).
+**Estado actual (2026-06-11):** app creada en JustRunMy.App vía git push (id `35448`,
+imagen `git.tar`). Env vars (`TELEGRAM_TOKEN`/`OPENAI_API_KEY`/`CHAT_ID`) ya puestas en el
+panel y app reiniciada — el `KeyError` original desapareció.
+
+**Bug nuevo encontrado (no relacionado con env vars):** `bot.py:74` usaba
+`filters.Chat(chat_ids=[chat_id])` — `chat_ids` no es un kwarg válido en
+python-telegram-bot 21.x (es `chat_id`). `TypeError` en cada arranque, nunca detectado
+porque `main()` no se ejecuta en tests. Arreglado: extraído a `_filtro_mensajes(chat_id)`
++ 2 tests nuevos en `test_bot.py` que ejercitan `check_update()` de verdad. 153 tests
+verdes. **Pendiente: commitear y `git push` al remote de JustRunMy.App para redeploy.**
+
+**Regla de oro a partir de ahora:** las env vars secretas (`TELEGRAM_TOKEN`,
+`OPENAI_API_KEY`) las pone Dani a mano en el panel web de JustRunMy.App. El agente NO
+llama a `jrnm_set_env_vars`/`jrnm_update_env_var`/`jrnm_get_env_vars` (ver
+`docs/desafios/mcp-secretos.md`). `CHAT_ID`/`LOG_LEVEL`/`DB_PATH` sí son aptos para MCP.
+
+**Tareas pendientes:**
+- **[Dani, panel web]** Configurar env vars: `TELEGRAM_TOKEN`, `CHAT_ID`, `OPENAI_API_KEY`,
+  opcional `LOG_LEVEL`/`DB_PATH` → restart de la app (id `35448`).
 - Apuntar `DB_PATH` al volumen persistente que dé el panel (sobrevivir a redeploys).
 - `CHAT_ID`: averiguarlo una vez (`@userinfobot` o getUpdates). Decidido: hardcodear en env,
   no montar `/start`.
 - Smoke test manual: mensaje desde el grupo, verificar respuesta del bot.
+
+**⚠️ Riesgo nuevo sin investigar:** las propiedades de la app incluyen
+`com.deploy-f.no_ping_stop_at_ts` = creación + 3 días, y `com.jrnm.computed.pinging_required:
+true`. Sugiere que el plan gratis podría requerir un "ping" periódico o parar la app a las
+72h — contradiría la asunción "always-on" de más arriba. Investigar (research-first) una vez
+el bot arranque bien y antes de esa fecha límite.
+
+**Posible secreto adicional expuesto:** si en la sesión de despliegue se llamó a
+`jrnm_get_app_deploy_info_using_git` (devuelve URL git con credenciales embebidas), esa
+credencial de push quedó en el chat de esa sesión. Menor severidad que los tokens del bot,
+pero revisar si conviene regenerarla.

@@ -23,6 +23,12 @@ from src.scheduler import arrancar_scheduler
 logger = logging.getLogger(__name__)
 
 
+def _filtro_mensajes(chat_id: int):
+    """Texto (no comandos) del chat autorizado. Filtro de primera capa;
+    `_handle_message` repite el chequeo como defensa en profundidad."""
+    return filters.TEXT & ~filters.COMMAND & filters.Chat(chat_id=chat_id)
+
+
 def _ruta_db() -> str:
     """Ruta del fichero SQLite. Configurable vía `DB_PATH` para apuntar a un
     volumen persistente en producción (el panel de la plataforma da el punto de
@@ -69,12 +75,7 @@ def main() -> None:
         "chat_id": chat_id,
     })
 
-    app.add_handler(
-        MessageHandler(
-            filters.TEXT & ~filters.COMMAND & filters.Chat(chat_ids=[chat_id]),
-            _handle_message,
-        )
-    )
+    app.add_handler(MessageHandler(_filtro_mensajes(chat_id), _handle_message))
 
     arrancar_scheduler(app, conn)
     app.run_polling()

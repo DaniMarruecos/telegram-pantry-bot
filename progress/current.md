@@ -21,43 +21,6 @@
 **Tests:** 151 verdes. **Último cierre:** preparación de despliegue — `DB_PATH` configurable
 + script de build del artefacto (Fase 4, paso 2).
 
-## Interfaces clave (para no tener que abrir src/)
-
-```python
-# dispatcher.py
-procesar_mensaje(mensaje: str, user_id: int, conn, cliente_llm, hoy: date | None = None, *, estado: GestorEstado | None = None) -> str
-
-# scheduler.py
-recopilar_alertas(conn, hoy: date) -> list[tuple[str, int, str]]  # (texto, id, "alimento"|"medicamento")
-arrancar_scheduler(app: Application, conn) -> None
-
-# db.py — funciones más usadas
-conectar(path: str) -> sqlite3.Connection
-init_db(conn) -> None
-add_alimento(conn, nombre, fecha_congelacion, *, cantidad=1, unidad=None, categoria=None, ubicacion="congelador") -> int
-add_medicamento(conn, nombre, fecha_caducidad, fecha_compra, *, cantidad=1, dosis=None) -> int
-get_alimentos(conn, nombre: str | None = None) -> list[dict]
-get_medicamentos(conn, sintoma: str | None = None) -> list[dict]
-set_regla(conn, categoria: str, meses: int) -> None
-get_meses_regla(conn, categoria: str) -> int | None
-alimentos_pendientes_alerta(conn) -> list[dict]
-medicamentos_pendientes_alerta(conn) -> list[dict]
-marcar_alerta_alimento(conn, id_: int) -> None
-marcar_alerta_medicamento(conn, id_: int) -> None
-get_config(conn, clave: str) -> str | None
-set_config(conn, clave: str, valor: str) -> None
-
-# llm.py
-crear_cliente() -> ClienteLLM
-ClienteLLM.analizar_mensaje(mensaje: str) -> dict  # lanza LLMError si falla
-ClienteLLM.consultar_medicamento(nombre: str) -> dict  # lanza LLMError si falla
-
-# estado.py
-GestorEstado.get(user_id: int) -> dict | None          # None si no hay flujo activo
-GestorEstado.set(user_id, flujo: str, paso: int, datos: dict) -> None
-GestorEstado.limpiar(user_id: int) -> None
-```
-
 ## Decisiones relevantes
 
 - `alimentos` tiene columna `ubicacion` (DEFAULT 'congelador') para crecer a frigo/despensa.

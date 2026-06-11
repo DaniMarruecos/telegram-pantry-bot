@@ -18,6 +18,7 @@
 | `progress/history.md`   | Bitácora append-only de sesiones pasadas              | Solo si necesitas contexto histórico concreto |
 | `docs/conventions.md`   | Estilo, nombres, estructura de ficheros, errores      | Antes de escribir código |
 | `docs/verification.md`  | Qué cuenta como "correcto" y cómo testear (LLM stub)  | Antes de declarar algo hecho |
+| `docs/desafios/`        | Rationale no-obvio de desafíos de workflow ya resueltos (con fecha) | Solo si el desafío en curso tiene precedente ahí |
 | `tests/`                | Tests automáticos (deterministas, LLM stubbeado)      | Para verificar |
 | `src/`                  | Código del bot (cuando exista)                        | Para implementar |
 
@@ -29,6 +30,11 @@ limpio, etc.). Las de proceso:
 - **Documenta en `progress/current.md` mientras trabajas**, no al final.
 - **No declares nada hecho con tests en rojo.**
 - **Si no sabes algo, búscalo en `tecnico.md`/`docs/`** antes de inventarlo.
+- **Si el desafío depende de "qué existe hoy"** (tooling, plataformas, IA, deploy):
+  WebSearch antes de proponer — el entrenamiento caduca. Escala el esfuerzo al coste del
+  error: barato y reversible, decides y sigues; caro o difícil de revertir, me enseñas
+  alternativas + por qué no cada una, decido yo. Rationale no-obvio y duradero →
+  `docs/desafios/<tema>.md` con fecha.
 - **Si una herramienta falla de forma inesperada, no improvises un workaround.** Anótalo
   como bloqueo en `progress/current.md` y para.
 
@@ -38,8 +44,12 @@ limpio, etc.). Las de proceso:
 2. Añade el resumen de la feature al final de `progress/history.md`.
 3. **Actualiza** `progress/current.md`: qué existe ahora, qué viene, decisiones relevantes.
    No lo vacíes — es el único fichero que leerá la próxima sesión al arrancar.
-4. Sin `print()` de debug, sin TODOs sin contexto, sin ficheros temporales.
-5. **Stagea TODO** lo de la feature, incluidos los `progress/*` que acabas de tocar
+4. **Compacta `progress/current.md`**: antes de añadir lo nuevo, elimina cualquier contenido
+   que sea inferable leyendo el código (firmas de funciones copiadas a mano, convenciones
+   que están en `docs/`, cualquier cosa que `src/` ya responde por sí sola). Si una línea
+   no aporta algo que un agente frío NO deduciría del código, fuera.
+5. Sin `print()` de debug, sin TODOs sin contexto, sin ficheros temporales.
+6. **Stagea TODO** lo de la feature, incluidos los `progress/*` que acabas de tocar
    (`git add`), y **lanza el subagente `reviewer`** (ver §5). Audita el `git diff --staged`
    en frío. El reviewer te devuelve el dictamen **como texto** (su runtime le impide escribir
    ficheros); **tú, el lanzador, lo persistes** en `progress/review_<feature>.md` antes de
@@ -73,7 +83,7 @@ que salte alguno de estos tripwires:
 `progress/<algo>_<x>.md`. Como el runtime de los subagentes les impide escribir ficheros de
 informe, **lo escribe el lanzador** a partir del texto que el subagente devuelve. Para el
 reviewer: `progress/review_<feature>.md` con el dictamen y el veredicto `APROBADO`/`BLOQUEADO`
-(ver §4, punto 5).
+(ver §4, punto 6).
 
 ## 6. Tripwires diferidos (no actúes hasta que salten)
 

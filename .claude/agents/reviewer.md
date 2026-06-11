@@ -24,7 +24,7 @@ Nada de la conversación previa. Tu material es el repositorio tal como está en
 3. Aplica las dos capas de revisión de abajo.
 4. **Devuelve tu dictamen como texto** en tu mensaje final (ver formato al final). No
    intentes escribir `progress/review_<feature>.md`: tu runtime te lo impide. Quien te lanzó
-   persiste tu texto en ese fichero (ver `AGENTS.md` §4, punto 5).
+   persiste tu texto en ese fichero (ver `AGENTS.md` §4, punto 6).
 
 No edites código. No commitees. Solo auditas y dictaminas.
 

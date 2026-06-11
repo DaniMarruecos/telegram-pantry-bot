@@ -38,6 +38,14 @@ No esperes a que el usuario te diga "mira este archivo". El mapa ya te lo dice.
 - ✅ **Toda escritura de código va con su test** (ver `docs/verification.md`). Los tests
   stubean el LLM: nunca hacen llamadas reales a la API.
 
+## Seguridad de secretos (no negociable)
+
+- ❌ **Un secreto (token, key, password) nunca se materializa como valor literal.**
+  Vive solo en `.env` (gitignored) o en variables de entorno del SO; todo lo demás
+  —config, código, comandos, output— lo referencia por NOMBRE (`${VAR}`), nunca por
+  valor. Setearlo lo hace el humano en su terminal; el agente nunca ve el valor. Si por
+  error se materializa en claro (fichero, log, chat, commit), queda comprometido → rotar.
+
 ## Verificación
 
 Hay un hook que corre los tests automáticamente cuando editas un `.py`. No tienes que

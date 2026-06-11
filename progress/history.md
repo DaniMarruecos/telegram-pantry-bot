@@ -265,3 +265,31 @@ Suite: 151 verdes. Reviewer: APROBADO (cazó que el docstring de `build_deploy.p
 
 Pendiente (manual, ya sin código): subir el zip, configurar env vars + comando en el panel,
 apuntar `DB_PATH` al volumen, capturar `CHAT_ID`, smoke test desde el grupo.
+
+---
+
+## 2026-06-11 — Endurecimiento del harness (gobernanza)
+
+Sesión sin código: solo reglas de proceso. Tres bloques.
+
+**Research-first:** regla nueva en `AGENTS.md §3` — si un desafío depende de "qué existe hoy"
+(tooling, plataformas, IA, deploy), WebSearch antes de proponer; el esfuerzo escala al coste
+del error (barato/reversible → decido; caro/irreversible → alternativas + decide el humano).
+Rationale no-obvio → `docs/desafios/<tema>.md` con fecha. Primer registro:
+`conocimiento-externo.md`. Fila nueva en el mapa §2.
+
+**Seguridad de secretos:** sección nueva en `CLAUDE.md` — un secreto nunca se materializa como
+valor literal; vive en `.env`/env del SO; config lo referencia por nombre; si se filtra, rotar.
+Motivado por dos incidentes reales (token de JustRunMy impreso en chat; petición de pegar
+TELEGRAM_TOKEN/OPENAI_API_KEY en el chat). Pendiente: rotar el token de JustRunMy filtrado.
+
+**Protocolo de escritura (Fallo B):** `CLAUDE.md` ahora cierra dos huecos que una sesión de
+deploy confesó: "trabajar" incluye infra/deploy/MCP (no solo `.py`), y `TodoWrite` no sustituye
+a `current.md` (efímero ≠ disco).
+
+Reviewer: APROBADO (cazó referencia cruzada §4 "punto 5"→"punto 6" tras un renumerado; corregido
+en `AGENTS.md` y `reviewer.md`). Dictamen en `review_harness-research-first-y-secretos.md`.
+
+Aparcado para sesión limpia: 2ª clausula de secretos ("no pidas pegar secretos en el chat"),
+reglas durables de sesiones-en-paralelo (Fallo A: una sesión por árbol, nunca `git add -A`,
+worktrees), y definir en §4 *cuándo* se considera cerrada una sesión.

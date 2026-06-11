@@ -39,3 +39,18 @@ del diff está listo para commitear sin más cambios").
 Ambos fixes nombrados por el reviewer están aplicados y staged. Blocker resuelto.
 
 **Veredicto final:** `APROBADO` (blocker único cerrado; el reviewer pre-aprobó el resto).
+
+---
+
+## Segunda pasada (cierre de sesión) — Protocolo de escritura + history.md
+
+**Diff:** `CLAUDE.md` (dos clausulas: "trabajar" incluye infra/deploy/MCP; `TodoWrite` no
+sustituye a `current.md`) + append fechado a `progress/history.md`.
+
+- Capa 1: sin violaciones (sin código `.py`).
+- Capa 2: clausulas coherentes con el resto de `CLAUDE.md`/`AGENTS.md` (extienden, no
+  contradicen). Append a `history.md` respeta append-only y describe con fidelidad la sesión.
+- Nota no bloqueante: `docs/desafios/mcp-secretos.md` está untracked — es de la sesión de
+  deploy en paralelo, se deja fuera de este commit a propósito (disciplina de Fallo A).
+
+**Veredicto:** `APROBADO`.

@@ -19,13 +19,18 @@ No esperes a que el usuario te diga "mira este archivo". El mapa ya te lo dice.
 ## Protocolo de escritura (no esperes a que te digan "deja esto escrito")
 
 - **Mientras trabajas, no al final**, vas anotando en `progress/current.md`: feature en
-  curso, plan en 3-5 bullets, decisiones y bloqueos.
+  curso, plan en 3-5 bullets, decisiones y bloqueos. **"Trabajar" incluye infra, deploy,
+  scripts, config y llamadas MCP — no solo editar `.py`.** Si cambia el repo o el
+  despliegue, es trabajo y se anota según pasa.
 - Al cerrar una feature, **actualiza** `progress/current.md` (qué existe ahora, qué viene
   a continuación) y añade el resumen al final de `progress/history.md` (append-only).
 - **Nunca vacíes `current.md`.** Contiene el estado vivo del proyecto; vaciarlo es
   destruir lo que la siguiente sesión necesita para arrancar sin leer código.
-- El estado vive en disco, no en el chat. Una sesión nueva debe poder retomar leyendo
-  `CLAUDE.md` + `AGENTS.md` + `progress/current.md`, sin que el usuario re-explique nada.
+- El estado vive en disco, no en el chat **ni en `TodoWrite`** (ambos efímeros: mueren
+  con la sesión). Tener algo en `TodoWrite` NO es haberlo documentado; si no está en
+  `current.md`, no existe para la próxima sesión. Una sesión nueva debe poder retomar
+  leyendo `CLAUDE.md` + `AGENTS.md` + `progress/current.md`, sin que el usuario
+  re-explique nada.
 
 ## Invariantes duros (no negociables — salen de `tecnico.md`)
 

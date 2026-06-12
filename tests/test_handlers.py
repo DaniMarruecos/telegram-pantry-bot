@@ -34,6 +34,23 @@ def conn_con_datos(conn):
     return conn
 
 
+# --- _es_confirmacion -------------------------------------------------------
+
+@pytest.mark.parametrize("mensaje", [
+    "sí", "Sí", "SI", "dale", "ok", "confirmo",
+    "¡Sí!", "Si!", "ok.", "¿dale?", "  venga,  ",
+])
+def test_es_confirmacion_acepta_variantes_con_signos(mensaje):
+    assert handlers._es_confirmacion(mensaje)
+
+
+@pytest.mark.parametrize("mensaje", [
+    "no", "¡No!", "sí pero mañana", "!!!", "", "   ", "okey no",
+])
+def test_es_confirmacion_rechaza_negativas_y_ruido(mensaje):
+    assert not handlers._es_confirmacion(mensaje)
+
+
 # --- consultar_alimento -----------------------------------------------------
 
 def test_consultar_alimento_con_resultado(conn_con_datos):

@@ -7,6 +7,7 @@ Fase 2 — escritura: iniciar/continuar para anadir_alimento, anadir_medicamento
 from __future__ import annotations
 
 import math
+import string
 from datetime import date
 
 from src import db, fechas, presentacion
@@ -14,9 +15,13 @@ from src.llm import LLMError
 
 CONFIRMACIONES = {"sí", "si", "dale", "ok", "confirmo", "claro", "adelante", "venga", "yes"}
 
+# Signos que el usuario puede añadir alrededor de una confirmación ("Si!", "¡sí!", "ok.")
+_SIGNOS_CONFIRMACION = string.punctuation + "¡¿"
+
 
 def _es_confirmacion(mensaje: str) -> bool:
-    return mensaje.strip().lower() in CONFIRMACIONES
+    limpio = mensaje.strip().strip(_SIGNOS_CONFIRMACION).strip().lower()
+    return limpio in CONFIRMACIONES
 
 
 # ---------------------------------------------------------------------------

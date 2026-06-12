@@ -18,7 +18,7 @@
 | `scheduler.py` | `recopilar_alertas` + `arrancar_scheduler`: alertas diarias con APScheduler/JobQueue |
 | `bot.py` | Polling Telegram, filtro chat_id, arranca scheduler; punto de entrada con `main()` |
 
-**Tests:** 154 verdes. **Último cierre:** despliegue real en JustRunMy.App funcionando —
+**Tests:** 172 verdes. **Último cierre:** despliegue real en JustRunMy.App funcionando —
 ver estado y pendientes más abajo.
 
 ## Decisiones relevantes
@@ -62,6 +62,46 @@ a mano en el panel. El agente NO llama a
 `jrnm_set_env_vars`/`jrnm_update_env_var`/`jrnm_get_env_vars` (ver
 `docs/desafios/mcp-secretos.md`). `CHAT_ID`/`LOG_LEVEL`/`DB_PATH` sí son aptos para MCP.
 
+## Persistencia de datos — EN CURSO (2026-06-11, sesión 3)
+
+- ✅ Volumen `/data` añadido a la app `35448` vía `jrnm_add_app_volume` (id `33357`).
+- ❌ **BLOQUEADO**: `jrnm_update_env_var(DB_PATH=/data/casita.db)` falló dos veces con
+  error genérico (sin id y con `id:0`) — ver
+  `justrunmyapp-mcp-blocked-actions` (memoria). Mismo patrón que los bloqueos de
+  redeploy de la sesión anterior: el clasificador de Claude Code bloquea
+  `*env_var*` categóricamente, sin distinguir secreto/no-secreto, contradiciendo
+  `docs/desafios/mcp-secretos.md`.
+- **Pendiente para Dani**: panel JustRunMy.App → app `35448` → Environment Variables →
+  añadir `DB_PATH=/data/casita.db` → reiniciar la app (`jrnm_start_or_restart_app` o
+  desde el panel). Tras esto, `init_db` creará el esquema en el volumen persistente y
+  sobrevivirá a futuros restarts/redeploys. **No hay datos reales que perder todavía**
+  (deploy de hoy, solo smoke test).
+
+## Free App Timer — INVESTIGADO, confirma la sospecha de Dani
+
+`jrnm_get_user_apps` devuelve las propiedades del free tier:
+- `com.jrnm.computed.free_tier_bound = true`, `pinging_required = true`.
+- `com.jrnm.computed.ping_interval = 3.00:00:00` (3 días).
+- `com.deploy-f.no_ping_stop_at_ts`: la app se **autopara** si no recibe un "ping" en
+  ese intervalo (actualmente ~2026-06-14T15:23Z, quedan ~2d21h desde ahora).
+- `com.deploy-f.last_ping_ts = 2026-06-11T15:23:27Z` — el restart de hoy (17:39) **no**
+  actualizó este timestamp, así que el redeploy/restart no cuenta como "ping".
+- La app tiene `portsCount: 0` (bot de polling, sin puerto HTTP) → la plataforma no
+  tiene nada que pinguear automáticamente. Sin acción, **se autoparará en ~3 días**.
+
+**No investigado todavía**: qué cuenta exactamente como "ping" (¿botón manual en el
+panel, alguna tab no explorada, o un endpoint HTTP que la plataforma golpea si hay
+puerto configurado?). Sin docs públicas (web fetch a justrunmy.app/docs y al bucket de
+docs estático fallaron: 404/403). Decisión pendiente con Dani:
+- **A.** Reset manual cada ~3 días desde el panel (tedioso, choca con "cero
+  mantenimiento activo" de `producto.md`).
+- **B.** Añadir un mini servidor HTTP (`/health`) en un hilo dentro de `bot.py` +
+  configurar un puerto en el panel (`jrnm_set_app_ports`, no-secreto) para que la
+  plataforma pueda pinguear automáticamente. Cambio de código pequeño y reversible,
+  pero toca arquitectura de despliegue — decidir antes de implementar.
+- **C.** Plan de pago de JustRunMy.App (sin `free_tier_bound`).
+- **D.** Plan B de `tecnico.md`: Hetzner Cloud.
+
 ## Pendiente urgente — rotar `TELEGRAM_TOKEN` (comprometido)
 
 `jrnm_get_app_logs` expuso el `TELEGRAM_TOKEN` en claro en el chat: `httpx` loguea a INFO
@@ -72,12 +112,73 @@ actual sigue comprometido. Pasos:
 2. Dani: panel JustRunMy.App → actualiza `TELEGRAM_TOKEN`.
 3. Dani: `git push -u <url> HEAD:deploy` (lleva también el fix de logging a producción).
 
+## Plan maestro (2026-06-12, sesión 4) — orden con dependencias
+
+Salió de una auditoría research-first (fuentes: doc oficial OpenAI function calling,
+12-Factor Agents, guías de harness engineering de Anthropic/HumanLayer/Fowler).
+Rationale completo discutido en sesión; aquí solo el qué y el porqué corto.
+
+### Fase 0 — Seguridad y árbol limpio (bloqueante, antes de cualquier refactor)
+
+- [ ] **0.1 (Dani, 5 min)** Rotar `TELEGRAM_TOKEN` — ver sección "Pendiente urgente" abajo.
+- [ ] **0.2 (agente)** Cerrar el fix huérfano de `handlers.py` (`_es_confirmacion` con
+  signos de puntuación, hoy sin commitear): añadir test (viola el invariante
+  "todo código con su test"), reviewer, commit. No se refactoriza sobre árbol sucio.
+- [ ] **0.3 (Dani)** `DB_PATH=/data/casita.db` en el panel + restart (ya documentado abajo).
+
+### Fase 1 — Medir antes de cambiar (eval del clasificador)
+
+- [ ] **1.1 (Dani)** 30-50 frases reales (suyas y de su pareja) con intención+entidad
+  esperadas. El agente prepara la plantilla CSV.
+- [ ] **1.2 (agente)** Eval con promptfoo (`evals/`) contra el prompt/modelo actuales →
+  % base. Separado de pytest: el eval SÍ llama a la API real (céntimos); los tests
+  siguen stubeando el LLM (invariante de `tecnico.md`).
+- **Por qué primero:** sin métrica base no se puede demostrar que el refactor mejora.
+  Nota: OpenAI Evals (plataforma) está deprecada (cierre nov 2026) — por eso promptfoo.
+
+### Fase 2 — Salto de calidad: tool calling con schemas estrictos
+
+- [ ] **2.1 (agente)** Migrar `llm.py` a Responses API + tools con `strict: true`:
+  un tool por intención; `ubicacion` como **enum** separado de `busqueda` (hace
+  estructuralmente imposible el bug "¿qué queda en el congelador?" → busca el alimento
+  'congelador'); descripciones por parámetro con semántica de null explícita.
+  Fusiona `analizar_mensaje`+`parsear_*` en UNA llamada. `inferir_categoria` y
+  `estimar_meses` quedan como llamadas separadas (ocurren en otro punto del flujo).
+- [ ] **2.2 (agente)** `dispatcher.py`: despachar por nombre de tool + args tipados.
+  Handlers casi intactos. **El control sigue en código** (invariantes de borrado/
+  confirmación NO se mueven al LLM — validado por 12-Factor Agents).
+- [ ] **2.3 (agente)** Actualizar `MODELO` (gpt-4o-mini tiene 2 generaciones de retraso).
+  Clase **mini**, no nano: el cuello de botella es comprensión, no coste. Verificar
+  nombre/precio vigente al implementar (web search, no memoria).
+- [ ] **2.4 (agente)** Adaptar tests (cambia la forma del stub) → verde → reviewer → commit.
+- [ ] **2.5 (agente)** Re-correr eval vs base. Fallos restantes → ejemplos few-shot al
+  prompt → re-medir. Deploy: `git push <url> HEAD:deploy`.
+
+### Fase 3 — Harness: capas de verificación que faltan
+
+- [ ] **3.1 (agente)** `ruff` (+ valorar `mypy`) en `scripts/run_tests.py` para que el
+  hook lo corra. Hoy un error de tipos que los tests no ejerciten pasa limpio.
+- [ ] **3.2 (agente)** Hook git `pre-push` que corra pytest: hoy nada se interpone entre
+  la sesión y el push a producción.
+- [ ] **3.3 (menor)** El hook PostToolUse dispara la suite también al editar `.md`
+  (matcher sin filtro de extensión). Inofensivo, solo lento — filtrar a `.py`.
+
+### Fase 4 — Operación: visibilidad y datos
+
+- [ ] **4.1 (agente)** Dead-man's switch: el job diario de alertas hace GET a una URL de
+  healthchecks.io (en env var). Si el bot muere (p.ej. Free App Timer), llega email.
+  Detectar caída ≠ evitarla: la decisión A/B/C/D del timer sigue pendiente abajo.
+- [ ] **4.2 (agente)** Backup mensual: job APScheduler que envía `casita.db` como
+  documento al chat autorizado de Telegram. Hoy los datos tendrán UNA copia en el
+  free tier. Sin infraestructura nueva.
+- [ ] **4.3 (Dani decide)** Free App Timer: opción A/B/C/D (ver sección abajo). La B
+  (mini endpoint HTTP) convive bien con 4.1.
+
+**Reglas transversales:** cada paso de código con su test; reviewer en cada cierre;
+este fichero se actualiza al completar cada casilla.
+
 ## Otros pendientes (sin tocar esta sesión)
 
-- **Free App Timer:** el panel mostró "Free App Timer — Manual reset required" con cuenta
-  atrás desde la creación de la app. Sin investigar — podría auto-parar el bot.
-  Investigar (research-first): reset manual periódico, plan de pago, o Plan B (Hetzner,
-  ver `tecnico.md`).
 - Verificar permisos de `OPENAI_API_KEY`: si es "Read only" las llamadas al LLM fallarán
   (necesita "Write"/"All").
 - `DB_PATH` sin apuntar a volumen persistente — sigue en default `casita.db`.

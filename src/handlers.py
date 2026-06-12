@@ -60,18 +60,19 @@ def no_entendido() -> str:
 # Escritura: añadir alimento (Fase 2)
 # ---------------------------------------------------------------------------
 
-def iniciar_anadir_alimento(mensaje: str, user_id: int, estado, conn, cliente_llm, hoy: date) -> str:
+def iniciar_anadir_alimento(datos_llm: dict, user_id: int, estado, conn, cliente_llm, hoy: date) -> str:
     """Arranca el flujo de añadir alimento.
 
-    Si el LLM puede resolver todo en un paso (hay fecha o el LLM no sabe
-    estimar) → responde y termina. Si necesita confirmación → guarda estado.
+    `datos_llm` viene ya extraído por `analizar_mensaje` (tool calling estricto):
+    nombre, cantidad, unidad, fecha_caduca. Si se puede resolver en un paso (hay
+    fecha o el LLM no sabe estimar) → responde y termina. Si necesita
+    confirmación → guarda estado.
     """
     try:
-        parsed = cliente_llm.parsear_alimento(mensaje)
-        nombre = parsed["nombre"]
-        cantidad = parsed["cantidad"]
-        unidad = parsed.get("unidad")
-        fecha_caduca_str = parsed.get("fecha_caduca")
+        nombre = datos_llm["nombre"]
+        cantidad = max(1, datos_llm.get("cantidad") or 1)
+        unidad = datos_llm.get("unidad")
+        fecha_caduca_str = datos_llm.get("fecha_caduca")
 
         categoria = cliente_llm.inferir_categoria(nombre)
 
@@ -131,13 +132,13 @@ def continuar_anadir_alimento(mensaje: str, user_id: int, estado, conn, datos: d
 # Escritura: añadir medicamento (Fase 2)
 # ---------------------------------------------------------------------------
 
-def iniciar_anadir_medicamento(mensaje: str, user_id: int, estado, conn, cliente_llm, hoy: date) -> str:
-    """Arranca el flujo de añadir medicamento."""
+def iniciar_anadir_medicamento(datos_llm: dict, user_id: int, estado, conn, cliente_llm, hoy: date) -> str:
+    """Arranca el flujo de añadir medicamento. `datos_llm` viene ya extraído
+    por `analizar_mensaje`: nombre, cantidad, dosis."""
     try:
-        parsed = cliente_llm.parsear_medicamento(mensaje)
-        nombre = parsed["nombre"]
-        cantidad = parsed["cantidad"]
-        dosis = parsed.get("dosis")
+        nombre = datos_llm["nombre"]
+        cantidad = max(1, datos_llm.get("cantidad") or 1)
+        dosis = datos_llm.get("dosis")
         desc = cliente_llm.describir_medicamento(nombre, dosis)
     except LLMError:
         return presentacion.respuesta_sistema_caido()
@@ -202,17 +203,26 @@ def continuar_anadir_medicamento(mensaje: str, user_id: int, estado, conn, paso:
 # Escritura: quitar (Fase 2)
 # ---------------------------------------------------------------------------
 
-def iniciar_quitar(mensaje: str, user_id: int, estado, conn, cliente_llm, hoy: date) -> str:
-    """Arranca el flujo de quitar alimento/medicamento."""
-    try:
-        parsed = cliente_llm.parsear_quitar(mensaje)
-    except LLMError:
-        return presentacion.respuesta_sistema_caido()
+def iniciar_quitar(datos_llm: dict, user_id: int, estado, conn, hoy: date) -> str:
+    """Arranca el flujo de quitar alimento/medicamento. `datos_llm` viene ya
+    extraído por `analizar_mensaje`: items=[{nombre, cantidad|None}]."""
+    items = [
+        it for it in (datos_llm.get("items") or [])
+        if isinstance(it, dict) and (it.get("nombre") or "").strip()
+    ]
+    if not items:
+        # El LLM respondió bien pero no identificó items: no es "sistema caído".
+        return no_entendido()
 
     operaciones = []
-    for item in parsed["items"]:
-        nombre = item["nombre"]
+    for item in items:
+        nombre = item["nombre"].strip()
         cantidad_pedir = item.get("cantidad")  # None = quitar todo
+        # Un negativo/cero aquí AUMENTARÍA el stock (cant_actual - negativo):
+        # se normaliza a None (quitar todo), como hacía el parseo antiguo.
+        if not isinstance(cantidad_pedir, int) or isinstance(cantidad_pedir, bool) \
+                or cantidad_pedir < 1:
+            cantidad_pedir = None
 
         # Buscar en alimentos primero, luego en medicamentos
         filas = db.buscar_alimentos(conn, nombre)

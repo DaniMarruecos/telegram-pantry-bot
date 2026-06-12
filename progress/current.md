@@ -10,7 +10,7 @@
 |---|---|
 | `fechas.py` | Lógica pura de caducidad/alertas (sin BD, sin LLM) |
 | `db.py` | Capa SQLite: alimentos, medicamentos, reglas_caducidad, config |
-| `llm.py` | Puerta única al LLM (OpenAI). `LLMError` → bot responde "sistema caído" |
+| `llm.py` | Puerta única al LLM (OpenAI **Responses API + tool calling `strict`**, modelo `gpt-5.4-mini`). `analizar_mensaje` clasifica+extrae en 1 llamada. `LLMError` → "sistema caído" |
 | `presentacion.py` | Datos → texto español para el usuario + textos de alertas diarias |
 | `handlers.py` | Lectura (consultar) + escritura (añadir/quitar) con flujos multi-turno |
 | `dispatcher.py` | Entrada del bot, aislado de Telegram: flujo activo → continuar; si no → LLM |
@@ -18,7 +18,7 @@
 | `scheduler.py` | `recopilar_alertas` + `arrancar_scheduler`: alertas diarias con APScheduler/JobQueue |
 | `bot.py` | Polling Telegram, filtro chat_id, arranca scheduler; punto de entrada con `main()` |
 
-**Tests:** 172 verdes. **Último cierre:** despliegue real en JustRunMy.App funcionando —
+**Tests:** 182 verdes. **Último cierre:** despliegue real en JustRunMy.App funcionando —
 ver estado y pendientes más abajo.
 
 ## Decisiones relevantes
@@ -138,7 +138,12 @@ Rationale completo discutido en sesión; aquí solo el qué y el porqué corto.
 
 ### Fase 2 — Salto de calidad: tool calling con schemas estrictos
 
-- [ ] **2.1 (agente)** Migrar `llm.py` a Responses API + tools con `strict: true`:
+- [x] **2.1-2.4 HECHOS (2026-06-12)** — ver review_tool_calling.md. Notas:
+  `ubicacion` se EXTRAE (evita que contamine `busqueda`, que era el bug) pero
+  todavía no FILTRA la consulta (db.buscar_alimentos no filtra por ubicación —
+  mejora futura si se quiere). `parsear_*`/`clasificar_intencion` eliminados.
+  Cantidades negativas clampeadas en handlers (hallazgo del reviewer).
+- [ ] ~~**2.1 (agente)**~~ Migrar `llm.py` a Responses API + tools con `strict: true`:
   un tool por intención; `ubicacion` como **enum** separado de `busqueda` (hace
   estructuralmente imposible el bug "¿qué queda en el congelador?" → busca el alimento
   'congelador'); descripciones por parámetro con semántica de null explícita.

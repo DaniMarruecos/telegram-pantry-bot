@@ -1,8 +1,17 @@
-"""Puerta única al LLM (OpenAI GPT-4o-mini).
+"""Puerta única al LLM (OpenAI, Responses API).
 
 TODO lo que llama a la API vive aquí. El resto del código usa `ClienteLLM`, que
 recibe el cliente inyectado; en tests se le pasa un doble y nunca se llama a la
 API de verdad.
+
+Diseño (ver progress/current.md, plan maestro fase 2):
+- `analizar_mensaje` usa *tool calling* con `strict: true`: el modelo elige una
+  intención (tool) Y extrae sus parámetros en UNA llamada, con la forma del JSON
+  garantizada por la API. Las ubicaciones ("congelador") tienen su propio campo
+  enum para que no contaminen la búsqueda — hace imposible la clase de bug
+  "¿qué queda en el congelador?" → buscar el alimento 'congelador'.
+- El control NUNCA está en el modelo: aquí solo se interpreta el mensaje; quién
+  ejecuta, confirma o borra lo decide `dispatcher.py`/`handlers.py`.
 
 Invariante duro (`tecnico.md` §5): si el LLM falla o devuelve algo inválido, se
 lanza `LLMError`. El bot responde "sistema caído, vuelve a intentarlo" y NUNCA
@@ -12,10 +21,10 @@ from __future__ import annotations
 
 import json
 
-MODELO = "gpt-4o-mini"
+MODELO = "gpt-5.4-mini"
 
-# Intenciones que el clasificador puede devolver. Cualquier otra cosa se
-# normaliza a "no_entendido" (no inventamos intenciones).
+# Intenciones = nombres de los tools. Cualquier otra cosa se normaliza a
+# "no_entendido" (defensa en profundidad; strict ya lo impide en la API real).
 INTENCIONES = {
     "consultar_alimento",
     "consultar_medicamento",
@@ -24,6 +33,131 @@ INTENCIONES = {
     "quitar",
     "no_entendido",
 }
+
+SISTEMA_CLASIFICADOR = (
+    "Eres el intérprete de un bot doméstico que gestiona el congelador y el "
+    "botiquín de una familia. Lee el mensaje y llama al tool que corresponda "
+    "con sus parámetros. Si el mensaje no encaja en ninguna acción, llama a "
+    "no_entendido. Ejemplos: '¿qué queda en el congelador?' → "
+    "consultar_alimento(ubicacion='congelador', busqueda=null). "
+    "'¿hay pollo?' → consultar_alimento(ubicacion=null, busqueda='pollo'). "
+    "'me duele la cabeza' → consultar_medicamento(sintoma='dolor')."
+)
+
+
+def _tool(nombre: str, descripcion: str, propiedades: dict) -> dict:
+    """Construye un tool con schema estricto (todo requerido, sin extras)."""
+    return {
+        "type": "function",
+        "name": nombre,
+        "description": descripcion,
+        "strict": True,
+        "parameters": {
+            "type": "object",
+            "properties": propiedades,
+            "required": list(propiedades),
+            "additionalProperties": False,
+        },
+    }
+
+
+TOOLS = [
+    _tool(
+        "consultar_alimento",
+        "El usuario pregunta qué comida hay, si queda algo, o por un alimento concreto.",
+        {
+            "ubicacion": {
+                "type": ["string", "null"],
+                "enum": ["congelador", "frigo", "despensa", None],
+                "description": "Dónde quiere mirar, si lo menciona. null si no lo dice.",
+            },
+            "busqueda": {
+                "type": ["string", "null"],
+                "description": (
+                    "Alimento concreto a buscar, ej. 'pollo'. null si pregunta en "
+                    "general qué hay. Las ubicaciones (congelador, frigo, despensa) "
+                    "NUNCA van aquí: van en 'ubicacion'."
+                ),
+            },
+        },
+    ),
+    _tool(
+        "consultar_medicamento",
+        "El usuario pregunta por medicamentos o describe un síntoma buscando remedio.",
+        {
+            "sintoma": {
+                "type": ["string", "null"],
+                "description": (
+                    "Síntoma normalizado a su forma más general en UNA palabra: "
+                    "'dolor de cabeza' → 'dolor', 'fiebre alta' → 'fiebre', "
+                    "'picor en los ojos' → 'alergia'. null si pregunta en general "
+                    "qué medicamentos hay."
+                ),
+            },
+        },
+    ),
+    _tool(
+        "anadir_alimento",
+        "El usuario quiere guardar/congelar/apuntar un alimento.",
+        {
+            "nombre": {"type": "string", "description": "Nombre del alimento."},
+            "cantidad": {
+                "type": "integer",
+                "description": "Cantidad. 1 si no se especifica.",
+            },
+            "unidad": {
+                "type": ["string", "null"],
+                "description": "Unidad en texto libre ('filetes', 'bolsas'). null si no se dice.",
+            },
+            "fecha_caduca": {
+                "type": ["string", "null"],
+                "description": "Fecha de caducidad YYYY-MM-DD si se menciona; null si no.",
+            },
+        },
+    ),
+    _tool(
+        "anadir_medicamento",
+        "El usuario quiere apuntar un medicamento en el botiquín.",
+        {
+            "nombre": {"type": "string", "description": "Nombre del medicamento."},
+            "cantidad": {
+                "type": "integer",
+                "description": "Cajas/unidades. 1 si no se especifica.",
+            },
+            "dosis": {
+                "type": ["string", "null"],
+                "description": "Dosis ('600mg', '1g'). null si no se menciona.",
+            },
+        },
+    ),
+    _tool(
+        "quitar",
+        "El usuario quiere quitar/sacar/dar de baja items (se han acabado, los ha sacado).",
+        {
+            "items": {
+                "type": "array",
+                "description": "Items a quitar.",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "nombre": {"type": "string"},
+                        "cantidad": {
+                            "type": ["integer", "null"],
+                            "description": "Cuántos quitar. null = quitar todo.",
+                        },
+                    },
+                    "required": ["nombre", "cantidad"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+    ),
+    _tool(
+        "no_entendido",
+        "El mensaje no encaja en ninguna acción del bot (saludos, otros temas).",
+        {},
+    ),
+]
 
 
 class LLMError(Exception):
@@ -34,8 +168,8 @@ class LLMError(Exception):
 
 
 class ClienteLLM:
-    """Envoltorio fino sobre el cliente OpenAI. Construir con `crear_cliente()`
-    en producción, o con un doble en tests."""
+    """Envoltorio fino sobre el cliente OpenAI (Responses API). Construir con
+    `crear_cliente()` en producción, o con un doble en tests."""
 
     def __init__(self, client, modelo: str = MODELO):
         self._client = client
@@ -43,58 +177,90 @@ class ClienteLLM:
 
     # --- acceso de bajo nivel (único punto que toca la API) -----------------
 
-    def _completar_json(self, sistema: str, usuario: str) -> dict:
-        """Pide una respuesta JSON al modelo y la parsea. Lanza `LLMError` ante
-        cualquier fallo de red, de API o de formato."""
+    def _responder(self, instrucciones: str, entrada: str, **extra):
+        """Llama a `responses.create`. Lanza `LLMError` ante cualquier fallo."""
         try:
-            resp = self._client.chat.completions.create(
+            return self._client.responses.create(
                 model=self._modelo,
-                messages=[
-                    {"role": "system", "content": sistema},
-                    {"role": "user", "content": usuario},
-                ],
-                temperature=0,
-                response_format={"type": "json_object"},
+                instructions=instrucciones,
+                input=entrada,
+                **extra,
             )
-            contenido = resp.choices[0].message.content
-        except LLMError:
-            raise
         except Exception as exc:  # red caída, API caída, rate limit, etc.
             raise LLMError("Fallo al llamar al LLM") from exc
 
+    def _completar_json(self, instrucciones: str, entrada: str, nombre: str, schema: dict) -> dict:
+        """Pide JSON con schema estricto y lo parsea. Lanza `LLMError` si falla."""
+        resp = self._responder(
+            instrucciones,
+            entrada,
+            text={
+                "format": {
+                    "type": "json_schema",
+                    "name": nombre,
+                    "strict": True,
+                    "schema": {
+                        "type": "object",
+                        "properties": schema,
+                        "required": list(schema),
+                        "additionalProperties": False,
+                    },
+                }
+            },
+        )
+        contenido = getattr(resp, "output_text", None)
         if not contenido:
             raise LLMError("El LLM devolvió una respuesta vacía")
         try:
-            return json.loads(contenido)
+            datos = json.loads(contenido)
         except (json.JSONDecodeError, TypeError) as exc:
             raise LLMError("El LLM devolvió algo que no es JSON") from exc
+        if not isinstance(datos, dict):
+            raise LLMError("El LLM devolvió un JSON que no es un objeto")
+        return datos
 
     # --- métodos semánticos -------------------------------------------------
 
-    def clasificar_intencion(self, mensaje: str) -> dict:
-        """Clasifica qué quiere el usuario. Devuelve `{"intencion": <una de
-        INTENCIONES>}`. Intenciones desconocidas se normalizan a 'no_entendido'."""
-        sistema = (
-            "Eres el clasificador de un bot que gestiona un congelador y un "
-            "botiquín. Clasifica el mensaje del usuario en una de estas "
-            "intenciones: consultar_alimento, consultar_medicamento, "
-            "anadir_alimento, anadir_medicamento, quitar, no_entendido. "
-            'Responde solo JSON: {"intencion": "<valor>"}.'
+    def analizar_mensaje(self, mensaje: str) -> dict:
+        """Clasifica el mensaje Y extrae sus datos en una sola llamada (tools).
+
+        Devuelve ``{"intencion": <una de INTENCIONES>, "datos": <dict>}``.
+        La forma de `datos` la garantiza `strict: true` por tool (ver TOOLS).
+        """
+        resp = self._responder(
+            SISTEMA_CLASIFICADOR,
+            mensaje,
+            tools=TOOLS,
+            tool_choice="required",
         )
-        datos = self._completar_json(sistema, mensaje)
-        intencion = datos.get("intencion")
+        llamada = None
+        for item in getattr(resp, "output", None) or []:
+            if getattr(item, "type", None) == "function_call":
+                llamada = item
+                break
+        if llamada is None:
+            raise LLMError("El LLM no llamó a ningún tool")
+
+        intencion = getattr(llamada, "name", None)
         if intencion not in INTENCIONES:
-            intencion = "no_entendido"
-        return {"intencion": intencion}
+            return {"intencion": "no_entendido", "datos": {}}
+        try:
+            datos = json.loads(getattr(llamada, "arguments", None) or "{}")
+        except (json.JSONDecodeError, TypeError) as exc:
+            raise LLMError("El LLM devolvió argumentos que no son JSON") from exc
+        if not isinstance(datos, dict):
+            raise LLMError("El LLM devolvió argumentos inválidos")
+        return {"intencion": intencion, "datos": datos}
 
     def inferir_categoria(self, nombre_alimento: str) -> str:
         """Infiere la categoría de un alimento ('pollo' -> 'carne')."""
-        sistema = (
+        datos = self._completar_json(
             "Clasifica el alimento en una categoría general en una palabra "
-            "(carne, pescado, verdura, fruta, pan, precocinado, etc.). "
-            'Responde solo JSON: {"categoria": "<valor>"}.'
+            "(carne, pescado, verdura, fruta, pan, precocinado, etc.).",
+            nombre_alimento,
+            "categoria_alimento",
+            {"categoria": {"type": "string"}},
         )
-        datos = self._completar_json(sistema, nombre_alimento)
         categoria = datos.get("categoria")
         if not isinstance(categoria, str) or not categoria.strip():
             raise LLMError("El LLM no devolvió una categoría válida")
@@ -103,12 +269,13 @@ class ClienteLLM:
     def estimar_meses(self, categoria: str) -> int | None:
         """Estima cuántos meses dura congelada una categoría. Devuelve None si el
         LLM no lo sabe (entonces el alimento se guarda sin fecha)."""
-        sistema = (
+        datos = self._completar_json(
             "¿Cuántos meses dura congelado este tipo de alimento de forma "
-            "segura? Si no lo sabes, responde null. "
-            'Responde solo JSON: {"meses": <entero o null>}.'
+            "segura? Si no lo sabes, meses = null.",
+            categoria,
+            "meses_congelacion",
+            {"meses": {"type": ["integer", "null"]}},
         )
-        datos = self._completar_json(sistema, categoria)
         meses = datos.get("meses")
         if meses is None:
             return None
@@ -116,130 +283,22 @@ class ClienteLLM:
             raise LLMError("El LLM devolvió unos meses inválidos")
         return meses
 
-    def analizar_mensaje(self, mensaje: str) -> dict:
-        """Clasifica el mensaje Y extrae la entidad relevante en un solo call.
-
-        Devuelve ``{"intencion": <str>, "entidad": <str|None>}``.
-        - *intencion*: una de INTENCIONES (desconocida → 'no_entendido').
-        - *entidad*: el término de búsqueda/acción (ej. "pollo", "dolor",
-          "merluza"). None si la intención no lo requiere.
-        """
-        sistema = (
-            "Eres el clasificador de un bot que gestiona congelador y botiquín. "
-            "Clasifica el mensaje en una de estas intenciones: "
-            "consultar_alimento, consultar_medicamento, anadir_alimento, "
-            "anadir_medicamento, quitar, no_entendido. "
-            "Extrae también la entidad principal. "
-            "Para consultar_medicamento, normaliza el síntoma a su forma más general "
-            "en una sola palabra (ej. 'dolor de cabeza' → 'dolor', "
-            "'fiebre alta' → 'fiebre', 'picor en los ojos' → 'alergia'). "
-            "Para el resto, extrae el nombre del alimento o item. "
-            "Si no hay entidad clara, usa null. "
-            'Responde solo JSON: {"intencion": "<valor>", "entidad": "<valor o null>"}.'
-        )
-        datos = self._completar_json(sistema, mensaje)
-        intencion = datos.get("intencion")
-        if intencion not in INTENCIONES:
-            intencion = "no_entendido"
-        entidad = datos.get("entidad")
-        if not isinstance(entidad, str) or not entidad.strip():
-            entidad = None
-        return {"intencion": intencion, "entidad": entidad}
-
-    def parsear_alimento(self, mensaje: str) -> dict:
-        """Extrae nombre, cantidad, unidad y fecha de caducidad (si la hay).
-
-        Devuelve ``{"nombre": str, "cantidad": int, "unidad": str|None,
-        "fecha_caduca": "YYYY-MM-DD"|None}``.
-        """
-        sistema = (
-            "Extrae del mensaje: nombre del alimento, cantidad (entero, default 1), "
-            "unidad (texto libre o null), y fecha de caducidad en formato YYYY-MM-DD "
-            "(o null si no se menciona). "
-            'Responde solo JSON: {"nombre": "<str>", "cantidad": <int>, '
-            '"unidad": "<str o null>", "fecha_caduca": "<YYYY-MM-DD o null>"}.'
-        )
-        datos = self._completar_json(sistema, mensaje)
-        nombre = datos.get("nombre")
-        if not isinstance(nombre, str) or not nombre.strip():
-            raise LLMError("El LLM no devolvió un nombre de alimento válido")
-        cantidad = datos.get("cantidad", 1)
-        if not isinstance(cantidad, int) or isinstance(cantidad, bool) or cantidad < 1:
-            cantidad = 1
-        unidad = datos.get("unidad")
-        if not isinstance(unidad, str) or not unidad.strip():
-            unidad = None
-        fecha_caduca = datos.get("fecha_caduca")
-        if not isinstance(fecha_caduca, str) or not fecha_caduca.strip():
-            fecha_caduca = None
-        return {
-            "nombre": nombre.strip(),
-            "cantidad": cantidad,
-            "unidad": unidad,
-            "fecha_caduca": fecha_caduca,
-        }
-
-    def parsear_medicamento(self, mensaje: str) -> dict:
-        """Extrae nombre, cantidad y dosis de un mensaje de añadir medicamento.
-
-        Devuelve ``{"nombre": str, "cantidad": int, "dosis": str|None}``.
-        """
-        sistema = (
-            "Extrae del mensaje: nombre del medicamento, cantidad de cajas/unidades "
-            "(entero, default 1), y dosis (ej. '600mg', '1g', o null si no se menciona). "
-            'Responde solo JSON: {"nombre": "<str>", "cantidad": <int>, "dosis": "<str o null>"}.'
-        )
-        datos = self._completar_json(sistema, mensaje)
-        nombre = datos.get("nombre")
-        if not isinstance(nombre, str) or not nombre.strip():
-            raise LLMError("El LLM no devolvió un nombre de medicamento válido")
-        cantidad = datos.get("cantidad", 1)
-        if not isinstance(cantidad, int) or isinstance(cantidad, bool) or cantidad < 1:
-            cantidad = 1
-        dosis = datos.get("dosis")
-        if not isinstance(dosis, str) or not dosis.strip():
-            dosis = None
-        return {"nombre": nombre.strip(), "cantidad": cantidad, "dosis": dosis}
-
-    def parsear_quitar(self, mensaje: str) -> dict:
-        """Extrae los items a quitar del mensaje.
-
-        Devuelve ``{"items": [{"nombre": str, "cantidad": int|None}]}``.
-        ``cantidad: null`` significa 'quitar todo' (el último o todos los de ese nombre).
-        """
-        sistema = (
-            "Extrae del mensaje los items a quitar. Para cada uno: nombre y cantidad "
-            "(entero si se especifica, null si se quiere quitar todo). "
-            'Responde solo JSON: {"items": [{"nombre": "<str>", "cantidad": <int o null>}]}.'
-        )
-        datos = self._completar_json(sistema, mensaje)
-        items_raw = datos.get("items")
-        if not isinstance(items_raw, list) or not items_raw:
-            raise LLMError("El LLM no devolvió items válidos para quitar")
-        items = []
-        for it in items_raw:
-            nombre = it.get("nombre") if isinstance(it, dict) else None
-            if not isinstance(nombre, str) or not nombre.strip():
-                continue
-            cantidad = it.get("cantidad")
-            if not isinstance(cantidad, int) or isinstance(cantidad, bool) or cantidad < 1:
-                cantidad = None
-            items.append({"nombre": nombre.strip(), "cantidad": cantidad})
-        if not items:
-            raise LLMError("El LLM no devolvió items válidos para quitar")
-        return {"items": items}
-
     def describir_medicamento(self, nombre: str, dosis: str | None = None) -> dict:
         """Describe un medicamento. Devuelve `{"para_que_sirve": str|None,
         "categorias": str}`. `para_que_sirve` es None si el LLM no lo conoce."""
-        sistema = (
+        datos = self._completar_json(
             "Describe el medicamento de forma breve y para qué síntomas sirve. "
-            "Si no lo conoces, para_que_sirve = null y categorias = \"\". "
-            'Responde solo JSON: {"para_que_sirve": "<texto o null>", '
-            '"categorias": "<síntomas separados por comas>"}.'
+            "Si no lo conoces, para_que_sirve = null y categorias = \"\".",
+            nombre if not dosis else f"{nombre} {dosis}",
+            "descripcion_medicamento",
+            {
+                "para_que_sirve": {"type": ["string", "null"]},
+                "categorias": {
+                    "type": "string",
+                    "description": "Síntomas separados por comas.",
+                },
+            },
         )
-        usuario = nombre if not dosis else f"{nombre} {dosis}"
-        datos = self._completar_json(sistema, usuario)
         para_que_sirve = datos.get("para_que_sirve")
         categorias = datos.get("categorias") or ""
         if para_que_sirve is not None and not isinstance(para_que_sirve, str):

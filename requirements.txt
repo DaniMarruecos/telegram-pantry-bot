@@ -1,6 +1,6 @@
 # Dependencias de ejecución del bot (se instalan al empezar a construir).
 python-telegram-bot[job-queue]>=21,<22
-openai>=1.0
+openai>=1.66  # Responses API (tool calling estricto en src/llm.py)
 APScheduler>=3.10,<4
 python-dotenv>=1.0
 

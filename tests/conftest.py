@@ -3,34 +3,39 @@
 Principio del harness: el LLM se stubea, nunca se llama de verdad en tests.
 Hay dos niveles de doble:
 
-- `fake_openai`: imita el cliente OpenAI de bajo nivel (`chat.completions.create`).
-  Sirve para testear `src/llm.py` (construcción de prompt, parseo, errores).
+- `fake_openai`: imita el cliente OpenAI de bajo nivel (Responses API,
+  `responses.create`). Sirve para testear `src/llm.py` (tools, parseo, errores).
 - `fake_cliente_llm`: imita la interfaz pública de `ClienteLLM`. Sirve para
-  testear capas superiores (handlers) con intenciones/categorías predefinidas.
+  testear capas superiores (handlers/dispatcher) con análisis predefinidos.
 """
+import json
+from types import SimpleNamespace
+
 import pytest
 
 
-# --- Doble de bajo nivel: cliente OpenAI ------------------------------------
+# --- Doble de bajo nivel: cliente OpenAI (Responses API) ---------------------
 
-class _FakeMessage:
-    def __init__(self, content):
-        self.content = content
-
-
-class _FakeChoice:
-    def __init__(self, content):
-        self.message = _FakeMessage(content)
-
-
-class _FakeCompletion:
-    def __init__(self, content):
-        self.choices = [_FakeChoice(content)]
+def tool_call(nombre, argumentos=None):
+    """Item de salida que imita una function_call de la Responses API."""
+    return SimpleNamespace(
+        type="function_call",
+        name=nombre,
+        arguments=json.dumps(argumentos or {}),
+    )
 
 
-class _FakeCompletions:
-    def __init__(self, content=None, error=None):
-        self._content = content
+class _FakeRespuesta:
+    """Imita el objeto respuesta de `responses.create`."""
+
+    def __init__(self, output=None, output_text=None):
+        self.output = output or []
+        self.output_text = output_text
+
+
+class _FakeResponses:
+    def __init__(self, respuesta=None, error=None):
+        self._respuesta = respuesta
         self._error = error
         self.llamadas = []
 
@@ -38,24 +43,31 @@ class _FakeCompletions:
         self.llamadas.append(kwargs)
         if self._error is not None:
             raise self._error
-        return _FakeCompletion(self._content)
-
-
-class _FakeChat:
-    def __init__(self, completions):
-        self.completions = completions
+        return self._respuesta
 
 
 class FakeOpenAI:
-    """Doble del cliente OpenAI. Devuelve `content` fijo o lanza `error`."""
+    """Doble del cliente OpenAI (Responses API).
 
-    def __init__(self, content=None, error=None):
-        self.chat = _FakeChat(_FakeCompletions(content=content, error=error))
+    - `tool`: nombre del tool que "elige" el modelo (+ `argumentos`).
+    - `datos`: dict que devuelve como JSON en `output_text` (formato schema).
+    - `texto`: `output_text` crudo (para simular respuestas rotas).
+    - `error`: excepción a lanzar (API caída).
+    """
+
+    def __init__(self, tool=None, argumentos=None, datos=None, texto=None,
+                 error=None, output=None):
+        if output is None:
+            output = [tool_call(tool, argumentos)] if tool else []
+        if datos is not None:
+            texto = json.dumps(datos)
+        respuesta = _FakeRespuesta(output=output, output_text=texto)
+        self.responses = _FakeResponses(respuesta=respuesta, error=error)
 
 
 @pytest.fixture
 def fake_openai():
-    """Devuelve la fábrica; el test la instancia con su `content` o `error`."""
+    """Devuelve la fábrica; el test la instancia con su escenario."""
     return FakeOpenAI
 
 
@@ -70,37 +82,22 @@ class FakeClienteLLM:
     def __init__(
         self,
         analisis=None,
-        intenciones=None,
         categorias=None,
         meses=None,
         descripciones=None,
-        alimentos_parseados=None,
-        medicamentos_parseados=None,
-        quitar_parseado=None,
     ):
-        # `analisis`: {mensaje: {"intencion":..., "entidad":...}}
+        # `analisis`: {mensaje: {"intencion": ..., "datos": {...}}}
         self.analisis = analisis or {}
-        self.intenciones = intenciones or {}
         self.categorias = categorias or {}
         self.meses = meses or {}
         self.descripciones = descripciones or {}
-        # `alimentos_parseados`: {mensaje: {"nombre":..., "cantidad":..., ...}}
-        self.alimentos_parseados = alimentos_parseados or {}
-        # `medicamentos_parseados`: {mensaje: {"nombre":..., "cantidad":..., "dosis":...}}
-        self.medicamentos_parseados = medicamentos_parseados or {}
-        # `quitar_parseado`: {mensaje: {"items": [...]}}
-        self.quitar_parseado = quitar_parseado or {}
         self.calls = []
 
     def analizar_mensaje(self, mensaje):
         self.calls.append(("analizar_mensaje", mensaje))
         return self.analisis.get(
-            mensaje, {"intencion": "no_entendido", "entidad": None}
+            mensaje, {"intencion": "no_entendido", "datos": {}}
         )
-
-    def clasificar_intencion(self, mensaje):
-        self.calls.append(("clasificar_intencion", mensaje))
-        return self.intenciones.get(mensaje, {"intencion": "no_entendido"})
 
     def inferir_categoria(self, nombre_alimento):
         self.calls.append(("inferir_categoria", nombre_alimento))
@@ -114,27 +111,6 @@ class FakeClienteLLM:
         self.calls.append(("describir_medicamento", nombre, dosis))
         return self.descripciones.get(
             nombre, {"para_que_sirve": None, "categorias": ""}
-        )
-
-    def parsear_alimento(self, mensaje):
-        self.calls.append(("parsear_alimento", mensaje))
-        return self.alimentos_parseados.get(
-            mensaje,
-            {"nombre": "alimento", "cantidad": 1, "unidad": None, "fecha_caduca": None},
-        )
-
-    def parsear_medicamento(self, mensaje):
-        self.calls.append(("parsear_medicamento", mensaje))
-        return self.medicamentos_parseados.get(
-            mensaje,
-            {"nombre": "medicamento", "cantidad": 1, "dosis": None},
-        )
-
-    def parsear_quitar(self, mensaje):
-        self.calls.append(("parsear_quitar", mensaje))
-        return self.quitar_parseado.get(
-            mensaje,
-            {"items": [{"nombre": "item", "cantidad": None}]},
         )
 
 

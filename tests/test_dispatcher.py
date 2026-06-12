@@ -40,29 +40,32 @@ def estado():
     return GestorEstado()
 
 
-def _llm_lectura(intencion, entidad=None):
-    """LLM mínimo solo para intenciones de lectura (no necesita parsear*)."""
+def _llm_lectura(intencion, datos=None):
+    """LLM mínimo solo para intenciones de lectura."""
     class _Fake:
         def analizar_mensaje(self, mensaje):
-            return {"intencion": intencion, "entidad": entidad}
+            return {"intencion": intencion, "datos": datos or {}}
     return _Fake()
 
 
 def _llm_anadir_alimento(nombre="pollo", categoria="carne", meses=4):
     return FakeClienteLLM(
-        analisis={MSG_ANADIR: {"intencion": "anadir_alimento", "entidad": nombre}},
+        analisis={MSG_ANADIR: {
+            "intencion": "anadir_alimento",
+            "datos": {"nombre": nombre, "cantidad": 1, "unidad": None,
+                      "fecha_caduca": None},
+        }},
         categorias={nombre: categoria},
         meses={categoria: meses},
-        alimentos_parseados={
-            MSG_ANADIR: {"nombre": nombre, "cantidad": 1, "unidad": None, "fecha_caduca": None}
-        },
     )
 
 
 def _llm_quitar(nombre="merluza"):
     return FakeClienteLLM(
-        analisis={MSG_QUITAR: {"intencion": "quitar", "entidad": nombre}},
-        quitar_parseado={MSG_QUITAR: {"items": [{"nombre": nombre, "cantidad": None}]}},
+        analisis={MSG_QUITAR: {
+            "intencion": "quitar",
+            "datos": {"items": [{"nombre": nombre, "cantidad": None}]},
+        }},
     )
 
 
@@ -71,15 +74,27 @@ def _llm_quitar(nombre="merluza"):
 def test_consultar_alimento_llega_al_handler(conn_con_datos, estado):
     resp = dispatcher.procesar_mensaje(
         "¿hay pollo?", 1, conn_con_datos,
-        _llm_lectura("consultar_alimento", "pollo"), HOY, estado=estado,
+        _llm_lectura("consultar_alimento", {"busqueda": "pollo"}), HOY, estado=estado,
     )
     assert "Pechuga de pollo" in resp
+
+
+def test_consultar_alimento_ubicacion_sin_busqueda_lista_todo(conn_con_datos, estado):
+    """'¿qué queda en el congelador?': ubicación en su campo, búsqueda null."""
+    resp = dispatcher.procesar_mensaje(
+        "¿qué queda en el congelador?", 1, conn_con_datos,
+        _llm_lectura("consultar_alimento",
+                     {"ubicacion": "congelador", "busqueda": None}),
+        HOY, estado=estado,
+    )
+    assert "Pechuga de pollo" in resp
+    assert "Merluza" in resp
 
 
 def test_consultar_medicamento_llega_al_handler(conn_con_datos, estado):
     resp = dispatcher.procesar_mensaje(
         "¿tengo algo para el dolor?", 1, conn_con_datos,
-        _llm_lectura("consultar_medicamento", "dolor"), HOY, estado=estado,
+        _llm_lectura("consultar_medicamento", {"sintoma": "dolor"}), HOY, estado=estado,
     )
     assert "Ibuprofeno" in resp
 
@@ -146,15 +161,15 @@ def test_llm_caido_devuelve_sistema_caido(conn, estado):
 
 
 def test_llm_caido_en_handler_escritura(conn, estado):
-    class _LLMCaidoEnParseo:
+    class _LLMCaidoEnCategoria:
         def analizar_mensaje(self, _):
-            return {"intencion": "anadir_alimento", "entidad": "pollo"}
-        def parsear_alimento(self, _):
-            raise LLMError("API caída")
+            return {"intencion": "anadir_alimento",
+                    "datos": {"nombre": "pollo", "cantidad": 1, "unidad": None,
+                              "fecha_caduca": None}}
         def inferir_categoria(self, _):
             raise LLMError("API caída")
 
-    resp = dispatcher.procesar_mensaje(MSG_ANADIR, 1, conn, _LLMCaidoEnParseo(), HOY, estado=estado)
+    resp = dispatcher.procesar_mensaje(MSG_ANADIR, 1, conn, _LLMCaidoEnCategoria(), HOY, estado=estado)
     assert "caído" in resp
     assert estado.get(1) is None
 
@@ -181,6 +196,6 @@ def test_hoy_inyectable_afecta_resultado(conn_con_datos, estado):
     hoy_futuro = date(2030, 1, 1)
     resp = dispatcher.procesar_mensaje(
         "¿hay pollo?", 1, conn_con_datos,
-        _llm_lectura("consultar_alimento", "pollo"), hoy_futuro, estado=estado,
+        _llm_lectura("consultar_alimento", {"busqueda": "pollo"}), hoy_futuro, estado=estado,
     )
     assert "⚠️" in resp

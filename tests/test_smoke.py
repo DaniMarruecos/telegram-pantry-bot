@@ -19,10 +19,12 @@ def test_estado_en_disco_existe():
 
 
 def test_fake_cliente_llm_es_determinista(fake_cliente_llm):
-    llm = fake_cliente_llm(intenciones={"¿hay pollo?": {"intencion": "consultar_alimento"}})
-    assert llm.clasificar_intencion("¿hay pollo?") == {"intencion": "consultar_alimento"}
-    assert llm.clasificar_intencion("???") == {"intencion": "no_entendido"}
+    llm = fake_cliente_llm(analisis={
+        "¿hay pollo?": {"intencion": "consultar_alimento", "datos": {"busqueda": "pollo"}}
+    })
+    assert llm.analizar_mensaje("¿hay pollo?")["intencion"] == "consultar_alimento"
+    assert llm.analizar_mensaje("???") == {"intencion": "no_entendido", "datos": {}}
     assert llm.calls == [
-        ("clasificar_intencion", "¿hay pollo?"),
-        ("clasificar_intencion", "???"),
+        ("analizar_mensaje", "¿hay pollo?"),
+        ("analizar_mensaje", "???"),
     ]

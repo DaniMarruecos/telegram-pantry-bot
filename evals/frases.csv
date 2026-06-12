@@ -1,0 +1,29 @@
+mensaje,intencion,entidad
+¿qué queda en el congelador?,consultar_alimento,
+¿qué hay en el congelador?,consultar_alimento,
+qué tenemos en el congelador,consultar_alimento,
+enséñame el congelador,consultar_alimento,
+¿hay pollo?,consultar_alimento,pollo
+¿queda merluza?,consultar_alimento,merluza
+¿tenemos pan?,consultar_alimento,pan
+hay algo de carne?,consultar_alimento,carne
+¿qué medicamentos tenemos?,consultar_medicamento,
+me duele la cabeza,consultar_medicamento,dolor
+tengo fiebre,consultar_medicamento,fiebre
+¿tenemos algo para la alergia?,consultar_medicamento,alergia
+me pica la garganta,consultar_medicamento,alergia
+añade pollo al congelador,anadir_alimento,pollo
+mete 2 filetes de merluza,anadir_alimento,merluza
+acabo de congelar pan,anadir_alimento,pan
+guarda una pizza,anadir_alimento,pizza
+añade ibuprofeno al botiquín,anadir_medicamento,ibuprofeno
+compra paracetamol apuntado,anadir_medicamento,paracetamol
+he comprado loratadina,anadir_medicamento,loratadina
+quita el pollo,quitar,pollo
+nos hemos comido la merluza,quitar,merluza
+se acabó el ibuprofeno,quitar,ibuprofeno
+saca una pizza del congelador,quitar,pizza
+hola,no_entendido,
+¿qué hora es?,no_entendido,
+cuéntame un chiste,no_entendido,
+gracias,no_entendido,

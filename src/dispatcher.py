@@ -43,29 +43,30 @@ def procesar_mensaje(
     if flujo_activo:
         return _continuar_flujo(flujo_activo, mensaje, user_id, estado, conn, hoy)
 
-    # 2. Sin flujo: clasificar intención con LLM
+    # 2. Sin flujo: clasificar intención + extraer datos con LLM (una llamada).
+    # El LLM solo interpreta; quién ejecuta/confirma/borra lo decide este código.
     try:
         analisis = cliente_llm.analizar_mensaje(mensaje)
     except LLMError:
         return respuesta_sistema_caido()
 
     intencion = analisis["intencion"]
-    entidad = analisis.get("entidad")
+    datos = analisis.get("datos") or {}
 
     if intencion == "consultar_alimento":
-        return handlers.consultar_alimento(entidad, conn, hoy)
+        return handlers.consultar_alimento(datos.get("busqueda"), conn, hoy)
 
     if intencion == "consultar_medicamento":
-        return handlers.consultar_medicamento(entidad, conn, hoy)
+        return handlers.consultar_medicamento(datos.get("sintoma"), conn, hoy)
 
     if intencion == "anadir_alimento":
-        return handlers.iniciar_anadir_alimento(mensaje, user_id, estado, conn, cliente_llm, hoy)
+        return handlers.iniciar_anadir_alimento(datos, user_id, estado, conn, cliente_llm, hoy)
 
     if intencion == "anadir_medicamento":
-        return handlers.iniciar_anadir_medicamento(mensaje, user_id, estado, conn, cliente_llm, hoy)
+        return handlers.iniciar_anadir_medicamento(datos, user_id, estado, conn, cliente_llm, hoy)
 
     if intencion == "quitar":
-        return handlers.iniciar_quitar(mensaje, user_id, estado, conn, cliente_llm, hoy)
+        return handlers.iniciar_quitar(datos, user_id, estado, conn, hoy)
 
     return handlers.no_entendido()
 

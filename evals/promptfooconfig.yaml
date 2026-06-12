@@ -1,0 +1,39 @@
+# Eval del clasificador de intenciones (ver progress/current.md, plan maestro fase 1).
+# Correr desde la raíz del repo (la API key se carga de .env, nunca se imprime):
+#   npx promptfoo@latest eval -c evals/promptfooconfig.yaml --env-file .env
+#   npx promptfoo@latest view   # tabla visual de resultados
+#
+# NO es pytest: este eval SÍ llama a la API real de OpenAI (céntimos por run).
+# Los tests del bot siguen stubeando el LLM (invariante de tecnico.md).
+
+# NOTA (fase 2.5): este config mide el clasificador VIEJO (json_object, pre-refactor)
+# para tener el número base. Tras el baseline, añadir un segundo escenario con la
+# arquitectura nueva (tools de src/llm.py vía provider openai:responses) y comparar.
+
+description: "Clasificador APP-Casita — intención + entidad (baseline pre-tools)"
+
+prompts:
+  - file://prompts/clasificador_actual.json
+
+providers:
+  - id: openai:chat:gpt-4o-mini
+    config:
+      temperature: 0
+      response_format:
+        type: json_object
+
+defaultTest:
+  assert:
+    - type: is-json
+    - type: javascript
+      metric: intencion
+      value: JSON.parse(output).intencion === context.vars.intencion
+    - type: javascript
+      metric: entidad
+      value: |
+        const o = JSON.parse(output);
+        const esperada = (context.vars.entidad || "").toLowerCase();
+        const obtenida = (o.entidad || "").toLowerCase();
+        return obtenida === esperada;
+
+tests: file://frases.csv

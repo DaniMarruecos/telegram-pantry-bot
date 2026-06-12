@@ -1,13 +1,21 @@
 """Tests del scheduler de alertas diarias.
 
-Cubre `recopilar_alertas`, la parte síncrona y testable: decide qué alertas
-enviar, las marca como enviadas y devuelve la lista de textos.
+Cubre las partes síncronas y testables: `recopilar_alertas` (qué alertas
+enviar), `ping_healthcheck` (dead-man's switch) y `crear_copia_db` (backup).
 """
+import sqlite3
+from unittest.mock import AsyncMock, MagicMock
+
 import pytest
 from datetime import date
 
-from src import db
-from src.scheduler import recopilar_alertas
+from src import db, scheduler
+from src.scheduler import (
+    crear_copia_db,
+    enviar_backup,
+    ping_healthcheck,
+    recopilar_alertas,
+)
 
 
 @pytest.fixture
@@ -112,3 +120,115 @@ class TestAlertasMixtas:
         assert len(alertas) == 2
         tipos = {a[2] for a in alertas}
         assert tipos == {"alimento", "medicamento"}
+
+
+class TestPingHealthcheck:
+    def test_sin_url_no_hace_nada(self, monkeypatch):
+        monkeypatch.delenv("HEALTHCHECK_URL", raising=False)
+        assert ping_healthcheck() is False
+
+    def test_con_url_pinguea(self, monkeypatch):
+        llamadas = []
+
+        class _Resp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+        def fake_urlopen(url, timeout):
+            llamadas.append((url, timeout))
+            return _Resp()
+
+        monkeypatch.setenv("HEALTHCHECK_URL", "https://hc-ping.example/uuid")
+        monkeypatch.setattr("src.scheduler.urllib.request.urlopen", fake_urlopen)
+        assert ping_healthcheck() is True
+        assert llamadas == [("https://hc-ping.example/uuid", 10)]
+
+    def test_fallo_de_red_no_revienta(self, monkeypatch):
+        def fake_urlopen(url, timeout):
+            raise ConnectionError("monitor caído")
+
+        monkeypatch.setenv("HEALTHCHECK_URL", "https://hc-ping.example/uuid")
+        monkeypatch.setattr("src.scheduler.urllib.request.urlopen", fake_urlopen)
+        # No lanza: el envío de alertas nunca depende del monitor.
+        assert ping_healthcheck() is False
+
+
+def _context_backup(conn, chat_id=42):
+    """Context de JobQueue con bot stubeado (patrón de tests/test_bot.py)."""
+    context = MagicMock()
+    context.bot_data = {"conn": conn, "chat_id": chat_id}
+    context.bot.send_document = AsyncMock()
+    return context
+
+
+class TestEnviarBackup:
+    @pytest.mark.asyncio
+    async def test_envia_documento_al_chat_autorizado_y_limpia(self, conn, monkeypatch, tmp_path):
+        monkeypatch.setattr(scheduler.tempfile, "gettempdir", lambda: str(tmp_path))
+        db.add_alimento(conn, "pollo", date(2024, 2, 1), categoria="carne")
+        context = _context_backup(conn, chat_id=42)
+
+        await enviar_backup(context)
+
+        kwargs = context.bot.send_document.await_args.kwargs
+        assert kwargs["chat_id"] == 42  # SOLO el chat autorizado
+        assert kwargs["filename"].startswith("casita-backup-")
+        # El temporal se limpia tras enviar.
+        assert list(tmp_path.glob("casita-backup-*.db")) == []
+
+    @pytest.mark.asyncio
+    async def test_fallo_de_telegram_no_propaga_y_limpia(self, conn, monkeypatch, tmp_path):
+        monkeypatch.setattr(scheduler.tempfile, "gettempdir", lambda: str(tmp_path))
+        context = _context_backup(conn)
+        context.bot.send_document = AsyncMock(side_effect=ConnectionError("telegram caído"))
+
+        await enviar_backup(context)  # no debe lanzar: el scheduler sigue vivo
+
+        assert list(tmp_path.glob("casita-backup-*.db")) == []
+
+    @pytest.mark.asyncio
+    async def test_fallo_en_copia_no_propaga_ni_envia(self, conn, monkeypatch, tmp_path):
+        monkeypatch.setattr(scheduler.tempfile, "gettempdir", lambda: str(tmp_path))
+
+        def copia_rota(conn_, destino):
+            raise RuntimeError("disco lleno")
+
+        monkeypatch.setattr(scheduler, "crear_copia_db", copia_rota)
+        context = _context_backup(conn)
+
+        await enviar_backup(context)  # no debe lanzar
+
+        context.bot.send_document.assert_not_awaited()
+
+
+class TestCrearCopiaDb:
+    def test_copia_es_bd_integra_con_datos(self, conn, tmp_path):
+        db.add_alimento(conn, "pollo", date(2024, 2, 1), categoria="carne")
+        destino = str(tmp_path / "backup.db")
+
+        crear_copia_db(conn, destino)
+
+        copia = sqlite3.connect(destino)
+        try:
+            copia.row_factory = sqlite3.Row
+            filas = copia.execute("SELECT nombre FROM alimentos").fetchall()
+            assert [f["nombre"] for f in filas] == ["pollo"]
+            assert copia.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        finally:
+            copia.close()
+
+    def test_copia_posterior_refleja_cambios(self, conn, tmp_path):
+        destino = str(tmp_path / "backup.db")
+        crear_copia_db(conn, destino)
+        db.add_alimento(conn, "merluza", date(2024, 2, 1), categoria="pescado")
+        crear_copia_db(conn, destino)
+
+        copia = sqlite3.connect(destino)
+        try:
+            n = copia.execute("SELECT COUNT(*) FROM alimentos").fetchone()[0]
+            assert n == 1
+        finally:
+            copia.close()

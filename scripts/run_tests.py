@@ -33,6 +33,26 @@ def main():
     venv_py = ROOT / ".venv" / "Scripts" / "python.exe"
     interp = str(venv_py) if venv_py.exists() else sys.executable
 
+    # 1. Lint (ruff): milisegundos, atrapa imports muertos/errores antes que
+    # los tests. Si ruff no está instalado, se salta sin bloquear.
+    try:
+        r = subprocess.run(
+            [interp, "-m", "ruff", "check", "src", "tests", "scripts"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+        )
+        if r.returncode not in (0,) and "No module named" not in (r.stderr or ""):
+            out = (r.stdout + "\n" + r.stderr).strip()
+            print(
+                "Lint en rojo tras editar " + os.path.basename(fp) + ":\n" + out[-3000:],
+                file=sys.stderr,
+            )
+            sys.exit(2)
+    except Exception:
+        pass  # nunca bloquees por un fallo del propio hook
+
+    # 2. Tests
     try:
         r = subprocess.run(
             [interp, "-m", "pytest", "-q"],

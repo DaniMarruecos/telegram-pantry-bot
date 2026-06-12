@@ -1,7 +1,6 @@
 """Tests de la capa de presentación. Solo formatea — no consulta BD."""
 from datetime import date
 
-import pytest
 
 from src.fechas import EstadoAlimento
 from src import presentacion

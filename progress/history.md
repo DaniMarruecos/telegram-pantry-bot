@@ -355,3 +355,35 @@ siempre, independientemente de `LOG_LEVEL`. Test nuevo `test_configurar_logging_
 
 **Sigue sin resolver:** Free App Timer, `OPENAI_API_KEY` permisos "Read only" a verificar,
 `DB_PATH` sin apuntar a volumen persistente.
+
+---
+
+## Sesión 4 (2026-06-12) — Plan maestro: tool calling estricto + harness + operación
+
+Sesión de auditoría research-first + ejecución del plan completo (fases 0-4 en
+`current.md`). Tres commits, cada uno con review APROBADO del subagente:
+
+1. **`46d7fac`** — Cierre del fix huérfano de `_es_confirmacion` (signos de puntuación)
+   que una sesión anterior dejó sin testear ni commitear. 21 casos de test nuevos.
+2. **`a1769e7`** — **Refactor central: `llm.py` migrado de Chat Completions + JSON mode
+   a Responses API + tool calling con `strict: true`.** Un tool por intención;
+   `analizar_mensaje` clasifica y extrae en UNA llamada (antes dos); `parsear_*` y
+   `clasificar_intencion` eliminados; modelo `gpt-4o-mini` → `gpt-5.4-mini`. El enum
+   `ubicacion` hace estructuralmente imposible el bug "¿qué queda en el congelador?"
+   (extraía 'congelador' como alimento a buscar). El control sigue 100% en código.
+   El reviewer pescó una regresión real (cantidades negativas sin clamp — en quitar
+   habría AUMENTADO stock), corregida antes del commit. Scaffold de evals (promptfoo)
+   montado; baseline pendiente de `.env` local.
+3. **(tercer commit de la sesión)** — Harness y operación: `ruff` en el hook
+   (lint→tests), gate `pre-push` versionado (`scripts/hooks/` + `core.hooksPath`),
+   dead-man's switch (`HEALTHCHECK_URL` opcional en el job diario) y backup mensual
+   de la BD al chat de Telegram vía `Connection.backup`.
+
+**Research que sustenta la sesión:** doc oficial OpenAI (enums para hacer estados
+inválidos irrepresentables; Responses API para código nuevo), 12-Factor Agents
+(NL→tool calls en un paso; control flow propio), promptfoo como eval (OpenAI Evals
+deprecado, cierre nov 2026).
+
+**Tests: 154 → 187 verdes.** Pendientes de Dani: rotar token (sigue comprometido),
+`DB_PATH` al volumen, `.env` local para el baseline del eval, cuenta healthchecks.io,
+decisión Free App Timer, ampliar `evals/frases.csv` con frases reales.

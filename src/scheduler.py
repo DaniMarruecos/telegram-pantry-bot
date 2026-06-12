@@ -8,7 +8,12 @@ La parte testable es `recopilar_alertas`: síncrona, sin Telegram.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
+import os
+import sqlite3
+import tempfile
+import urllib.request
 from datetime import date, time
 from zoneinfo import ZoneInfo
 
@@ -50,6 +55,39 @@ def recopilar_alertas(conn, hoy: date) -> list[tuple[str, int, str]]:
     return resultados
 
 
+def ping_healthcheck() -> bool:
+    """Dead-man's switch: GET a `HEALTHCHECK_URL` (healthchecks.io o similar).
+
+    Si la URL no está configurada, no hace nada. Si el ping falla, se loguea y
+    se sigue: el envío de alertas NUNCA depende de que el monitor esté vivo.
+    Devuelve True solo si el ping se hizo y respondió.
+    """
+    url = os.getenv("HEALTHCHECK_URL")
+    if not url:
+        return False
+    try:
+        with urllib.request.urlopen(url, timeout=10):
+            pass
+        return True
+    except Exception:
+        logger.warning("Ping al healthcheck fallido (el bot sigue normal)")
+        return False
+
+
+def crear_copia_db(conn, destino: str) -> None:
+    """Copia consistente de la BD con la API de backup de SQLite.
+
+    Copiar el fichero a pelo con la conexión abierta puede dar una copia
+    corrupta; `Connection.backup` garantiza un snapshot íntegro.
+    """
+    dest = sqlite3.connect(destino)
+    try:
+        with dest:
+            conn.backup(dest)
+    finally:
+        dest.close()
+
+
 async def enviar_alertas(context) -> None:
     """Job diario: recoge alertas pendientes y las envía al chat autorizado."""
     conn = context.bot_data["conn"]
@@ -62,9 +100,47 @@ async def enviar_alertas(context) -> None:
     if alertas:
         logger.info("Enviadas %d alertas", len(alertas))
 
+    # Dead-man's switch: el ping diario dice "el bot sigue vivo". Si deja de
+    # llegar, healthchecks.io avisa por email. Va al final a propósito: solo
+    # pinguea si el job entero corrió.
+    await asyncio.to_thread(ping_healthcheck)
+
+
+async def enviar_backup(context) -> None:
+    """Job mensual: envía la BD como documento al chat autorizado.
+
+    El backup queda en el historial de Telegram de la familia: restaurar es
+    descargar el fichero y apuntarle DB_PATH. Sin infraestructura extra.
+    """
+    conn = context.bot_data["conn"]
+    chat_id = context.bot_data["chat_id"]
+    destino = os.path.join(
+        tempfile.gettempdir(), f"casita-backup-{date.today().isoformat()}.db"
+    )
+    try:
+        crear_copia_db(conn, destino)
+        with open(destino, "rb") as f:
+            await context.bot.send_document(
+                chat_id=chat_id,
+                document=f,
+                filename=os.path.basename(destino),
+                caption="📦 Backup mensual de la base de datos.",
+            )
+        logger.info("Backup mensual enviado")
+    except Exception:
+        # Un backup fallido no debe tumbar el scheduler; se reintenta el mes
+        # que viene y el dead-man's switch sigue cubriendo la liveness.
+        logger.exception("Fallo enviando el backup mensual")
+    finally:
+        try:
+            os.remove(destino)
+        except OSError:
+            pass
+
 
 def arrancar_scheduler(app, conn) -> None:
-    """Registra el job diario en la JobQueue del bot.
+    """Registra los jobs en la JobQueue del bot: alertas (diario) y
+    backup de la BD (mensual, día 1), ambos a la misma hora.
 
     Lee la hora de la BD (config 'hora_alertas', default '11:00').
     Zona horaria: Europe/Madrid.
@@ -73,3 +149,6 @@ def arrancar_scheduler(app, conn) -> None:
     hora, minuto = (int(x) for x in hora_str.split(":"))
     hora_envio = time(hora, minuto, tzinfo=_MADRID)
     app.job_queue.run_daily(enviar_alertas, time=hora_envio, name="alertas_diarias")
+    app.job_queue.run_monthly(
+        enviar_backup, when=hora_envio, day=1, name="backup_mensual"
+    )

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Gate de producción: nada se pushea con tests en rojo (plan maestro fase 3.2).
+# Instalado vía `git config core.hooksPath scripts/hooks` (versionado en el repo).
+".venv/Scripts/python.exe" -m pytest -q
+if [ $? -ne 0 ]; then
+  echo "pre-push: tests en rojo — push abortado." >&2
+  exit 1
+fi
+".venv/Scripts/python.exe" -m ruff check src tests scripts
+if [ $? -ne 0 ]; then
+  echo "pre-push: lint en rojo — push abortado." >&2
+  exit 1
+fi

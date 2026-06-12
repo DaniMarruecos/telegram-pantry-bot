@@ -1,0 +1,6 @@
+# Lint del harness (corre en el hook PostToolUse y a mano con:
+#   .venv\Scripts\python.exe -m ruff check src tests scripts
+# Reglas por defecto de ruff (errores reales: F=pyflakes, E4/E7/E9 críticos).
+# No imponemos estilo/formato: solo errores.
+
+target-version = "py312"

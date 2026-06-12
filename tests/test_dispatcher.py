@@ -180,7 +180,6 @@ def test_flujo_activo_no_relama_llm(conn, estado):
     """Con flujo activo, el dispatcher no llama a analizar_mensaje."""
     llm = _llm_anadir_alimento()
     dispatcher.procesar_mensaje(MSG_ANADIR, 1, conn, llm, HOY, estado=estado)
-    llamadas_antes = len(llm.calls)
 
     class _LLMQueNuncaDebeUsarse:
         def analizar_mensaje(self, _):

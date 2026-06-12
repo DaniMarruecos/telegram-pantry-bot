@@ -1,12 +1,10 @@
 """Tests de la puerta al LLM. El cliente OpenAI se stubea (`fake_openai`):
 nunca se llama a la API de verdad. El doble imita la Responses API."""
-import json
 
 import pytest
 
 from src import llm
 from src.llm import INTENCIONES, TOOLS, ClienteLLM, LLMError
-from tests.conftest import tool_call
 
 
 # --- analizar_mensaje (tool calling) -----------------------------------------

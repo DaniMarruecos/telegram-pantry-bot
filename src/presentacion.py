@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from src.fechas import EstadoAlimento, estado_alimento, fin_de_mes
+from src.fechas import EstadoAlimento, estado_alimento
 
 
 def _fecha_corta(d: date) -> str:

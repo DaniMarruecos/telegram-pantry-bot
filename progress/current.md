@@ -18,7 +18,7 @@
 | `scheduler.py` | `recopilar_alertas` + `arrancar_scheduler`: alertas diarias con APScheduler/JobQueue |
 | `bot.py` | Polling Telegram, filtro chat_id, arranca scheduler; punto de entrada con `main()` |
 
-**Tests:** 182 verdes. **Último cierre:** despliegue real en JustRunMy.App funcionando —
+**Tests:** 190 verdes. **Último cierre:** despliegue real en JustRunMy.App funcionando —
 ver estado y pendientes más abajo.
 
 ## Decisiones relevantes
@@ -128,11 +128,13 @@ Rationale completo discutido en sesión; aquí solo el qué y el porqué corto.
 
 ### Fase 1 — Medir antes de cambiar (eval del clasificador)
 
-- [ ] **1.1 (Dani)** 30-50 frases reales (suyas y de su pareja) con intención+entidad
-  esperadas. El agente prepara la plantilla CSV.
-- [ ] **1.2 (agente)** Eval con promptfoo (`evals/`) contra el prompt/modelo actuales →
-  % base. Separado de pytest: el eval SÍ llama a la API real (céntimos); los tests
-  siguen stubeando el LLM (invariante de `tecnico.md`).
+- [x] **1.2 parcial HECHO (2026-06-12)** Scaffold montado en `evals/`: config promptfoo
+  + 28 frases semilla (incluye el bug del congelador). Node v24 disponible.
+  **Bloqueado para correr el baseline:** no hay `.env` local (la `OPENAI_API_KEY`
+  solo existe en el panel de producción). Cuando Dani cree `.env`:
+  `npx promptfoo@latest eval -c evals/promptfooconfig.yaml --env-file .env`
+- [ ] **1.1 (Dani)** Ampliar `evals/frases.csv` con frases reales suyas y de su pareja
+  (las 28 actuales son semilla del agente, no lenguaje real de la familia).
 - **Por qué primero:** sin métrica base no se puede demostrar que el refactor mejora.
   Nota: OpenAI Evals (plataforma) está deprecada (cierre nov 2026) — por eso promptfoo.
 
@@ -161,21 +163,25 @@ Rationale completo discutido en sesión; aquí solo el qué y el porqué corto.
 
 ### Fase 3 — Harness: capas de verificación que faltan
 
-- [ ] **3.1 (agente)** `ruff` (+ valorar `mypy`) en `scripts/run_tests.py` para que el
-  hook lo corra. Hoy un error de tipos que los tests no ejerciten pasa limpio.
-- [ ] **3.2 (agente)** Hook git `pre-push` que corra pytest: hoy nada se interpone entre
-  la sesión y el push a producción.
-- [ ] **3.3 (menor)** El hook PostToolUse dispara la suite también al editar `.md`
-  (matcher sin filtro de extensión). Inofensivo, solo lento — filtrar a `.py`.
+- [x] **3.1 HECHO (2026-06-12)** `ruff` instalado (`ruff.toml` mínimo: solo errores,
+  no estilo) y cableado en `scripts/run_tests.py`: el hook ahora corre lint→tests.
+  Pescó 5 problemas reales el primer día.
+- [x] **3.2 HECHO (2026-06-12)** Gate `pre-push` (pytest + ruff) versionado en
+  `scripts/hooks/pre-push` e instalado con `git config core.hooksPath scripts/hooks`.
+  **OJO: en un clone nuevo hay que repetir ese `git config`** (config local, no viaja).
+- [x] ~~**3.3**~~ FALSA ALARMA: el filtro `.py` ya existía dentro de `run_tests.py:30`.
 
 ### Fase 4 — Operación: visibilidad y datos
 
-- [ ] **4.1 (agente)** Dead-man's switch: el job diario de alertas hace GET a una URL de
-  healthchecks.io (en env var). Si el bot muere (p.ej. Free App Timer), llega email.
-  Detectar caída ≠ evitarla: la decisión A/B/C/D del timer sigue pendiente abajo.
-- [ ] **4.2 (agente)** Backup mensual: job APScheduler que envía `casita.db` como
-  documento al chat autorizado de Telegram. Hoy los datos tendrán UNA copia en el
-  free tier. Sin infraestructura nueva.
+- [x] **4.1 HECHO (2026-06-12)** Dead-man's switch: `scheduler.ping_healthcheck()` —
+  el job diario de alertas hace GET a `HEALTHCHECK_URL` (opcional, ver `.env.example`)
+  al terminar. Nunca lanza: las alertas no dependen del monitor. **Pendiente de Dani:**
+  crear el check en healthchecks.io y poner la URL en el panel (no es secreto crítico,
+  pero trátala como env var). Detectar caída ≠ evitarla: la decisión del timer sigue en 4.3.
+- [x] **4.2 HECHO (2026-06-12)** Backup mensual (día 1, misma hora que las alertas):
+  `scheduler.enviar_backup` manda la BD como documento al chat autorizado usando
+  `Connection.backup` de SQLite (snapshot íntegro, no copia a pelo). Restaurar =
+  descargar el fichero del chat y apuntarle `DB_PATH`.
 - [ ] **4.3 (Dani decide)** Free App Timer: opción A/B/C/D (ver sección abajo). La B
   (mini endpoint HTTP) convive bien con 4.1.
 

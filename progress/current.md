@@ -173,6 +173,13 @@ Rationale completo discutido en sesión; aquí solo el qué y el porqué corto.
   - `sobra`: caducidad fijada a 3 días automáticamente (vía datetime.timedelta).
   - `envasado`: handler lanza un turno para preguntar la caducidad (formato `DD/MM` con parseador propio).
   - `presentacion.py` muestra la ubicación y caducidad para elementos de la nevera, y alerta si caducan pronto.
+  - El scheduler (`scheduler.py`) alerta los items de frigo cuando `fecha_caducidad` está a
+    **≤ 2 días** (umbral hardcodeado, distinto del de 7 días del congelador).
+- **Pendiente de confirmar con Dani**: los números `3 días` (caducidad por defecto de una
+  "sobra") y `2 días` (umbral de alerta del frigo) son una primera estimación del junior,
+  no vienen de `tecnico.md`/`producto.md` (no hay regla ahí). Con 3 días de vida y alerta a
+  2, el margen de aviso es de solo 1 día para sobras — revisar si es el comportamiento
+  deseado o si conviene ajustar alguno de los dos números.
 
 ### Fase 2 — Salto de calidad: tool calling con schemas estrictos
 

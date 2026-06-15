@@ -34,6 +34,19 @@ def recopilar_alertas(conn, hoy: date) -> list[tuple[str, int, str]]:
     resultados: list[tuple[str, int, str]] = []
 
     for fila in db.alimentos_pendientes_alerta(conn):
+        ubicacion = fila["ubicacion"] if "ubicacion" in fila.keys() and fila["ubicacion"] else "congelador"
+        
+        if ubicacion == "frigo":
+            fecha_cad_str = fila["fecha_caducidad"] if "fecha_caducidad" in fila.keys() else None
+            if not fecha_cad_str:
+                continue
+            fecha_cad = date.fromisoformat(fecha_cad_str)
+            if fechas.dias_hasta(fecha_cad, hoy) <= 2:
+                texto = presentacion.alerta_alimento(fila, 0, hoy)
+                db.marcar_alerta_alimento(conn, fila["id"])
+                resultados.append((texto, fila["id"], "alimento"))
+            continue
+
         categoria = fila["categoria"]
         if not categoria:
             continue

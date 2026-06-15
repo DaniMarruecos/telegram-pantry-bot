@@ -76,6 +76,27 @@ class TestAlertasAlimentos:
         db.add_alimento(conn, "kimchi", date(2020, 1, 1), categoria="fermentados")
         assert recopilar_alertas(conn, date(2024, 6, 1)) == []
 
+    def test_frigo_alimento_que_toca_genera_alerta(self, conn):
+        """Alimento del frigo que caduca en <= 2 días genera alerta."""
+        hoy = date(2024, 6, 1)
+        # Caduca en 2 días (2024-06-03)
+        id_ = db.add_alimento(
+            conn, "lentejas", date(2024, 6, 1), ubicacion="frigo", fecha_caducidad=date(2024, 6, 3)
+        )
+        alertas = recopilar_alertas(conn, hoy)
+        assert len(alertas) == 1
+        assert alertas[0][1] == id_
+        assert "lentejas" in alertas[0][0]
+
+    def test_frigo_alimento_que_no_toca_no_genera_alerta(self, conn):
+        """Alimento del frigo que caduca en > 2 días no genera alerta."""
+        hoy = date(2024, 6, 1)
+        # Caduca en 3 días (2024-06-04)
+        db.add_alimento(
+            conn, "yogur", date(2024, 6, 1), ubicacion="frigo", fecha_caducidad=date(2024, 6, 4)
+        )
+        assert recopilar_alertas(conn, hoy) == []
+
 
 class TestAlertasMedicamentos:
     def test_medicamento_caduca_hoy_genera_alerta(self, conn):

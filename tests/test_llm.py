@@ -88,6 +88,22 @@ def test_tools_son_estrictos_y_cerrados():
         assert set(params["required"]) == set(params["properties"])
 
 
+def test_quitar_items_tienen_ubicacion_estricta():
+    """'quita el yogur del frigo' necesita poder llevar ubicación por item,
+    igual que consultar_alimento y anadir_alimento, para no perder el dato."""
+    quitar = next(t for t in TOOLS if t["name"] == "quitar")
+    item_schema = quitar["parameters"]["properties"]["items"]["items"]
+    assert item_schema["additionalProperties"] is False
+    assert set(item_schema["required"]) == set(item_schema["properties"])
+    assert "ubicacion" in item_schema["properties"]
+    assert item_schema["properties"]["ubicacion"]["enum"] == [
+        "congelador",
+        "frigo",
+        "despensa",
+        None,
+    ]
+
+
 # --- inferir_categoria ------------------------------------------------------
 
 

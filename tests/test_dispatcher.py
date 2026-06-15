@@ -98,6 +98,24 @@ def _llm_quitar(nombre="merluza"):
     )
 
 
+MSG_QUITAR_FRIGO = "quita el pollo del frigo"
+
+
+def _llm_quitar_con_ubicacion(nombre, ubicacion, mensaje=MSG_QUITAR_FRIGO):
+    return FakeClienteLLM(
+        analisis={
+            mensaje: {
+                "intencion": "quitar",
+                "datos": {
+                    "items": [
+                        {"nombre": nombre, "cantidad": None, "ubicacion": ubicacion}
+                    ]
+                },
+            }
+        },
+    )
+
+
 # --- enrutado correcto: lectura ---------------------------------------------
 
 
@@ -211,6 +229,31 @@ def test_quitar_confirmar_elimina_de_bd(conn_con_datos, estado):
     resp = dispatcher.procesar_mensaje("sí", 1, conn_con_datos, llm, HOY, estado=estado)
     assert "liminado" in resp or "ctualizado" in resp
     assert estado.get(1) is None
+
+
+def test_quitar_con_ubicacion_no_confunde_con_otro_sitio(conn_con_datos, estado):
+    """'quita el pollo del frigo': no debe quedarse ambiguo con la pechuga
+    de pollo del congelador, aunque ambas casen con 'pollo'."""
+    db.add_alimento(
+        conn_con_datos,
+        "Pollo asado",
+        HOY,
+        cantidad=1,
+        unidad="tupper",
+        ubicacion="frigo",
+        fecha_caducidad=date(2026, 6, 4),
+    )
+    resp = dispatcher.procesar_mensaje(
+        MSG_QUITAR_FRIGO,
+        1,
+        conn_con_datos,
+        _llm_quitar_con_ubicacion("pollo", "frigo"),
+        HOY,
+        estado=estado,
+    )
+    assert "Pollo asado" in resp
+    assert "¿Confirmas?" in resp
+    assert "varios" not in resp.lower()
 
 
 # --- invariante: LLM caído → sistema caído (nunca inventa) ------------------

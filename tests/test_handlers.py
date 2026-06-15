@@ -391,9 +391,9 @@ def test_anadir_medicamento_saltar_descripcion(conn, estado):
 # ---------------------------------------------------------------------------
 
 
-def _datos_quitar(nombre, cantidad=None):
+def _datos_quitar(nombre, cantidad=None, ubicacion=None):
     """Datos como los devuelve `analizar_mensaje` para la intención quitar."""
-    return {"items": [{"nombre": nombre, "cantidad": cantidad}]}
+    return {"items": [{"nombre": nombre, "cantidad": cantidad, "ubicacion": ubicacion}]}
 
 
 @pytest.fixture
@@ -493,3 +493,64 @@ def test_quitar_sin_items_es_no_entendido(conn_con_merluza, estado):
     assert "caído" not in resp
     assert estado.get(1) is None
     assert db.buscar_alimentos(conn_con_merluza, "merluza")[0]["cantidad"] == 2
+
+
+@pytest.fixture
+def conn_con_pollo_dos_sitios(conn):
+    """Mismo término de búsqueda ('pollo') matchea en dos ubicaciones."""
+    db.add_alimento(
+        conn,
+        "Pechuga de pollo",
+        date(2026, 4, 12),
+        cantidad=2,
+        unidad="filetes",
+        categoria="carne",
+    )
+    db.add_alimento(
+        conn,
+        "Pollo asado",
+        HOY,
+        cantidad=1,
+        unidad="tupper",
+        ubicacion="frigo",
+        fecha_caducidad=date(2026, 6, 4),
+    )
+    return conn
+
+
+def test_quitar_ambiguo_sin_ubicacion(conn_con_pollo_dos_sitios, estado):
+    """Sin ubicación, 'pollo' matchea congelador y frigo: ambiguo."""
+    resp = handlers.iniciar_quitar(
+        _datos_quitar("pollo"), 1, estado, conn_con_pollo_dos_sitios, HOY
+    )
+    assert "varios" in resp.lower()
+    assert estado.get(1) is None
+
+
+def test_quitar_resuelve_ambiguedad_con_ubicacion(conn_con_pollo_dos_sitios, estado):
+    """'quita el pollo del frigo' usa ubicacion para desambiguar."""
+    resp = handlers.iniciar_quitar(
+        _datos_quitar("pollo", ubicacion="frigo"),
+        1,
+        estado,
+        conn_con_pollo_dos_sitios,
+        HOY,
+    )
+    assert "varios" not in resp.lower()
+    assert "Pollo asado" in resp
+    assert estado.get(1) is not None
+
+
+def test_quitar_no_encontrado_con_ubicacion_menciona_el_sitio(
+    conn_con_pollo_dos_sitios, estado
+):
+    """'quita el pollo de la despensa': no está ahí, el mensaje lo dice."""
+    resp = handlers.iniciar_quitar(
+        _datos_quitar("pollo", ubicacion="despensa"),
+        1,
+        estado,
+        conn_con_pollo_dos_sitios,
+        HOY,
+    )
+    assert "despensa" in resp
+    assert estado.get(1) is None

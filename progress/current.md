@@ -185,7 +185,7 @@ Rationale completo discutido en sesión; aquí solo el qué y el porqué corto.
   - Sacar la condición a una función pura `fechas.toca_alerta_frigo(fecha_cad, hoy)`,
     simétrica a `toca_alerta_comida` (hoy está inline en `scheduler.py:44`).
   - Eliminar el placeholder `meses=0` al limpiar `presentacion.alerta_alimento`.
-  - Trabajo del junior: cambio en `fechas.py` + `scheduler.py` + `presentacion.py`, con
+  - Pendiente: cambio en `fechas.py` + `scheduler.py` + `presentacion.py`, con
     sus tests (frigo a 1 día avisa; a 2 días NO avisa; caducado avisa una vez).
 
 - **HECHO (2026-06-15, esta sesión)**: `consultar_alimento` ahora filtra por `ubicacion`.
@@ -198,7 +198,20 @@ Rationale completo discutido en sesión; aquí solo el qué y el porqué corto.
   preserva el texto anterior, "el congelador", sin romper tests existentes). +8 tests
   (db, presentación, handlers, dispatcher). 202 tests verdes.
 
-### Aviso de "ha caducado" (frigo) — DECIDIDO, spec para el junior
+- **HECHO (2026-06-15, esta sesión)**: `quitar` ahora también acepta `ubicacion` por
+  item — mismo bug que el anterior, pero en escritura. El tool `quitar` en `llm.py` no
+  tenía campo `ubicacion` (a diferencia de `consultar_alimento`/`anadir_alimento`): si
+  "Pollo asado" estaba en el frigo y "Pechuga de pollo" en el congelador, "quita el
+  pollo asado del frigo" no podía comunicar la ubicación, y si el nombre era ambiguo
+  (`LIKE '%pollo%'` casa con ambos) el bot respondía "varios, sé más específico" aunque
+  el usuario ya hubiera dicho dónde. Ahora cada item de `quitar` tiene
+  `ubicacion: enum(congelador/frigo/despensa)|null`, `handlers.iniciar_quitar` lo pasa a
+  `db.buscar_alimentos`, y `respuesta_no_encontrado_para_quitar` menciona el sitio si se
+  dio (`None` preserva el texto anterior "ni en el congelador ni en el botiquín"). +4
+  tests (schema en `test_llm.py`, presentación, handlers con fixture de "pollo" en dos
+  sitios, dispatcher end-to-end). 209 tests verdes.
+
+### Aviso de "ha caducado" (frigo) — DECIDIDO, pendiente de implementar
 
 Dani (2026-06-15): además del aviso "1 día antes" (arriba), quiere un aviso cuando el
 item YA caducó — "tipo: quito esto del frigo, ha caducado". Diseño (respeta invariantes,
@@ -222,7 +235,7 @@ sin maquinaria nueva):
   ayer y `alerta_caducado_enviada=0` → aviso "ha caducado" + sugerencia de `quitar`,
   marca el flag, no se repite al día siguiente.
 
-### Backlog técnico frigorífico — para el junior (deuda, no bloqueante)
+### Backlog técnico frigorífico (deuda, no bloqueante)
 
 Hallazgos de una revisión transversal (2026-06-15). Ninguno es urgente; ordenar por
 cuándo convenga tocar esos ficheros.
@@ -310,6 +323,7 @@ este fichero se actualiza al completar cada casilla.
 
 ## Otros pendientes (sin tocar esta sesión)
 
+- **[NUEVA FEATURE] Añadir múltiples alimentos de golpe:** Cambiar el schema de `anadir_alimento` en `llm.py` para que acepte un array de items (igual que `quitar`), y adaptar `handlers.py` para iterar y confirmar/pedir fechas de todos a la vez. Resuelve el problema de "añade 250 gr de pollo y hamburguesas".
 - Verificar permisos de `OPENAI_API_KEY`: si es "Read only" las llamadas al LLM fallarán
   (necesita "Write"/"All").
 - `DB_PATH` sin apuntar a volumen persistente — sigue en default `casita.db`.

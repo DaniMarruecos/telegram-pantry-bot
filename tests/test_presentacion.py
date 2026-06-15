@@ -177,3 +177,20 @@ def test_respuesta_no_entendido():
 
 def test_respuesta_sistema_caido():
     assert "caído" in presentacion.respuesta_sistema_caido()
+
+
+# --- respuesta_no_encontrado_para_quitar -------------------------------------
+
+
+def test_respuesta_no_encontrado_para_quitar_sin_ubicacion():
+    resp = presentacion.respuesta_no_encontrado_para_quitar("atún")
+    assert "atún" in resp
+    assert "congelador" in resp
+    assert "botiquín" in resp
+
+
+def test_respuesta_no_encontrado_para_quitar_con_ubicacion():
+    resp = presentacion.respuesta_no_encontrado_para_quitar("pollo", ubicacion="despensa")
+    assert "pollo" in resp
+    assert "despensa" in resp
+    assert "botiquín" not in resp

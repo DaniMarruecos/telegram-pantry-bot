@@ -278,7 +278,11 @@ def respuesta_cancelado() -> str:
     return "Vale, cancelado."
 
 
-def respuesta_no_encontrado_para_quitar(nombre: str) -> str:
+def respuesta_no_encontrado_para_quitar(
+    nombre: str, ubicacion: str | None = None
+) -> str:
+    if ubicacion:
+        return f'No encontré "{nombre}" en {_nombre_lugar(ubicacion)}.'
     return f'No encontré "{nombre}" en el congelador ni en el botiquín.'
 
 

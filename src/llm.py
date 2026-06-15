@@ -42,7 +42,9 @@ SISTEMA_CLASIFICADOR = (
     "no_entendido. Ejemplos: '¿qué queda en el congelador?' → "
     "consultar_alimento(ubicacion='congelador', busqueda=null). "
     "'¿hay pollo?' → consultar_alimento(ubicacion=null, busqueda='pollo'). "
-    "'me duele la cabeza' → consultar_medicamento(sintoma='dolor')."
+    "'me duele la cabeza' → consultar_medicamento(sintoma='dolor'). "
+    "'quita el yogur del frigo' → quitar(items=[{nombre='yogur', cantidad=null, "
+    "ubicacion='frigo'}])."
 )
 
 
@@ -156,8 +158,13 @@ TOOLS = [
                             "type": ["integer", "null"],
                             "description": "Cuántos quitar. null = quitar todo.",
                         },
+                        "ubicacion": {
+                            "type": ["string", "null"],
+                            "enum": ["congelador", "frigo", "despensa", None],
+                            "description": "Dónde está, si el usuario lo dice (ej. 'del frigo'). null si no lo especifica.",
+                        },
                     },
-                    "required": ["nombre", "cantidad"],
+                    "required": ["nombre", "cantidad", "ubicacion"],
                     "additionalProperties": False,
                 },
             },

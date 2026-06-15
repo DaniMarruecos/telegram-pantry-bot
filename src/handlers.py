@@ -341,6 +341,7 @@ def iniciar_quitar(datos_llm: dict, user_id: int, estado, conn, hoy: date) -> st
     for item in items:
         nombre = item["nombre"].strip()
         cantidad_pedir = item.get("cantidad")  # None = quitar todo
+        ubicacion = item.get("ubicacion")
         # Un negativo/cero aquí AUMENTARÍA el stock (cant_actual - negativo):
         # se normaliza a None (quitar todo), como hacía el parseo antiguo.
         if (
@@ -351,14 +352,14 @@ def iniciar_quitar(datos_llm: dict, user_id: int, estado, conn, hoy: date) -> st
             cantidad_pedir = None
 
         # Buscar en alimentos primero, luego en medicamentos
-        filas = db.buscar_alimentos(conn, nombre)
+        filas = db.buscar_alimentos(conn, nombre, ubicacion)
         tipo = "alimento"
         if not filas:
             filas = db.buscar_medicamentos_por_nombre(conn, nombre)
             tipo = "medicamento"
 
         if not filas:
-            return presentacion.respuesta_no_encontrado_para_quitar(nombre)
+            return presentacion.respuesta_no_encontrado_para_quitar(nombre, ubicacion)
         if len(filas) > 1:
             return presentacion.respuesta_ambiguo_para_quitar(nombre)
 

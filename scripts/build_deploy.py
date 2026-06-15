@@ -34,10 +34,19 @@ def requirements_runtime() -> str:
     """
     lineas = (RAIZ / "requirements.txt").read_text(encoding="utf-8").splitlines()
     runtime: list[str] = []
+    encontrado = False
     for linea in lineas:
         if linea.strip().startswith(MARCADOR_DEV):
+            encontrado = True
             break
         runtime.append(linea)
+    if not encontrado:
+        # Sin el marcador, este recorte enviaría pytest/ruff a producción en
+        # silencio. Mejor reventar el build que desplegar deps de desarrollo.
+        raise ValueError(
+            f"No se encontró el marcador {MARCADOR_DEV!r} en requirements.txt; "
+            "no puedo separar runtime de desarrollo. Revisa el fichero."
+        )
     return "\n".join(runtime).rstrip() + "\n"
 
 

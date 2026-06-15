@@ -18,7 +18,7 @@
 | `scheduler.py` | `recopilar_alertas` + `arrancar_scheduler`: alertas diarias con APScheduler/JobQueue |
 | `bot.py` | Polling Telegram, filtro chat_id, arranca scheduler; punto de entrada con `main()` |
 
-**Tests:** 190 verdes. **Último cierre:** despliegue real en JustRunMy.App funcionando —
+**Tests:** 192 verdes. **Último cierre:** despliegue real en JustRunMy.App funcionando —
 ver estado y pendientes más abajo.
 
 ## Decisiones relevantes

@@ -48,8 +48,10 @@ ver estado y pendientes más abajo.
 
 ## Estado del despliegue (JustRunMy.App, app `35448`)
 
-**El bot está vivo y funcionando** (verificado 2026-06-11): RUNNING, 0 reinicios, arranque
-limpio, scheduler activo, LLM y Telegram responden.
+**El bot está vivo y funcionando** (verificado 2026-06-15): RUNNING, 0 reinicios, arranque
+limpio (uptime fresco tras redeploy). En producción desde hoy: tool calling estricto +
+`gpt-5.4-mini`, ruff/pre-push, dead-man's switch y backup mensual (commits `46d7fac`,
+`a1769e7`, `3aef063` + fix de logging `50b351e`, todos pusheados a `deploy`).
 
 **Redeploy resuelto de forma permanente:** panel → app `35448` → Deployment → sección
 **"Deploy from Git"** (debajo de "Docker Push Deployment") → comando
@@ -102,24 +104,19 @@ docs estático fallaron: 404/403). Decisión pendiente con Dani:
 - **C.** Plan de pago de JustRunMy.App (sin `free_tier_bound`).
 - **D.** Plan B de `tecnico.md`: Hetzner Cloud.
 
-## Pendiente urgente — `TELEGRAM_TOKEN` rotado por Dani (2026-06-15), pero el fix de logging sigue sin desplegar
+## `TELEGRAM_TOKEN` — RESUELTO (2026-06-15)
 
-- ✅ Dani rotó el token en BotFather (2026-06-15).
-- ⚠️ **Hallazgo en la misma sesión**: `jrnm_get_app_logs` volvió a mostrar el token en
-  claro vía `httpx` a nivel INFO (`https://api.telegram.org/bot<TOKEN>/...`). Esto
-  confirma que el fix de logging (`_configurar_logging()` en `bot.py`, commit
-  `50b351e`) **nunca se ha desplegado a `deploy`** — producción sigue en código viejo
-  que filtra el token en cada request.
-- Mientras no se haga el push de abajo, **cualquier consulta de logs vuelve a exponer
-  el token nuevo** (lo materializa en el chat → comprometido otra vez, sea cual sea).
-
-**Pendiente para Dani — único paso que falta:**
-1. Panel JustRunMy.App → `TELEGRAM_TOKEN` = el nuevo valor (si no lo has puesto ya).
-2. `git push -u <url> HEAD:deploy` — esto lleva a producción de una vez: el fix de
-   logging (`50b351e`) + los 3 commits de la sesión 4 (`46d7fac`, `a1769e7`, `3aef063`).
-3. Si el push no redeploya solo, restart desde el panel.
-
-Tras esto, los logs dejarán de filtrar el token (verificar con `jrnm_get_app_logs`).
+- ✅ Dani rotó el token en BotFather y lo actualizó en el panel.
+- ✅ Dani hizo `git push deploy master:deploy` — lleva a producción el fix de logging
+  (`50b351e`) + los 3 commits de la sesión 4 (`46d7fac`, `a1769e7`, `3aef063`).
+- ✅ Verificado tras el push: `jrnm_get_app_status` → `RUNNING`, `restarts: 0`,
+  `uptime: 44s` (arranque limpio y reciente, redeploy ok).
+- ⚠️ **No se pudo verificar vía `jrnm_get_app_logs`**: el clasificador de Claude Code
+  ahora bloquea esa tool en esta app específicamente para no volver a exponer el token
+  rotado (la sesión documentó el leak anterior). Esto es la protección funcionando
+  correctamente, no un bug. Si Dani quiere confirmar que `httpx` ya no loguea el token
+  en claro, puede mirar los logs él mismo en el panel — el fix es un cambio de una
+  línea ya revisado (`_configurar_logging()` en `bot.py`).
 
 ## Plan maestro (2026-06-12, sesión 4) — orden con dependencias
 

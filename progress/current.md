@@ -102,15 +102,24 @@ docs estático fallaron: 404/403). Decisión pendiente con Dani:
 - **C.** Plan de pago de JustRunMy.App (sin `free_tier_bound`).
 - **D.** Plan B de `tecnico.md`: Hetzner Cloud.
 
-## Pendiente urgente — rotar `TELEGRAM_TOKEN` (comprometido)
+## Pendiente urgente — `TELEGRAM_TOKEN` rotado por Dani (2026-06-15), pero el fix de logging sigue sin desplegar
 
-`jrnm_get_app_logs` expuso el `TELEGRAM_TOKEN` en claro en el chat: `httpx` loguea a INFO
-la URL completa de cada request (`https://api.telegram.org/bot<TOKEN>/...`). Arreglado el
-logging (`_configurar_logging()` en `bot.py`, silencia `httpx` a `WARNING`), pero el token
-actual sigue comprometido. Pasos:
-1. Dani: BotFather → `/mybots` → bot Casita → API Token → Revoke → nuevo token.
-2. Dani: panel JustRunMy.App → actualiza `TELEGRAM_TOKEN`.
-3. Dani: `git push -u <url> HEAD:deploy` (lleva también el fix de logging a producción).
+- ✅ Dani rotó el token en BotFather (2026-06-15).
+- ⚠️ **Hallazgo en la misma sesión**: `jrnm_get_app_logs` volvió a mostrar el token en
+  claro vía `httpx` a nivel INFO (`https://api.telegram.org/bot<TOKEN>/...`). Esto
+  confirma que el fix de logging (`_configurar_logging()` en `bot.py`, commit
+  `50b351e`) **nunca se ha desplegado a `deploy`** — producción sigue en código viejo
+  que filtra el token en cada request.
+- Mientras no se haga el push de abajo, **cualquier consulta de logs vuelve a exponer
+  el token nuevo** (lo materializa en el chat → comprometido otra vez, sea cual sea).
+
+**Pendiente para Dani — único paso que falta:**
+1. Panel JustRunMy.App → `TELEGRAM_TOKEN` = el nuevo valor (si no lo has puesto ya).
+2. `git push -u <url> HEAD:deploy` — esto lleva a producción de una vez: el fix de
+   logging (`50b351e`) + los 3 commits de la sesión 4 (`46d7fac`, `a1769e7`, `3aef063`).
+3. Si el push no redeploya solo, restart desde el panel.
+
+Tras esto, los logs dejarán de filtrar el token (verificar con `jrnm_get_app_logs`).
 
 ## Plan maestro (2026-06-12, sesión 4) — orden con dependencias
 
@@ -120,7 +129,8 @@ Rationale completo discutido en sesión; aquí solo el qué y el porqué corto.
 
 ### Fase 0 — Seguridad y árbol limpio (bloqueante, antes de cualquier refactor)
 
-- [ ] **0.1 (Dani, 5 min)** Rotar `TELEGRAM_TOKEN` — ver sección "Pendiente urgente" abajo.
+- [x] **0.1 HECHO (Dani, 2026-06-15)** Rotar `TELEGRAM_TOKEN` — falta el push a `deploy`
+  para que el fix de logging deje de filtrarlo, ver sección "Pendiente urgente" abajo.
 - [ ] **0.2 (agente)** Cerrar el fix huérfano de `handlers.py` (`_es_confirmacion` con
   signos de puntuación, hoy sin commitear): añadir test (viola el invariante
   "todo código con su test"), reviewer, commit. No se refactoriza sobre árbol sucio.

@@ -1,0 +1,21 @@
+# Review — fix-ubicacion-consultar-alimento
+
+## Capa 1 — Invariantes
+- Borrado/edición sin confirmación: OK — el diff es puramente lectura (`buscar_alimentos`/`listar_alimentos`/`consultar_alimento`/presentación). No toca rutas de `quitar`/`anadir`. La spec añadida en `progress/current.md` (aviso "ha caducado") explícitamente reutiliza el flujo `quitar` existente sin autoborrado — correcto, y es solo documentación, no se implementa aquí.
+- Cero borrado automático: OK — no aplica al diff de código; la spec documental respeta el invariante explícitamente.
+- LLM caído falla limpio: OK — no se toca el manejo de `LLMError` en `dispatcher.py` (sigue intacto fuera del hunk modificado).
+- Filtro de chat_id: OK — no se toca el filtro de entrada; el diff está en capas de dominio (`db`, `handlers`, `presentacion`, `dispatcher`), no en la recepción de mensajes.
+- Todo código nuevo va con test, LLM stubeado: OK — 8 tests nuevos cubren `db.py` (`test_buscar_alimentos_filtra_por_ubicacion`, `test_listar_alimentos_filtra_por_ubicacion`), `presentacion.py` (2 tests de "vacío" con ubicación), `handlers.py` (2 tests, incluido el de búsqueda+ubicación combinadas) y `test_dispatcher.py` (1 test end-to-end con `_llm_lectura`, stub local sin llamadas a red). 202 passed confirmado ejecutando `pytest -q`.
+
+## Capa 2 — Calidad
+- `src/db.py:131-165` — SQL correctamente parametrizado con `?` en ambas ramas (`buscar_alimentos` y `listar_alimentos`), sin riesgo de inyección.
+- `if ubicacion:` con `ubicacion=""` cae al branch sin filtro (string vacío es falsy) — verificado empíricamente que `presentacion._nombre_lugar("")` también devuelve `None` y cae al default "el congelador", así que el comportamiento es consistente entre ambas capas si alguna vez llegara `""` (aunque el enum del LLM en `src/llm.py:72,115` solo permite `congelador|frigo|despensa|None`, por lo que `""` no debería ocurrir en la práctica).
+- `presentacion._NOMBRES_UBICACION` (`src/presentacion.py:26-30`) cubre exactamente los 3 valores del enum usado en `llm.py` (`congelador`, `frigo`, `despensa`).
+- Caso `ubicacion=None` preserva el texto exacto anterior: confirmado leyendo `respuesta_consultar_alimento`/`respuesta_listar_alimentos` — con `ubicacion=None`, `_nombre_lugar` devuelve `None`, cae a `lugar = "el congelador"`, y el formateo `f"{lugar[0].upper()}{lugar[1:]}"` produce `"El congelador está vacío."`, idéntico al string literal previo. Los tests viejos (`test_respuesta_sin_resultados_sin_termino`, `test_lista_vacia`, etc., que no pasan `ubicacion`) no fueron modificados y siguen en verde.
+- `test_consultar_alimento_frigo_no_devuelve_congelador` (`tests/test_dispatcher.py:132-144`) y `test_consultar_alimento_filtra_por_ubicacion` (`tests/test_handlers.py:136-142`) prueban de verdad la regresión: ambos usan `conn_con_datos` donde "Pechuga de pollo" y "Merluza" quedan en `ubicacion="congelador"` (default de `db.add_alimento`), piden `ubicacion="frigo"` y aseveran que ninguno de esos dos nombres aparece — exactamente el bug descrito ("¿qué hay en la nevera?" devolvía congelador+frigo+despensa mezclados).
+- `test_consultar_alimento_busqueda_y_ubicacion_combinadas` (`tests/test_handlers.py:144-148`) cubre el caso combinado búsqueda+ubicación con un resultado vacío esperado, que ejercita la rama `if termino:` de `buscar_alimentos` con el filtro `AND ubicacion = ?`.
+- `progress/current.md`: el diff es un append dentro de la sección "Fase 1.5" existente (entre línea 175 y la sección "Fase 2", que sigue intacta después). No es una reescritura ni vacía nada. Las afirmaciones citadas sobre el código ("ahora `db.py` acepta `ubicacion: str | None`...", "`presentacion.py` ajusta el texto...") son ciertas y verificadas contra el diff real. Las dos specs nuevas (aviso "ha caducado" y backlog técnico) están correctamente marcadas como pendientes de implementar, no implementadas en este diff — coherente con `git diff --staged --stat`, que no muestra cambios en `scheduler.py` ni `fechas.py`.
+- Sin hallazgos adicionales: sin `print()` de debug, sin ficheros sueltos en stage (`git status --porcelain` solo muestra los 9 ficheros esperados), encoding correcto (UTF-8 con tildes/emoji intactos en los ficheros leídos).
+
+## Veredicto
+APROBADO

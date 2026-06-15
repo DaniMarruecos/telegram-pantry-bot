@@ -133,6 +133,22 @@ def test_consultar_alimento_congelador_vacio(conn):
     assert "vacío" in resp
 
 
+def test_consultar_alimento_filtra_por_ubicacion(conn_con_datos):
+    """'¿qué hay en el frigo?' no debe devolver items del congelador."""
+    resp = handlers.consultar_alimento(None, conn_con_datos, HOY, ubicacion="frigo")
+    assert "Pechuga de pollo" not in resp
+    assert "Merluza" not in resp
+    assert "frigo" in resp
+    assert "vacío" in resp
+
+
+def test_consultar_alimento_busqueda_y_ubicacion_combinadas(conn_con_datos):
+    """Pollo está en el congelador: buscarlo en el frigo no debe encontrarlo."""
+    resp = handlers.consultar_alimento("pollo", conn_con_datos, HOY, ubicacion="frigo")
+    assert "Pechuga de pollo" not in resp
+    assert "frigo" in resp
+
+
 # --- consultar_medicamento --------------------------------------------------
 
 

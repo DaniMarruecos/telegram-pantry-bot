@@ -79,6 +79,18 @@ def test_respuesta_sin_resultados_sin_termino():
     assert "vacío" in resp
 
 
+def test_respuesta_sin_resultados_con_ubicacion_frigo():
+    resp = presentacion.respuesta_consultar_alimento([], None, ubicacion="frigo")
+    assert "frigo" in resp
+    assert "vacío" in resp
+
+
+def test_respuesta_sin_resultados_termino_y_ubicacion():
+    resp = presentacion.respuesta_consultar_alimento([], "leche", ubicacion="frigo")
+    assert "leche" in resp
+    assert "frigo" in resp
+
+
 # --- respuesta_listar_alimentos ---------------------------------------------
 
 
@@ -101,6 +113,12 @@ def test_lista_agrupa_por_categoria():
 
 def test_lista_vacia():
     assert "vacío" in presentacion.respuesta_listar_alimentos({})
+
+
+def test_lista_vacia_con_ubicacion_frigo():
+    resp = presentacion.respuesta_listar_alimentos({}, ubicacion="frigo")
+    assert "frigo" in resp
+    assert "vacío" in resp
 
 
 # --- linea_medicamento ------------------------------------------------------

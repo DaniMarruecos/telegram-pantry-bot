@@ -40,20 +40,26 @@ def _es_confirmacion(mensaje: str) -> bool:
 # ---------------------------------------------------------------------------
 
 
-def consultar_alimento(termino: str | None, conn, hoy: date) -> str:
-    """Responde a '¿hay pollo?' o '¿qué tengo en el congelador?'."""
-    if termino:
-        filas = db.buscar_alimentos(conn, termino)
-        items = _filas_a_items(filas, conn, hoy)
-        return presentacion.respuesta_consultar_alimento(items, termino)
+def consultar_alimento(
+    termino: str | None, conn, hoy: date, ubicacion: str | None = None
+) -> str:
+    """Responde a '¿hay pollo?' o '¿qué tengo en el congelador/frigo?'.
 
-    filas = db.listar_alimentos(conn)
+    `ubicacion` (congelador/frigo/despensa) filtra el resultado si el usuario
+    preguntó por un sitio concreto.
+    """
+    if termino:
+        filas = db.buscar_alimentos(conn, termino, ubicacion)
+        items = _filas_a_items(filas, conn, hoy)
+        return presentacion.respuesta_consultar_alimento(items, termino, ubicacion)
+
+    filas = db.listar_alimentos(conn, ubicacion)
     items = _filas_a_items(filas, conn, hoy)
     por_categoria: dict[str, list] = {}
     for fila, estado in items:
         cat = fila["categoria"] or ""
         por_categoria.setdefault(cat, []).append((fila, estado))
-    return presentacion.respuesta_listar_alimentos(por_categoria)
+    return presentacion.respuesta_listar_alimentos(por_categoria, ubicacion)
 
 
 def consultar_medicamento(sintoma: str | None, conn, hoy: date) -> str:

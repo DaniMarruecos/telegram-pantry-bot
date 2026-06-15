@@ -96,6 +96,22 @@ def test_buscar_alimentos_sin_coincidencias(conn):
     assert db.buscar_alimentos(conn, "helado") == []
 
 
+def test_buscar_alimentos_filtra_por_ubicacion(conn):
+    db.add_alimento(conn, "Yogur", date(2026, 6, 1), categoria="lacteo", ubicacion="frigo")
+    db.add_alimento(
+        conn, "Yogures congelados", date(2026, 6, 1), categoria="lacteo", ubicacion="congelador"
+    )
+    filas = db.buscar_alimentos(conn, "yogur", ubicacion="frigo")
+    assert {f["nombre"] for f in filas} == {"Yogur"}
+
+
+def test_listar_alimentos_filtra_por_ubicacion(conn):
+    db.add_alimento(conn, "Pechuga de pollo", date(2026, 4, 12), categoria="carne")
+    db.add_alimento(conn, "Yogur", date(2026, 6, 1), categoria="lacteo", ubicacion="frigo")
+    assert {f["nombre"] for f in db.listar_alimentos(conn, ubicacion="frigo")} == {"Yogur"}
+    assert len(db.listar_alimentos(conn)) == 2
+
+
 def test_cambiar_cantidad_alimento(conn):
     id_ = db.add_alimento(conn, "Merluza", date(2026, 5, 1), cantidad=2)
     db.cambiar_cantidad_alimento(conn, id_, 1)

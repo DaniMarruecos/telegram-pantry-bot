@@ -55,7 +55,9 @@ def procesar_mensaje(
     datos = analisis.get("datos") or {}
 
     if intencion == "consultar_alimento":
-        return handlers.consultar_alimento(datos.get("busqueda"), conn, hoy)
+        return handlers.consultar_alimento(
+            datos.get("busqueda"), conn, hoy, datos.get("ubicacion")
+        )
 
     if intencion == "consultar_medicamento":
         return handlers.consultar_medicamento(datos.get("sintoma"), conn, hoy)

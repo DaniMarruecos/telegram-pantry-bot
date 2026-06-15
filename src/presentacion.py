@@ -23,6 +23,18 @@ def _fecha_larga(d: date) -> str:
     return d.strftime("%d/%m/%Y")
 
 
+_NOMBRES_UBICACION = {
+    "congelador": "el congelador",
+    "frigo": "el frigo",
+    "despensa": "la despensa",
+}
+
+
+def _nombre_lugar(ubicacion: str | None) -> str | None:
+    """'el congelador'/'el frigo'/'la despensa', o None si no se especificó."""
+    return _NOMBRES_UBICACION.get(ubicacion) if ubicacion else None
+
+
 # --- Alimentos --------------------------------------------------------------
 
 
@@ -77,16 +89,19 @@ def linea_alimento(fila: dict, estado: EstadoAlimento) -> str:
 def respuesta_consultar_alimento(
     items: list[tuple[dict, EstadoAlimento]],
     termino: str | None,
+    ubicacion: str | None = None,
 ) -> str:
     """Respuesta completa para una consulta de alimento.
 
     `items` es una lista de (fila_db, EstadoAlimento). Si está vacía, devuelve
-    "no tengo nada".
+    "no tengo nada". `ubicacion` (si se preguntó por un sitio concreto) ajusta
+    el texto: "en el frigo" en vez de "en el congelador".
     """
     if not items:
+        lugar = _nombre_lugar(ubicacion) or "el congelador"
         if termino:
-            return f'No tengo ningún "{termino}" en el congelador.'
-        return "El congelador está vacío."
+            return f'No tengo ningún "{termino}" en {lugar}.'
+        return f"{lugar[0].upper()}{lugar[1:]} está vacío."
 
     lineas = [linea_alimento(f, e) for f, e in items]
     return "Sí:\n" + "\n".join(lineas)
@@ -94,10 +109,12 @@ def respuesta_consultar_alimento(
 
 def respuesta_listar_alimentos(
     items_por_categoria: dict[str, list[tuple[dict, EstadoAlimento]]],
+    ubicacion: str | None = None,
 ) -> str:
     """Respuesta agrupada por categoría para 'qué tengo en el congelador'."""
     if not items_por_categoria:
-        return "El congelador está vacío."
+        lugar = _nombre_lugar(ubicacion) or "el congelador"
+        return f"{lugar[0].upper()}{lugar[1:]} está vacío."
 
     bloques = []
     for categoria, items in items_por_categoria.items():

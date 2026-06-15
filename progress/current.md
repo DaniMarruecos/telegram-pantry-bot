@@ -175,11 +175,86 @@ Rationale completo discutido en sesión; aquí solo el qué y el porqué corto.
   - `presentacion.py` muestra la ubicación y caducidad para elementos de la nevera, y alerta si caducan pronto.
   - El scheduler (`scheduler.py`) alerta los items de frigo cuando `fecha_caducidad` está a
     **≤ 2 días** (umbral hardcodeado, distinto del de 7 días del congelador).
-- **Pendiente de confirmar con Dani**: los números `3 días` (caducidad por defecto de una
-  "sobra") y `2 días` (umbral de alerta del frigo) son una primera estimación del junior,
-  no vienen de `tecnico.md`/`producto.md` (no hay regla ahí). Con 3 días de vida y alerta a
-  2, el margen de aviso es de solo 1 día para sobras — revisar si es el comportamiento
-  deseado o si conviene ajustar alguno de los dos números.
+- **DECIDIDO (Dani, 2026-06-15) — pendiente de implementar:** el frigo avisa **un único
+  mensaje, un día antes de caducar, y no se vuelve a avisar** (un aviso/día sería ruido,
+  silencio total se escapa). Esto define los números:
+  - **Vida de la sobra = 3 días** se queda (coherente: cocinada hoy → avisa el día 2).
+  - **Umbral de alerta pasa de `≤ 2` a `≤ 1`** (no `== 1`): "un día antes" en el caso
+    normal, pero `<= 1` evita perder el aviso si el bot no corrió justo ese día (luego se
+    marca como enviado y ya no re-alerta).
+  - Sacar la condición a una función pura `fechas.toca_alerta_frigo(fecha_cad, hoy)`,
+    simétrica a `toca_alerta_comida` (hoy está inline en `scheduler.py:44`).
+  - Eliminar el placeholder `meses=0` al limpiar `presentacion.alerta_alimento`.
+  - Trabajo del junior: cambio en `fechas.py` + `scheduler.py` + `presentacion.py`, con
+    sus tests (frigo a 1 día avisa; a 2 días NO avisa; caducado avisa una vez).
+
+- **HECHO (2026-06-15, esta sesión)**: `consultar_alimento` ahora filtra por `ubicacion`.
+  Antes, `db.buscar_alimentos`/`listar_alimentos` ignoraban el campo `ubicacion` que el
+  LLM ya extraía (ver `llm.py` schema `consultar_alimento.ubicacion`) — "¿qué hay en la
+  nevera?" devolvía congelador+frigo+despensa mezclados. Ahora `db.py` acepta
+  `ubicacion: str | None` en ambas funciones, `handlers.consultar_alimento` y
+  `dispatcher.py` lo propagan, y `presentacion.py` ajusta el texto de "vacío"/"no
+  encontrado" ("el frigo"/"la despensa"/"el congelador" según corresponda — `None`
+  preserva el texto anterior, "el congelador", sin romper tests existentes). +8 tests
+  (db, presentación, handlers, dispatcher). 202 tests verdes.
+
+### Aviso de "ha caducado" (frigo) — DECIDIDO, spec para el junior
+
+Dani (2026-06-15): además del aviso "1 día antes" (arriba), quiere un aviso cuando el
+item YA caducó — "tipo: quito esto del frigo, ha caducado". Diseño (respeta invariantes,
+sin maquinaria nueva):
+
+- **No hay autoborrado** (invariante dura de `CLAUDE.md`: el bot nunca borra solo, nunca
+  sin confirmación explícita). El aviso no borra; **sugiere** el comando que ya existe:
+  > "⚠️ {nombre} en el frigo ha caducado. Si quieres, dime 'quita {nombre}' y lo elimino."
+- **No hace falta un flujo de confirmación nuevo** (botones sí/no, estado por user_id):
+  el scheduler manda el aviso de forma proactiva (push), sin que haya un mensaje del
+  usuario al que atar un `user_id`/estado. El flujo `quitar` YA existe y YA confirma —
+  reutilizarlo es más simple que construir un mecanismo paralelo.
+- **Nueva columna** `alimentos.alerta_caducado_enviada INTEGER NOT NULL DEFAULT 0`
+  (migración igual que las anteriores en `db.init_db`). Es un aviso DISTINTO al de "1 día
+  antes" (`alerta_enviada`/ex-`alerta_7dias_enviada`): un item pasa primero por el aviso
+  de "caduca mañana" y, si nadie hace nada, por el de "ha caducado" — cada uno se manda
+  una sola vez.
+- **`fechas.py`**: nueva función pura `alimento_caducado(fecha_cad, hoy) -> bool` =
+  `dias_hasta(fecha_cad, hoy) < 0`.
+- **Tests**: item que caduca mañana → solo el aviso "caduca en 1 día"; item caducado
+  ayer y `alerta_caducado_enviada=0` → aviso "ha caducado" + sugerencia de `quitar`,
+  marca el flag, no se repite al día siguiente.
+
+### Backlog técnico frigorífico — para el junior (deuda, no bloqueante)
+
+Hallazgos de una revisión transversal (2026-06-15). Ninguno es urgente; ordenar por
+cuándo convenga tocar esos ficheros.
+
+1. **Bug de parseo `DD/MM` en `handlers._parsear_fecha_corta`** ([handlers.py:480](../src/handlers.py)):
+   `anio = hoy.year if mes >= hoy.month else hoy.year + 1` compara solo el MES, no el
+   día. Hoy 15/06: meter "10/06" (mismo mes, día ya pasado) da año actual → fecha de
+   caducidad en el pasado → el item nace "caducado". Arreglo: construir la fecha con el
+   año actual y, si resulta `< hoy`, sumar un año (comparando la fecha completa, no solo
+   el mes).
+2. **`date.today()` no usa `Europe/Madrid`** en `scheduler.enviar_alertas` ([scheduler.py:109](../src/scheduler.py)).
+   Hoy es inocuo porque `hora_alertas` (11:00 Madrid) cae en el mismo día en UTC. Si
+   algún día `hora_alertas` se mueve a la madrugada, `date.today()` (UTC) puede devolver
+   el día anterior y desfasar los avisos de frigo un día. Calcular `hoy` con
+   `datetime.now(_MADRID).date()`.
+3. **"caduca en 0 día/s"** en `presentacion.alerta_alimento` ([presentacion.py:317](../src/presentacion.py)):
+   cuando `dias_restantes == 0` el texto dice literalmente "0 día/s" en vez de "hoy".
+4. **Nombre de columna desactualizado**: `alimentos.alerta_7dias_enviada` ahora también
+   gobierna el aviso de frigo a 1 día (y, con la spec de arriba, habrá un
+   `alerta_caducado_enviada` aparte). Renombrar a `alerta_enviada` (migración +
+   `ALTER TABLE ... RENAME COLUMN`, como ya se hizo con `fecha_congelacion`).
+5. **`despensa` está en el enum pero no en la presentación**: `linea_alimento` solo
+   distingue `frigo` vs "todo lo demás" (que muestra "congelado"/"tiempo estimado de
+   congelación superado"). Si se añade un item con `ubicacion="despensa"`, sale con
+   lenguaje de congelador. No es bloqueante (nadie usa despensa todavía), pero si se
+   activa, `linea_alimento` y los mensajes de "vacío" (ya corregidos arriba) necesitan
+   una tercera rama.
+6. **Asunciones de producto sin confirmar** (menores, anotar y seguir):
+   - "Sobra" asume que se cocinó hoy (`hoy + 3 días`); si es de ayer, el margen real es
+     de 2 días, no 3. Sin forma de decirlo hoy.
+   - Si el usuario abandona el flujo "¿qué caducidad tiene? (envasado)", el item nunca
+     se guarda (timeout de estado a 10 min). La sobra, en cambio, se guarda directa.
 
 ### Fase 2 — Salto de calidad: tool calling con schemas estrictos
 

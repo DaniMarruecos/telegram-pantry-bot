@@ -128,10 +128,21 @@ def get_alimento(conn: sqlite3.Connection, id_: int) -> sqlite3.Row | None:
     return conn.execute("SELECT * FROM alimentos WHERE id = ?", (id_,)).fetchone()
 
 
-def buscar_alimentos(conn: sqlite3.Connection, texto: str) -> list[sqlite3.Row]:
+def buscar_alimentos(
+    conn: sqlite3.Connection, texto: str, ubicacion: str | None = None
+) -> list[sqlite3.Row]:
     """Búsqueda difusa: LIKE sobre nombre y categoría. 'pollo' encuentra
-    'pechuga de pollo'."""
+    'pechuga de pollo'. `ubicacion` filtra (congelador/frigo/despensa) si se da."""
     patron = f"%{texto}%"
+    if ubicacion:
+        return conn.execute(
+            """
+            SELECT * FROM alimentos
+            WHERE (nombre LIKE ? OR categoria LIKE ?) AND ubicacion = ?
+            ORDER BY categoria, nombre
+            """,
+            (patron, patron, ubicacion),
+        ).fetchall()
     return conn.execute(
         """
         SELECT * FROM alimentos
@@ -142,7 +153,15 @@ def buscar_alimentos(conn: sqlite3.Connection, texto: str) -> list[sqlite3.Row]:
     ).fetchall()
 
 
-def listar_alimentos(conn: sqlite3.Connection) -> list[sqlite3.Row]:
+def listar_alimentos(
+    conn: sqlite3.Connection, ubicacion: str | None = None
+) -> list[sqlite3.Row]:
+    """Lista todos los alimentos, opcionalmente filtrados por `ubicacion`."""
+    if ubicacion:
+        return conn.execute(
+            "SELECT * FROM alimentos WHERE ubicacion = ? ORDER BY categoria, nombre",
+            (ubicacion,),
+        ).fetchall()
     return conn.execute("SELECT * FROM alimentos ORDER BY categoria, nombre").fetchall()
 
 

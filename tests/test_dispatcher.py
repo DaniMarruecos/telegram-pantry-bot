@@ -129,6 +129,21 @@ def test_consultar_alimento_ubicacion_sin_busqueda_lista_todo(conn_con_datos, es
     assert "Merluza" in resp
 
 
+def test_consultar_alimento_frigo_no_devuelve_congelador(conn_con_datos, estado):
+    """'¿qué hay en la nevera?': los items del congelador no deben aparecer."""
+    resp = dispatcher.procesar_mensaje(
+        "¿qué hay en la nevera?",
+        1,
+        conn_con_datos,
+        _llm_lectura("consultar_alimento", {"ubicacion": "frigo", "busqueda": None}),
+        HOY,
+        estado=estado,
+    )
+    assert "Pechuga de pollo" not in resp
+    assert "Merluza" not in resp
+    assert "frigo" in resp
+
+
 def test_consultar_medicamento_llega_al_handler(conn_con_datos, estado):
     resp = dispatcher.procesar_mensaje(
         "¿tengo algo para el dolor?",

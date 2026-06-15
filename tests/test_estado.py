@@ -1,4 +1,5 @@
 """Tests de GestorEstado."""
+
 import time
 
 import pytest

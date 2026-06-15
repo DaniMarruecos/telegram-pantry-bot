@@ -6,6 +6,7 @@ para 2 usuarios, per tecnico.md §2).
 
 Timeout: 10 minutos sin actividad → el estado se limpia.
 """
+
 from __future__ import annotations
 
 import time
@@ -31,7 +32,9 @@ class GestorEstado:
                 return None
             return e
 
-    def set(self, user_id: int, flujo: str, paso: str, datos: dict | None = None) -> None:
+    def set(
+        self, user_id: int, flujo: str, paso: str, datos: dict | None = None
+    ) -> None:
         """Guarda (o actualiza) el estado de un flujo conversacional."""
         with self._lock:
             self._estados[user_id] = {

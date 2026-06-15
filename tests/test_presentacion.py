@@ -1,4 +1,5 @@
 """Tests de la capa de presentación. Solo formatea — no consulta BD."""
+
 from datetime import date
 
 
@@ -6,12 +7,14 @@ from src.fechas import EstadoAlimento
 from src import presentacion
 
 
-def _fila(nombre, cantidad=1, unidad="filetes", fecha_cong="2026-04-12", categoria="carne"):
+def _fila(
+    nombre, cantidad=1, unidad="filetes", fecha_cong="2026-04-12", categoria="carne"
+):
     return {
         "nombre": nombre,
         "cantidad": cantidad,
         "unidad": unidad,
-        "fecha_congelacion": fecha_cong,
+        "fecha_entrada": fecha_cong,
         "categoria": categoria,
     }
 
@@ -24,6 +27,7 @@ HOY = date(2026, 6, 1)
 
 # --- linea_alimento ---------------------------------------------------------
 
+
 def test_linea_alimento_con_tiempo_restante():
     linea = presentacion.linea_alimento(_fila("Pollo", 2), _estado(dias_restantes=31))
     assert "Pollo" in linea
@@ -32,23 +36,30 @@ def test_linea_alimento_con_tiempo_restante():
 
 
 def test_linea_alimento_superado():
-    linea = presentacion.linea_alimento(_fila("Merluza", 1), _estado(superado=True, dias_restantes=-5))
+    linea = presentacion.linea_alimento(
+        _fila("Merluza", 1), _estado(superado=True, dias_restantes=-5)
+    )
     assert "⚠️" in linea
     assert "tiempo estimado superado" in linea
 
 
 def test_linea_alimento_sin_regla():
-    linea = presentacion.linea_alimento(_fila("Kimchi"), _estado(tiene_regla=False, dias_restantes=None))
+    linea = presentacion.linea_alimento(
+        _fila("Kimchi"), _estado(tiene_regla=False, dias_restantes=None)
+    )
     assert "sin estimación" in linea
     assert "⚠️" not in linea
 
 
 def test_linea_alimento_caduca_esta_semana():
-    linea = presentacion.linea_alimento(_fila("Carne picada"), _estado(dias_restantes=3))
+    linea = presentacion.linea_alimento(
+        _fila("Carne picada"), _estado(dias_restantes=3)
+    )
     assert "semana" in linea
 
 
 # --- respuesta_consultar_alimento -------------------------------------------
+
 
 def test_respuesta_con_resultados():
     items = [(_fila("Pollo", 2), _estado())]
@@ -70,10 +81,16 @@ def test_respuesta_sin_resultados_sin_termino():
 
 # --- respuesta_listar_alimentos ---------------------------------------------
 
+
 def test_lista_agrupa_por_categoria():
     items = {
         "carne": [(_fila("Pollo"), _estado())],
-        "pescado": [(_fila("Merluza", categoria="pescado"), _estado(superado=True, dias_restantes=-1))],
+        "pescado": [
+            (
+                _fila("Merluza", categoria="pescado"),
+                _estado(superado=True, dias_restantes=-1),
+            )
+        ],
     }
     resp = presentacion.respuesta_listar_alimentos(items)
     assert "Carne" in resp
@@ -87,6 +104,7 @@ def test_lista_vacia():
 
 
 # --- linea_medicamento ------------------------------------------------------
+
 
 def _fila_med(nombre, dosis="600mg", cantidad=2, fecha_cad="2027-08-31"):
     return {
@@ -106,12 +124,15 @@ def test_linea_medicamento_valido():
 
 
 def test_linea_medicamento_caducado():
-    linea = presentacion.linea_medicamento(_fila_med("Paracetamol", fecha_cad="2025-03-31"), HOY)
+    linea = presentacion.linea_medicamento(
+        _fila_med("Paracetamol", fecha_cad="2025-03-31"), HOY
+    )
     assert "⚠️" in linea
     assert "caducado" in linea
 
 
 # --- respuesta_consultar_medicamento ----------------------------------------
+
 
 def test_respuesta_medicamento_con_resultados():
     filas = [_fila_med("Ibuprofeno")]
@@ -127,6 +148,7 @@ def test_respuesta_medicamento_sin_resultados():
 
 
 # --- genéricas --------------------------------------------------------------
+
 
 def test_respuesta_no_entendido():
     resp = presentacion.respuesta_no_entendido()

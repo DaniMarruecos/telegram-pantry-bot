@@ -6,6 +6,7 @@ fondo, a la hora configurada en la BD (config 'hora_alertas').
 
 La parte testable es `recopilar_alertas`: síncrona, sin Telegram.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -39,7 +40,7 @@ def recopilar_alertas(conn, hoy: date) -> list[tuple[str, int, str]]:
         meses = db.get_meses_regla(conn, categoria)
         if meses is None:
             continue
-        fecha_cong = date.fromisoformat(fila["fecha_congelacion"])
+        fecha_cong = date.fromisoformat(fila["fecha_entrada"])
         if fechas.toca_alerta_comida(fecha_cong, meses, hoy):
             texto = presentacion.alerta_alimento(fila, meses, hoy)
             db.marcar_alerta_alimento(conn, fila["id"])

@@ -6,11 +6,14 @@ Convenciones:
   objetos `datetime.date` y los serializan; la lectura devuelve filas crudas
   (`sqlite3.Row`) con las fechas en texto. La conversión de vuelta a `date` es
   responsabilidad del caller (normalmente con `fechas.py`).
-- La caducidad de los alimentos NO se almacena: se calcula en runtime como
-  `fecha_congelacion + meses` de `reglas_caducidad` (ver `tecnico.md` §4).
+- La caducidad de los alimentos del congelador NO se almacena por defecto (es NULL):
+  se calcula en runtime como `fecha_entrada + meses` de `reglas_caducidad`
+  (ver `tecnico.md` §4). Para el frigo u otros usos con caducidad conocida, se usa
+  la columna `fecha_caducidad`.
 - Extensión sobre `tecnico.md`: `alimentos` tiene `ubicacion` (DEFAULT
   'congelador') para poder crecer a frigo/despensa sin reescribir el esquema.
 """
+
 from __future__ import annotations
 
 import sqlite3
@@ -39,7 +42,8 @@ def init_db(conn: sqlite3.Connection) -> None:
             unidad TEXT,
             categoria TEXT,
             ubicacion TEXT NOT NULL DEFAULT 'congelador',
-            fecha_congelacion TEXT NOT NULL,
+            fecha_entrada TEXT NOT NULL,
+            fecha_caducidad TEXT,
             alerta_7dias_enviada INTEGER NOT NULL DEFAULT 0
         );
 
@@ -71,28 +75,50 @@ def init_db(conn: sqlite3.Connection) -> None:
             "INSERT OR IGNORE INTO config (clave, valor) VALUES (?, ?)",
             (clave, valor),
         )
+
+    # Migraciones
+    columnas_alimentos = [
+        fila["name"] for fila in conn.execute("PRAGMA table_info(alimentos)").fetchall()
+    ]
+    if "fecha_congelacion" in columnas_alimentos:
+        conn.execute(
+            "ALTER TABLE alimentos RENAME COLUMN fecha_congelacion TO fecha_entrada"
+        )
+    if "fecha_caducidad" not in columnas_alimentos:
+        conn.execute("ALTER TABLE alimentos ADD COLUMN fecha_caducidad TEXT")
+
     conn.commit()
 
 
 # --- Alimentos --------------------------------------------------------------
 
+
 def add_alimento(
     conn: sqlite3.Connection,
     nombre: str,
-    fecha_congelacion: date,
+    fecha_entrada: date,
     cantidad: int = 1,
     unidad: str | None = None,
     categoria: str | None = None,
     ubicacion: str = "congelador",
+    fecha_caducidad: date | None = None,
 ) -> int:
     """Inserta un alimento y devuelve su id."""
     cur = conn.execute(
         """
         INSERT INTO alimentos
-            (nombre, cantidad, unidad, categoria, ubicacion, fecha_congelacion)
-        VALUES (?, ?, ?, ?, ?, ?)
+            (nombre, cantidad, unidad, categoria, ubicacion, fecha_entrada, fecha_caducidad)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
-        (nombre, cantidad, unidad, categoria, ubicacion, fecha_congelacion.isoformat()),
+        (
+            nombre,
+            cantidad,
+            unidad,
+            categoria,
+            ubicacion,
+            fecha_entrada.isoformat(),
+            fecha_caducidad.isoformat() if fecha_caducidad else None,
+        ),
     )
     conn.commit()
     return int(cur.lastrowid)
@@ -117,12 +143,12 @@ def buscar_alimentos(conn: sqlite3.Connection, texto: str) -> list[sqlite3.Row]:
 
 
 def listar_alimentos(conn: sqlite3.Connection) -> list[sqlite3.Row]:
-    return conn.execute(
-        "SELECT * FROM alimentos ORDER BY categoria, nombre"
-    ).fetchall()
+    return conn.execute("SELECT * FROM alimentos ORDER BY categoria, nombre").fetchall()
 
 
-def cambiar_cantidad_alimento(conn: sqlite3.Connection, id_: int, cantidad: int) -> None:
+def cambiar_cantidad_alimento(
+    conn: sqlite3.Connection, id_: int, cantidad: int
+) -> None:
     """Actualiza la cantidad (para 'quita uno de dos'). No elimina la fila."""
     conn.execute("UPDATE alimentos SET cantidad = ? WHERE id = ?", (cantidad, id_))
     conn.commit()
@@ -142,13 +168,12 @@ def alimentos_pendientes_alerta(conn: sqlite3.Connection) -> list[sqlite3.Row]:
 
 
 def marcar_alerta_alimento(conn: sqlite3.Connection, id_: int) -> None:
-    conn.execute(
-        "UPDATE alimentos SET alerta_7dias_enviada = 1 WHERE id = ?", (id_,)
-    )
+    conn.execute("UPDATE alimentos SET alerta_7dias_enviada = 1 WHERE id = ?", (id_,))
     conn.commit()
 
 
 # --- Medicamentos -----------------------------------------------------------
+
 
 def add_medicamento(
     conn: sqlite3.Connection,
@@ -233,6 +258,7 @@ def marcar_alerta_medicamento(conn: sqlite3.Connection, id_: int) -> None:
 
 # --- reglas_caducidad (caché de estimaciones) -------------------------------
 
+
 def get_meses_regla(conn: sqlite3.Connection, categoria: str) -> int | None:
     """Meses estimados para una categoría, o None si no hay regla cacheada."""
     fila = conn.execute(
@@ -255,10 +281,9 @@ def set_regla(conn: sqlite3.Connection, categoria: str, meses: int) -> None:
 
 # --- config -----------------------------------------------------------------
 
+
 def get_config(conn: sqlite3.Connection, clave: str) -> str | None:
-    fila = conn.execute(
-        "SELECT valor FROM config WHERE clave = ?", (clave,)
-    ).fetchone()
+    fila = conn.execute("SELECT valor FROM config WHERE clave = ?", (clave,)).fetchone()
     return fila["valor"] if fila is not None else None
 
 

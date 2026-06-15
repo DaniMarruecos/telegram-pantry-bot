@@ -6,13 +6,14 @@ se pasa siempre como argumento para poder testear sin parchear el tiempo.
 Reglas que implementa (de `tecnico.md`):
 - Medicinas: la caducidad se indica mes/año y se trata como **fin de mes**.
 - Alimentos: la caducidad NO se almacena; se calcula como
-  `fecha_congelacion + meses` de la regla de su categoría.
+  `fecha_entrada + meses` de la regla de su categoría.
 - Alerta de comida: 7 días antes de la caducidad estimada.
 - Alerta de medicina: el mismo día que caduca.
 
 Esta capa solo calcula; el texto en español para el usuario vive en la capa
 de presentación, no aquí.
 """
+
 from __future__ import annotations
 
 import calendar
@@ -37,10 +38,10 @@ def sumar_meses(fecha: date, meses: int) -> date:
     return date(anio, mes, dia)
 
 
-def caducidad_estimada(fecha_congelacion: date, meses: int) -> date:
+def caducidad_estimada(fecha_entrada: date, meses: int) -> date:
     """Caducidad estimada de un alimento = fecha de congelación + meses de la
     regla de su categoría. Se calcula en runtime, no se almacena."""
-    return sumar_meses(fecha_congelacion, meses)
+    return sumar_meses(fecha_entrada, meses)
 
 
 def meses_transcurridos(desde: date, hoy: date) -> int:
@@ -57,10 +58,10 @@ def dias_hasta(fecha: date, hoy: date) -> int:
     return (fecha - hoy).days
 
 
-def toca_alerta_comida(fecha_congelacion: date, meses: int, hoy: date) -> bool:
+def toca_alerta_comida(fecha_entrada: date, meses: int, hoy: date) -> bool:
     """True si la caducidad estimada cae en 7 días o menos (incluido ya pasada).
     El scheduler lo evalúa a diario; el flag `alerta_7dias_enviada` evita repetir."""
-    return dias_hasta(caducidad_estimada(fecha_congelacion, meses), hoy) <= 7
+    return dias_hasta(caducidad_estimada(fecha_entrada, meses), hoy) <= 7
 
 
 def toca_alerta_medicamento(fecha_caducidad: date, hoy: date) -> bool:
@@ -92,12 +93,12 @@ class EstadoAlimento:
 
 
 def estado_alimento(
-    fecha_congelacion: date, hoy: date, meses_regla: int | None
+    fecha_entrada: date, hoy: date, meses_regla: int | None
 ) -> EstadoAlimento:
     """Calcula el estado de caducidad de un alimento. `meses_regla` es None si
     su categoría no tiene regla (entonces no hay estimación ni alerta)."""
-    meses_cong = meses_transcurridos(fecha_congelacion, hoy)
+    meses_cong = meses_transcurridos(fecha_entrada, hoy)
     if meses_regla is None:
         return EstadoAlimento(meses_cong, False, None, False)
-    restantes = dias_hasta(caducidad_estimada(fecha_congelacion, meses_regla), hoy)
+    restantes = dias_hasta(caducidad_estimada(fecha_entrada, meses_regla), hoy)
     return EstadoAlimento(meses_cong, True, restantes, restantes < 0)

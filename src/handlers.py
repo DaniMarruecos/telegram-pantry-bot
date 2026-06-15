@@ -4,16 +4,27 @@ un string con la respuesta para el usuario.
 Fase 1 — lectura: consultar_alimento, consultar_medicamento, no_entendido.
 Fase 2 — escritura: iniciar/continuar para anadir_alimento, anadir_medicamento y quitar.
 """
+
 from __future__ import annotations
 
 import math
 import string
-from datetime import date
+from datetime import date, timedelta
 
 from src import db, fechas, presentacion
 from src.llm import LLMError
 
-CONFIRMACIONES = {"sí", "si", "dale", "ok", "confirmo", "claro", "adelante", "venga", "yes"}
+CONFIRMACIONES = {
+    "sí",
+    "si",
+    "dale",
+    "ok",
+    "confirmo",
+    "claro",
+    "adelante",
+    "venga",
+    "yes",
+}
 
 # Signos que el usuario puede añadir alrededor de una confirmación ("Si!", "¡sí!", "ok.")
 _SIGNOS_CONFIRMACION = string.punctuation + "¡¿"
@@ -27,6 +38,7 @@ def _es_confirmacion(mensaje: str) -> bool:
 # ---------------------------------------------------------------------------
 # Lectura (Fase 1)
 # ---------------------------------------------------------------------------
+
 
 def consultar_alimento(termino: str | None, conn, hoy: date) -> str:
     """Responde a '¿hay pollo?' o '¿qué tengo en el congelador?'."""
@@ -60,79 +72,169 @@ def no_entendido() -> str:
 # Escritura: añadir alimento (Fase 2)
 # ---------------------------------------------------------------------------
 
-def iniciar_anadir_alimento(datos_llm: dict, user_id: int, estado, conn, cliente_llm, hoy: date) -> str:
+
+def iniciar_anadir_alimento(
+    datos_llm: dict, user_id: int, estado, conn, cliente_llm, hoy: date
+) -> str:
     """Arranca el flujo de añadir alimento.
 
     `datos_llm` viene ya extraído por `analizar_mensaje` (tool calling estricto):
-    nombre, cantidad, unidad, fecha_caduca. Si se puede resolver en un paso (hay
-    fecha o el LLM no sabe estimar) → responde y termina. Si necesita
-    confirmación → guarda estado.
+    nombre, cantidad, unidad, fecha_caduca, ubicacion, tipo_frigo.
     """
     try:
         nombre = datos_llm["nombre"]
         cantidad = max(1, datos_llm.get("cantidad") or 1)
         unidad = datos_llm.get("unidad")
+        ubicacion = datos_llm.get("ubicacion") or "congelador"
+        tipo_frigo = datos_llm.get("tipo_frigo")
         fecha_caduca_str = datos_llm.get("fecha_caduca")
 
         categoria = cliente_llm.inferir_categoria(nombre)
 
+        if ubicacion == "frigo":
+            if fecha_caduca_str:
+                fecha_cad = date.fromisoformat(fecha_caduca_str)
+                db.add_alimento(
+                    conn,
+                    nombre,
+                    hoy,
+                    cantidad,
+                    unidad,
+                    categoria,
+                    ubicacion,
+                    fecha_caducidad=fecha_cad,
+                )
+                return presentacion.respuesta_alimento_añadido_frigo(
+                    nombre, cantidad, unidad, fecha_cad
+                )
+            elif tipo_frigo == "sobra":
+                fecha_cad = hoy + timedelta(days=3)
+                db.add_alimento(
+                    conn,
+                    nombre,
+                    hoy,
+                    cantidad,
+                    unidad,
+                    categoria,
+                    ubicacion,
+                    fecha_caducidad=fecha_cad,
+                )
+                return presentacion.respuesta_alimento_añadido_frigo(
+                    nombre, cantidad, unidad, fecha_cad
+                )
+            else:
+                estado.set(
+                    user_id,
+                    "anadir_alimento",
+                    "esperando_fecha_caducidad_frigo",
+                    {
+                        "nombre": nombre,
+                        "cantidad": cantidad,
+                        "unidad": unidad,
+                        "categoria": categoria,
+                        "ubicacion": ubicacion,
+                        "fecha_entrada": hoy.isoformat(),
+                    },
+                )
+                return presentacion.respuesta_pedir_fecha_caducidad_frigo(nombre)
+
+        # Si no es frigo, asume lógica de congelador (por defecto)
         if fecha_caduca_str:
-            # Fecha explícita: calcular meses y guardar regla si no existe.
-            # Se muestra la fecha que el sistema calculará (hoy + meses), no la
-            # literal del usuario, para que sea consistente con consultas futuras.
             fecha_cad = date.fromisoformat(fecha_caduca_str)
             meses = max(1, math.ceil((fecha_cad - hoy).days / 30))
             if db.get_meses_regla(conn, categoria) is None:
                 db.set_regla(conn, categoria, meses)
-            db.add_alimento(conn, nombre, hoy, cantidad, unidad, categoria)
+            db.add_alimento(conn, nombre, hoy, cantidad, unidad, categoria, ubicacion)
             fecha_mostrar = fechas.sumar_meses(hoy, meses)
-            return presentacion.respuesta_alimento_añadido(nombre, cantidad, unidad, fecha_mostrar)
+            return presentacion.respuesta_alimento_añadido(
+                nombre, cantidad, unidad, fecha_mostrar
+            )
 
         # Sin fecha: buscar o pedir estimación al LLM
         meses = db.get_meses_regla(conn, categoria)
         if meses is None:
             meses = cliente_llm.estimar_meses(categoria)
             if meses is None:
-                db.add_alimento(conn, nombre, hoy, cantidad, unidad, categoria)
+                db.add_alimento(
+                    conn, nombre, hoy, cantidad, unidad, categoria, ubicacion
+                )
                 return presentacion.respuesta_alimento_sin_fecha(nombre)
             db.set_regla(conn, categoria, meses)
 
         fecha_cad_est = fechas.sumar_meses(hoy, meses)
-        estado.set(user_id, "anadir_alimento", "esperando_confirmacion", {
-            "nombre": nombre,
-            "cantidad": cantidad,
-            "unidad": unidad,
-            "categoria": categoria,
-            "fecha_cong": hoy.isoformat(),
-        })
+        estado.set(
+            user_id,
+            "anadir_alimento",
+            "esperando_confirmacion",
+            {
+                "nombre": nombre,
+                "cantidad": cantidad,
+                "unidad": unidad,
+                "categoria": categoria,
+                "ubicacion": ubicacion,
+                "fecha_entrada": hoy.isoformat(),
+            },
+        )
         return presentacion.respuesta_confirmar_alimento(nombre, meses, fecha_cad_est)
 
     except LLMError:
         return presentacion.respuesta_sistema_caido()
 
 
-def continuar_anadir_alimento(mensaje: str, user_id: int, estado, conn, datos: dict) -> str:
-    """Continuación del flujo: el usuario responde a '¿Correcto?'"""
-    if _es_confirmacion(mensaje):
+def continuar_anadir_alimento(
+    mensaje: str, user_id: int, estado, conn, paso: str, datos: dict
+) -> str:
+    """Continuación del flujo: el usuario responde a '¿Correcto?' o da la fecha del frigo."""
+    if paso == "esperando_confirmacion":
+        if _es_confirmacion(mensaje):
+            db.add_alimento(
+                conn,
+                datos["nombre"],
+                date.fromisoformat(datos["fecha_entrada"]),
+                datos["cantidad"],
+                datos.get("unidad"),
+                datos.get("categoria"),
+                datos.get("ubicacion", "congelador"),
+            )
+            estado.limpiar(user_id)
+            return presentacion.respuesta_alimento_añadido_confirmado()
+        estado.limpiar(user_id)
+        return presentacion.respuesta_cancelado()
+
+    if paso == "esperando_fecha_caducidad_frigo":
+        # Parseamos la fecha introducida (DD/MM o similar)
+        hoy = date.today()  # Para resolver el año
+        fecha_cad = _parsear_fecha_corta(mensaje.strip(), hoy)
+        if fecha_cad is None:
+            return presentacion.respuesta_fecha_invalida_frigo()
+
         db.add_alimento(
             conn,
             datos["nombre"],
-            date.fromisoformat(datos["fecha_cong"]),
+            date.fromisoformat(datos["fecha_entrada"]),
             datos["cantidad"],
             datos.get("unidad"),
             datos.get("categoria"),
+            datos.get("ubicacion", "frigo"),
+            fecha_caducidad=fecha_cad,
         )
         estado.limpiar(user_id)
-        return presentacion.respuesta_alimento_añadido_confirmado()
+        return presentacion.respuesta_alimento_añadido_frigo(
+            datos["nombre"], datos["cantidad"], datos.get("unidad"), fecha_cad
+        )
+
     estado.limpiar(user_id)
-    return presentacion.respuesta_cancelado()
+    return no_entendido()
 
 
 # ---------------------------------------------------------------------------
 # Escritura: añadir medicamento (Fase 2)
 # ---------------------------------------------------------------------------
 
-def iniciar_anadir_medicamento(datos_llm: dict, user_id: int, estado, conn, cliente_llm, hoy: date) -> str:
+
+def iniciar_anadir_medicamento(
+    datos_llm: dict, user_id: int, estado, conn, cliente_llm, hoy: date
+) -> str:
     """Arranca el flujo de añadir medicamento. `datos_llm` viene ya extraído
     por `analizar_mensaje`: nombre, cantidad, dosis."""
     try:
@@ -153,18 +255,31 @@ def iniciar_anadir_medicamento(datos_llm: dict, user_id: int, estado, conn, clie
     }
 
     if desc.get("para_que_sirve"):
-        estado.set(user_id, "anadir_medicamento", "esperando_confirmacion_descripcion", datos_base)
-        return presentacion.respuesta_confirmar_medicamento(nombre, dosis, desc["para_que_sirve"])
+        estado.set(
+            user_id,
+            "anadir_medicamento",
+            "esperando_confirmacion_descripcion",
+            datos_base,
+        )
+        return presentacion.respuesta_confirmar_medicamento(
+            nombre, dosis, desc["para_que_sirve"]
+        )
 
-    estado.set(user_id, "anadir_medicamento", "esperando_descripcion_manual", datos_base)
+    estado.set(
+        user_id, "anadir_medicamento", "esperando_descripcion_manual", datos_base
+    )
     return presentacion.respuesta_pedir_descripcion_medicamento(nombre)
 
 
-def continuar_anadir_medicamento(mensaje: str, user_id: int, estado, conn, paso: str, datos: dict) -> str:
+def continuar_anadir_medicamento(
+    mensaje: str, user_id: int, estado, conn, paso: str, datos: dict
+) -> str:
     """Continuación del flujo de añadir medicamento según el paso activo."""
     if paso == "esperando_confirmacion_descripcion":
         if _es_confirmacion(mensaje):
-            estado.set(user_id, "anadir_medicamento", "esperando_fecha_caducidad", datos)
+            estado.set(
+                user_id, "anadir_medicamento", "esperando_fecha_caducidad", datos
+            )
             return presentacion.respuesta_pedir_fecha_caducidad()
         estado.limpiar(user_id)
         return presentacion.respuesta_cancelado()
@@ -203,11 +318,13 @@ def continuar_anadir_medicamento(mensaje: str, user_id: int, estado, conn, paso:
 # Escritura: quitar (Fase 2)
 # ---------------------------------------------------------------------------
 
+
 def iniciar_quitar(datos_llm: dict, user_id: int, estado, conn, hoy: date) -> str:
     """Arranca el flujo de quitar alimento/medicamento. `datos_llm` viene ya
     extraído por `analizar_mensaje`: items=[{nombre, cantidad|None}]."""
     items = [
-        it for it in (datos_llm.get("items") or [])
+        it
+        for it in (datos_llm.get("items") or [])
         if isinstance(it, dict) and (it.get("nombre") or "").strip()
     ]
     if not items:
@@ -220,8 +337,11 @@ def iniciar_quitar(datos_llm: dict, user_id: int, estado, conn, hoy: date) -> st
         cantidad_pedir = item.get("cantidad")  # None = quitar todo
         # Un negativo/cero aquí AUMENTARÍA el stock (cant_actual - negativo):
         # se normaliza a None (quitar todo), como hacía el parseo antiguo.
-        if not isinstance(cantidad_pedir, int) or isinstance(cantidad_pedir, bool) \
-                or cantidad_pedir < 1:
+        if (
+            not isinstance(cantidad_pedir, int)
+            or isinstance(cantidad_pedir, bool)
+            or cantidad_pedir < 1
+        ):
             cantidad_pedir = None
 
         # Buscar en alimentos primero, luego en medicamentos
@@ -245,21 +365,27 @@ def iniciar_quitar(datos_llm: dict, user_id: int, estado, conn, hoy: date) -> st
         else:
             nueva_cantidad = cant_actual - cantidad_pedir
 
-        operaciones.append({
-            "tipo": tipo,
-            "id": fila["id"],
-            "nombre": fila["nombre"],
-            "unidad": unidad,
-            "cantidad_actual": cant_actual,
-            "nueva_cantidad": nueva_cantidad,
-        })
+        operaciones.append(
+            {
+                "tipo": tipo,
+                "id": fila["id"],
+                "nombre": fila["nombre"],
+                "unidad": unidad,
+                "cantidad_actual": cant_actual,
+                "nueva_cantidad": nueva_cantidad,
+            }
+        )
 
-    estado.set(user_id, "quitar", "esperando_confirmacion", {"operaciones": operaciones})
+    estado.set(
+        user_id, "quitar", "esperando_confirmacion", {"operaciones": operaciones}
+    )
 
     if len(operaciones) == 1:
         op = operaciones[0]
         if op["nueva_cantidad"] == 0:
-            return presentacion.respuesta_confirmar_quitar_ultimo(op["nombre"], op.get("unidad"))
+            return presentacion.respuesta_confirmar_quitar_ultimo(
+                op["nombre"], op.get("unidad")
+            )
         return presentacion.respuesta_confirmar_quitar_uno(
             op["nombre"], op.get("unidad"), op["nueva_cantidad"]
         )
@@ -300,15 +426,31 @@ def continuar_quitar(mensaje: str, user_id: int, estado, conn, datos: dict) -> s
 # Utilidades internas
 # ---------------------------------------------------------------------------
 
+
 def _filas_a_items(
     filas: list, conn, hoy: date
 ) -> list[tuple[dict, fechas.EstadoAlimento]]:
     items = []
     for fila in filas:
-        categoria = fila["categoria"]
-        meses_regla = db.get_meses_regla(conn, categoria) if categoria else None
-        fecha_cong = date.fromisoformat(fila["fecha_congelacion"])
-        est = fechas.estado_alimento(fecha_cong, hoy, meses_regla)
+        ubicacion = fila["ubicacion"]
+        if ubicacion == "frigo":
+            fecha_cad_str = fila["fecha_caducidad"]
+            if fecha_cad_str:
+                fecha_cad = date.fromisoformat(fecha_cad_str)
+                dias_restantes = (fecha_cad - hoy).days
+                est = fechas.EstadoAlimento(
+                    meses_congelado=0,
+                    tiene_regla=True,
+                    dias_restantes=dias_restantes,
+                    superado=(dias_restantes < 0),
+                )
+            else:
+                est = fechas.EstadoAlimento(0, False, None, False)
+        else:
+            categoria = fila["categoria"]
+            meses_regla = db.get_meses_regla(conn, categoria) if categoria else None
+            fecha_cong = date.fromisoformat(fila["fecha_entrada"])
+            est = fechas.estado_alimento(fecha_cong, hoy, meses_regla)
         items.append((fila, est))
     return items
 
@@ -323,5 +465,25 @@ def _parsear_fecha_mm_aaaa(texto: str) -> date | None:
         if not (1 <= mes <= 12) or anio < 2000:
             return None
         return fechas.fin_de_mes(anio, mes)
+    except (ValueError, TypeError):
+        return None
+
+
+def _parsear_fecha_corta(texto: str, hoy: date) -> date | None:
+    """Convierte 'DD/MM' o 'DD/MM/AAAA' a date para el frigo."""
+    try:
+        partes = texto.strip().split("/")
+        if len(partes) == 2:
+            dia, mes = int(partes[0]), int(partes[1])
+            # MVP: asume año actual. Si es un mes anterior al actual (ej. estamos en dic y mete ene),
+            # asume año siguiente.
+            anio = hoy.year if mes >= hoy.month else hoy.year + 1
+            return date(anio, mes, dia)
+        elif len(partes) == 3:
+            dia, mes, anio = int(partes[0]), int(partes[1]), int(partes[2])
+            if anio < 100:
+                anio += 2000
+            return date(anio, mes, dia)
+        return None
     except (ValueError, TypeError):
         return None

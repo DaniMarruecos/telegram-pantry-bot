@@ -9,11 +9,14 @@ from src.llm import INTENCIONES, TOOLS, ClienteLLM, LLMError
 
 # --- analizar_mensaje (tool calling) -----------------------------------------
 
+
 def test_analizar_mensaje_consulta_con_busqueda(fake_openai):
-    c = ClienteLLM(fake_openai(
-        tool="consultar_alimento",
-        argumentos={"ubicacion": None, "busqueda": "pollo"},
-    ))
+    c = ClienteLLM(
+        fake_openai(
+            tool="consultar_alimento",
+            argumentos={"ubicacion": None, "busqueda": "pollo"},
+        )
+    )
     assert c.analizar_mensaje("¿hay pollo?") == {
         "intencion": "consultar_alimento",
         "datos": {"ubicacion": None, "busqueda": "pollo"},
@@ -22,10 +25,12 @@ def test_analizar_mensaje_consulta_con_busqueda(fake_openai):
 
 def test_analizar_mensaje_ubicacion_no_contamina_busqueda(fake_openai):
     """El caso '¿qué queda en el congelador?': la ubicación va en su campo."""
-    c = ClienteLLM(fake_openai(
-        tool="consultar_alimento",
-        argumentos={"ubicacion": "congelador", "busqueda": None},
-    ))
+    c = ClienteLLM(
+        fake_openai(
+            tool="consultar_alimento",
+            argumentos={"ubicacion": "congelador", "busqueda": None},
+        )
+    )
     res = c.analizar_mensaje("¿qué queda en el congelador?")
     assert res["datos"]["busqueda"] is None
     assert res["datos"]["ubicacion"] == "congelador"
@@ -34,8 +39,12 @@ def test_analizar_mensaje_ubicacion_no_contamina_busqueda(fake_openai):
 def test_analizar_mensaje_anadir_extrae_en_una_llamada(fake_openai):
     fake = fake_openai(
         tool="anadir_alimento",
-        argumentos={"nombre": "pollo", "cantidad": 2, "unidad": "filetes",
-                    "fecha_caduca": None},
+        argumentos={
+            "nombre": "pollo",
+            "cantidad": 2,
+            "unidad": "filetes",
+            "fecha_caduca": None,
+        },
     )
     c = ClienteLLM(fake)
     res = c.analizar_mensaje("mete 2 filetes de pollo")
@@ -81,6 +90,7 @@ def test_tools_son_estrictos_y_cerrados():
 
 # --- inferir_categoria ------------------------------------------------------
 
+
 def test_inferir_categoria_normaliza_a_minusculas(fake_openai):
     c = ClienteLLM(fake_openai(datos={"categoria": "Carne"}))
     assert c.inferir_categoria("pollo") == "carne"
@@ -101,6 +111,7 @@ def test_inferir_categoria_usa_schema_estricto(fake_openai):
 
 
 # --- estimar_meses ----------------------------------------------------------
+
 
 def test_estimar_meses_entero(fake_openai):
     c = ClienteLLM(fake_openai(datos={"meses": 4}))
@@ -127,11 +138,16 @@ def test_estimar_meses_bool_es_error(fake_openai):
 
 # --- describir_medicamento --------------------------------------------------
 
+
 def test_describir_medicamento_completo(fake_openai):
-    c = ClienteLLM(fake_openai(datos={
-        "para_que_sirve": "Analgésico y antiinflamatorio",
-        "categorias": "dolor,fiebre,inflamacion",
-    }))
+    c = ClienteLLM(
+        fake_openai(
+            datos={
+                "para_que_sirve": "Analgésico y antiinflamatorio",
+                "categorias": "dolor,fiebre,inflamacion",
+            }
+        )
+    )
     res = c.describir_medicamento("Ibuprofeno", "600mg")
     assert res["para_que_sirve"].startswith("Analgésico")
     assert res["categorias"] == "dolor,fiebre,inflamacion"
@@ -145,6 +161,7 @@ def test_describir_medicamento_desconocido(fake_openai):
 
 
 # --- LLM caído / respuestas inválidas (invariante duro) ---------------------
+
 
 def test_api_caida_lanza_llmerror(fake_openai):
     c = ClienteLLM(fake_openai(error=ConnectionError("API caída")))
@@ -172,6 +189,7 @@ def test_respuesta_vacia_lanza_llmerror(fake_openai):
 
 def test_argumentos_corruptos_lanza_llmerror(fake_openai):
     from types import SimpleNamespace
+
     item = SimpleNamespace(type="function_call", name="quitar", arguments="{rotos")
     c = ClienteLLM(fake_openai(output=[item]))
     with pytest.raises(LLMError):

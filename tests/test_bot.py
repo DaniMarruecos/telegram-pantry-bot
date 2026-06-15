@@ -3,6 +3,7 @@
 El handler es async y delega en el dispatcher (ya testeado en test_dispatcher.py).
 Aquí verificamos el invariante crítico: solo responde al chat_id autorizado.
 """
+
 import logging
 import os
 import pytest
@@ -54,7 +55,9 @@ async def test_chat_no_autorizado_ignorado(conn_vacia, fake_cliente_llm):
 async def test_chat_autorizado_responde(conn_vacia, fake_cliente_llm):
     """Mensaje del chat autorizado: se llama a reply_text con la respuesta."""
     llm_stub = fake_cliente_llm(
-        analisis={"¿hay pollo?": {"intencion": "consultar_alimento", "entidad": "pollo"}}
+        analisis={
+            "¿hay pollo?": {"intencion": "consultar_alimento", "entidad": "pollo"}
+        }
     )
     update = _make_update(chat_id=123, texto="¿hay pollo?")
     context = _make_context(conn_vacia, llm_stub, chat_id_autorizado=123)
@@ -68,6 +71,7 @@ async def test_chat_autorizado_responde(conn_vacia, fake_cliente_llm):
 # Regresión: filters.Chat espera `chat_id` (int o colección), no `chat_ids` —
 # `main()` lanzaba TypeError en runtime y no lo cazaba ningún test porque main()
 # nunca se ejecuta en la suite.
+
 
 def _make_text_update(chat_id: int, texto: str) -> MagicMock:
     update = MagicMock()
@@ -95,6 +99,7 @@ def test_filtro_mensajes_rechaza_otro_chat():
 # Testea la fórmula de bot.py directamente: getattr(logging, env.upper(), INFO).
 # Más simple y más claro que llamar a main() con un castillo de mocks.
 
+
 def _nivel_desde_env(valor: str | None) -> int:
     """Replica la fórmula de bot.py para poder testearla sin efectos laterales."""
     return getattr(logging, (valor or "INFO").upper(), logging.INFO)
@@ -120,6 +125,7 @@ def test_log_level_invalido_cae_a_info(monkeypatch):
 # incluye el TELEGRAM_TOKEN (`https://api.telegram.org/bot<TOKEN>/...`). Debe
 # quedar silenciado a WARNING siempre, sin importar LOG_LEVEL.
 
+
 def test_configurar_logging_silencia_httpx(monkeypatch):
     monkeypatch.setenv("LOG_LEVEL", "DEBUG")
     logging.getLogger("httpx").setLevel(logging.NOTSET)
@@ -130,6 +136,7 @@ def test_configurar_logging_silencia_httpx(monkeypatch):
 
 
 # --- DB_PATH ------------------------------------------------------------------
+
 
 def test_db_path_default(monkeypatch):
     monkeypatch.delenv("DB_PATH", raising=False)

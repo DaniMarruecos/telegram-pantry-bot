@@ -3,6 +3,7 @@
 Cubre las partes síncronas y testables: `recopilar_alertas` (qué alertas
 enviar), `ping_healthcheck` (dead-man's switch) y `crear_copia_db` (backup).
 """
+
 import sqlite3
 from unittest.mock import AsyncMock, MagicMock
 
@@ -80,7 +81,9 @@ class TestAlertasMedicamentos:
     def test_medicamento_caduca_hoy_genera_alerta(self, conn):
         """Medicamento con fecha de caducidad == hoy → alerta generada."""
         hoy = date(2024, 6, 1)
-        id_ = db.add_medicamento(conn, "ibuprofeno", hoy, hoy, cantidad=2, dosis="600mg")
+        id_ = db.add_medicamento(
+            conn, "ibuprofeno", hoy, hoy, cantidad=2, dosis="600mg"
+        )
 
         alertas = recopilar_alertas(conn, hoy)
 
@@ -166,7 +169,9 @@ def _context_backup(conn, chat_id=42):
 
 class TestEnviarBackup:
     @pytest.mark.asyncio
-    async def test_envia_documento_al_chat_autorizado_y_limpia(self, conn, monkeypatch, tmp_path):
+    async def test_envia_documento_al_chat_autorizado_y_limpia(
+        self, conn, monkeypatch, tmp_path
+    ):
         monkeypatch.setattr(scheduler.tempfile, "gettempdir", lambda: str(tmp_path))
         db.add_alimento(conn, "pollo", date(2024, 2, 1), categoria="carne")
         context = _context_backup(conn, chat_id=42)
@@ -180,17 +185,23 @@ class TestEnviarBackup:
         assert list(tmp_path.glob("casita-backup-*.db")) == []
 
     @pytest.mark.asyncio
-    async def test_fallo_de_telegram_no_propaga_y_limpia(self, conn, monkeypatch, tmp_path):
+    async def test_fallo_de_telegram_no_propaga_y_limpia(
+        self, conn, monkeypatch, tmp_path
+    ):
         monkeypatch.setattr(scheduler.tempfile, "gettempdir", lambda: str(tmp_path))
         context = _context_backup(conn)
-        context.bot.send_document = AsyncMock(side_effect=ConnectionError("telegram caído"))
+        context.bot.send_document = AsyncMock(
+            side_effect=ConnectionError("telegram caído")
+        )
 
         await enviar_backup(context)  # no debe lanzar: el scheduler sigue vivo
 
         assert list(tmp_path.glob("casita-backup-*.db")) == []
 
     @pytest.mark.asyncio
-    async def test_fallo_en_copia_no_propaga_ni_envia(self, conn, monkeypatch, tmp_path):
+    async def test_fallo_en_copia_no_propaga_ni_envia(
+        self, conn, monkeypatch, tmp_path
+    ):
         monkeypatch.setattr(scheduler.tempfile, "gettempdir", lambda: str(tmp_path))
 
         def copia_rota(conn_, destino):

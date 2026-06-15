@@ -5,6 +5,7 @@ pasa los datos ya preparados.
 
 Formatos de referencia en `tecnico.md` §3.
 """
+
 from __future__ import annotations
 
 from datetime import date
@@ -24,31 +25,51 @@ def _fecha_larga(d: date) -> str:
 
 # --- Alimentos --------------------------------------------------------------
 
+
 def linea_alimento(fila: dict, estado: EstadoAlimento) -> str:
-    """Una línea de texto para un alimento. Ejemplos:
-    · Pollo (2 filetes) — congelado 12/04, 1 mes restante estimado
-    · Merluza (1 filete) — congelada 01/05 ⚠️ tiempo estimado superado
-    · Kimchi casero (1 bote) — congelado 01/03 (sin estimación de caducidad)
-    """
+    """Una línea de texto para un alimento."""
     nombre = fila["nombre"]
     cantidad = fila["cantidad"]
     unidad = fila["unidad"] or "unidad/es"
-    fecha_cong = date.fromisoformat(fila["fecha_congelacion"])
+    fecha_cong = date.fromisoformat(fila["fecha_entrada"])
+    ubicacion = (
+        fila["ubicacion"]
+        if "ubicacion" in fila.keys() and fila["ubicacion"]
+        else "congelador"
+    )
 
-    partes = [f"· {nombre} ({cantidad} {unidad}) — congelado {_fecha_corta(fecha_cong)}"]
-
-    if not estado.tiene_regla:
-        partes.append("(sin estimación de caducidad)")
-    elif estado.superado:
-        partes.append("⚠️ tiempo estimado superado")
-    else:
-        meses_r = round(estado.dias_restantes / 30)
-        if meses_r <= 0:
-            partes.append("caduca esta semana (estimado)")
-        elif meses_r == 1:
-            partes.append("1 mes restante estimado")
+    if ubicacion == "frigo":
+        partes = [
+            f"· {nombre} ({cantidad} {unidad}) — frigo {_fecha_corta(fecha_cong)}"
+        ]
+        if not estado.tiene_regla:
+            partes.append("(sin caducidad)")
+        elif estado.superado:
+            partes.append("⚠️ caducado")
         else:
-            partes.append(f"{meses_r} meses restantes estimados")
+            dias = estado.dias_restantes
+            if dias == 0:
+                partes.append("caduca hoy ⚠️")
+            elif dias <= 2:
+                partes.append(f"caduca en {dias} día/s ⚠️")
+            else:
+                partes.append(f"caduca en {dias} día/s")
+    else:
+        partes = [
+            f"· {nombre} ({cantidad} {unidad}) — congelado {_fecha_corta(fecha_cong)}"
+        ]
+        if not estado.tiene_regla:
+            partes.append("(sin estimación de caducidad)")
+        elif estado.superado:
+            partes.append("⚠️ tiempo estimado superado")
+        else:
+            meses_r = round(estado.dias_restantes / 30)
+            if meses_r <= 0:
+                partes.append("caduca esta semana (estimado)")
+            elif meses_r == 1:
+                partes.append("1 mes restante estimado")
+            else:
+                partes.append(f"{meses_r} meses restantes estimados")
 
     return ", ".join(partes)
 
@@ -88,6 +109,7 @@ def respuesta_listar_alimentos(
 
 # --- Medicamentos -----------------------------------------------------------
 
+
 def linea_medicamento(fila: dict, hoy: date) -> str:
     """Una línea de texto para un medicamento. Ejemplos:
     · Ibuprofeno 600mg (2 cajas) — caduca 31/08/2027
@@ -121,6 +143,7 @@ def respuesta_consultar_medicamento(
 
 # --- Flujo: añadir alimento -------------------------------------------------
 
+
 def respuesta_confirmar_alimento(nombre: str, meses: int, fecha_cad_est: date) -> str:
     """Pide confirmación antes de guardar: 'Para X estimo N meses — caduca dd/mm/yyyy. ¿Correcto?'"""
     return (
@@ -150,7 +173,26 @@ def respuesta_alimento_sin_fecha(nombre: str) -> str:
     return f"Añadido sin fecha de caducidad ({nombre}). Ya te encargas tú. ✓"
 
 
+def respuesta_pedir_fecha_caducidad_frigo(nombre: str) -> str:
+    return f"Añadido al frigo ({nombre}). ¿Qué caducidad tiene (ej. 24/06)?"
+
+
+def respuesta_fecha_invalida_frigo() -> str:
+    return "No entendí la fecha. Escribe el formato día/mes (ej: 24/06)."
+
+
+def respuesta_alimento_añadido_frigo(
+    nombre: str,
+    cantidad: int,
+    unidad: str | None,
+    fecha_cad: date,
+) -> str:
+    u = unidad or "unidad/es"
+    return f"Añadido al frigo: {cantidad} {u} de {nombre}, caduca {_fecha_corta(fecha_cad)}. ✓"
+
+
 # --- Flujo: añadir medicamento ----------------------------------------------
+
 
 def respuesta_confirmar_medicamento(
     nombre: str, dosis: str | None, descripcion: str
@@ -161,8 +203,7 @@ def respuesta_confirmar_medicamento(
 
 def respuesta_pedir_descripcion_medicamento(nombre: str) -> str:
     return (
-        f"No encontré información sobre {nombre}. "
-        '¿Para qué sirve? (o escribe "saltar")'
+        f'No encontré información sobre {nombre}. ¿Para qué sirve? (o escribe "saltar")'
     )
 
 
@@ -178,6 +219,7 @@ def respuesta_medicamento_añadido(
 
 
 # --- Flujo: quitar ----------------------------------------------------------
+
 
 def respuesta_confirmar_quitar_uno(
     nombre: str, unidad: str | None, nueva_cantidad: int
@@ -233,6 +275,7 @@ def respuesta_fecha_invalida() -> str:
 
 # --- Respuestas genéricas ---------------------------------------------------
 
+
 def respuesta_no_entendido() -> str:
     return (
         "No entendí eso. Puedo ayudarte con:\n"
@@ -248,12 +291,31 @@ def respuesta_sistema_caido() -> str:
 
 # --- Alertas del scheduler --------------------------------------------------
 
+
 def alerta_alimento(fila: dict, meses: int, hoy: date) -> str:
     """Texto para la alerta diaria de un alimento próximo a caducar o ya superado."""
     nombre = fila["nombre"]
     cantidad = fila["cantidad"]
     unidad = fila["unidad"] or "unidad/es"
-    fecha_cong = date.fromisoformat(fila["fecha_congelacion"])
+    ubicacion = (
+        fila["ubicacion"]
+        if "ubicacion" in fila.keys() and fila["ubicacion"]
+        else "congelador"
+    )
+    fecha_cong = date.fromisoformat(fila["fecha_entrada"])
+
+    if ubicacion == "frigo":
+        fecha_cad_str = (
+            fila["fecha_caducidad"] if "fecha_caducidad" in fila.keys() else None
+        )
+        if not fecha_cad_str:
+            return ""  # Frigo sin caducidad no debe alertar
+        fecha_cad = date.fromisoformat(fecha_cad_str)
+        dias_restantes = (fecha_cad - hoy).days
+        if dias_restantes < 0:
+            return f"⚠️ {nombre} ({cantidad} {unidad}) en el frigo está caducado."
+        return f"⚠️ {nombre} ({cantidad} {unidad}) en el frigo caduca en {dias_restantes} día/s."
+
     estado = estado_alimento(fecha_cong, hoy, meses)
     if estado.superado:
         return f"⚠️ {nombre} ({cantidad} {unidad}): tiempo estimado de congelación superado."

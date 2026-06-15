@@ -23,8 +23,8 @@ ver estado y pendientes más abajo.
 
 ## Decisiones relevantes
 
-- `alimentos` tiene columna `ubicacion` (DEFAULT 'congelador') para crecer a frigo/despensa.
-- La caducidad de alimentos no se almacena: se calcula en runtime con `fechas.py`.
+- `alimentos` tiene columnas `ubicacion` (DEFAULT 'congelador') y `fecha_caducidad` (NULL por defecto) para soportar frigorífico y despensa.
+- La caducidad en el congelador no se almacena: se calcula en runtime con `fechas.py`. La del frigo sí se guarda en `fecha_caducidad` (ya sea introducida manualmente, o +3 días si es sobra).
 - `bot.py` usa `filters.Chat(chat_ids=[chat_id])` para filtrar en capa de Application,
   más defensa en profundidad dentro de `_handle_message`. Ambas capas testadas.
 - El scheduler se registra en la `JobQueue` de python-telegram-bot (APScheduler interno).
@@ -156,6 +156,7 @@ Rationale completo discutido en sesión; aquí solo el qué y el porqué corto.
     "dolor" vs "garganta") — no atacado por el refactor de schemas, requeriría
     ejemplos few-shot adicionales en `SISTEMA_CLASIFICADOR`.
   - Artefacto JSON del run no se commitea (`.gitignore`: `evals/results-*.json`).
+- Artefacto JSON del run no se commitea (`.gitignore`: `evals/results-*.json`).
 - [ ] **2.5 pendiente**: construir el escenario "arquitectura nueva" (provider que
   llame a `src/llm.py::ClienteLLM.analizar_mensaje` real vía tool calling) y
   re-medir contra las mismas 48 frases. Requiere un provider Python custom para
@@ -164,6 +165,14 @@ Rationale completo discutido en sesión; aquí solo el qué y el porqué corto.
   dada por los tests de regresión unitarios.
 - **Por qué primero:** sin métrica base no se puede demostrar que el refactor mejora.
   Nota: OpenAI Evals (plataforma) está deprecada (cierre nov 2026) — por eso promptfoo.
+
+### Fase 1.5 — Soporte Frigorífico (MVP Completado 2026-06-15)
+
+- **HECHO**: `alimentos` ahora soporta `ubicacion` (enum: congelador, frigo, despensa) y guarda `fecha_caducidad` cuando es `frigo`.
+- **Lógica implementada**:
+  - `sobra`: caducidad fijada a 3 días automáticamente (vía datetime.timedelta).
+  - `envasado`: handler lanza un turno para preguntar la caducidad (formato `DD/MM` con parseador propio).
+  - `presentacion.py` muestra la ubicación y caducidad para elementos de la nevera, y alerta si caducan pronto.
 
 ### Fase 2 — Salto de calidad: tool calling con schemas estrictos
 

@@ -7,6 +7,7 @@ El estado conversacional (flujos a medias) vive en `GestorEstado`:
 - Si hay flujo activo para ese user_id, se continúa el flujo.
 - Si no, se clasifica la intención con el LLM y se enruta al handler.
 """
+
 from __future__ import annotations
 
 from datetime import date
@@ -60,10 +61,14 @@ def procesar_mensaje(
         return handlers.consultar_medicamento(datos.get("sintoma"), conn, hoy)
 
     if intencion == "anadir_alimento":
-        return handlers.iniciar_anadir_alimento(datos, user_id, estado, conn, cliente_llm, hoy)
+        return handlers.iniciar_anadir_alimento(
+            datos, user_id, estado, conn, cliente_llm, hoy
+        )
 
     if intencion == "anadir_medicamento":
-        return handlers.iniciar_anadir_medicamento(datos, user_id, estado, conn, cliente_llm, hoy)
+        return handlers.iniciar_anadir_medicamento(
+            datos, user_id, estado, conn, cliente_llm, hoy
+        )
 
     if intencion == "quitar":
         return handlers.iniciar_quitar(datos, user_id, estado, conn, hoy)
@@ -84,10 +89,14 @@ def _continuar_flujo(
     datos = flujo_activo["datos"]
 
     if flujo == "anadir_alimento":
-        return handlers.continuar_anadir_alimento(mensaje, user_id, estado, conn, datos)
+        return handlers.continuar_anadir_alimento(
+            mensaje, user_id, estado, conn, paso, datos
+        )
 
     if flujo == "anadir_medicamento":
-        return handlers.continuar_anadir_medicamento(mensaje, user_id, estado, conn, paso, datos)
+        return handlers.continuar_anadir_medicamento(
+            mensaje, user_id, estado, conn, paso, datos
+        )
 
     if flujo == "quitar":
         return handlers.continuar_quitar(mensaje, user_id, estado, conn, datos)

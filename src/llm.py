@@ -17,6 +17,7 @@ Invariante duro (`tecnico.md` §5): si el LLM falla o devuelve algo inválido, s
 lanza `LLMError`. El bot responde "sistema caído, vuelve a intentarlo" y NUNCA
 inventa ni intenta funcionar sin LLM.
 """
+
 from __future__ import annotations
 
 import json
@@ -98,7 +99,7 @@ TOOLS = [
     ),
     _tool(
         "anadir_alimento",
-        "El usuario quiere guardar/congelar/apuntar un alimento.",
+        "El usuario quiere guardar/congelar/apuntar un alimento al congelador o frigorífico.",
         {
             "nombre": {"type": "string", "description": "Nombre del alimento."},
             "cantidad": {
@@ -109,9 +110,19 @@ TOOLS = [
                 "type": ["string", "null"],
                 "description": "Unidad en texto libre ('filetes', 'bolsas'). null si no se dice.",
             },
+            "ubicacion": {
+                "type": ["string", "null"],
+                "enum": ["congelador", "frigo", "despensa", None],
+                "description": "Dónde se guarda. Si no se dice, es null (defecto congelador).",
+            },
+            "tipo_frigo": {
+                "type": ["string", "null"],
+                "enum": ["sobra", "envasado", None],
+                "description": "Solo si va al frigo: clasifica si es una sobra cocinada (lentejas, tupper) o envasado/fresco (yogur, leche).",
+            },
             "fecha_caduca": {
                 "type": ["string", "null"],
-                "description": "Fecha de caducidad YYYY-MM-DD si se menciona; null si no.",
+                "description": "Fecha de caducidad explícita YYYY-MM-DD si se menciona; null si no.",
             },
         },
     ),
@@ -189,7 +200,9 @@ class ClienteLLM:
         except Exception as exc:  # red caída, API caída, rate limit, etc.
             raise LLMError("Fallo al llamar al LLM") from exc
 
-    def _completar_json(self, instrucciones: str, entrada: str, nombre: str, schema: dict) -> dict:
+    def _completar_json(
+        self, instrucciones: str, entrada: str, nombre: str, schema: dict
+    ) -> dict:
         """Pide JSON con schema estricto y lo parsea. Lanza `LLMError` si falla."""
         resp = self._responder(
             instrucciones,
@@ -288,7 +301,7 @@ class ClienteLLM:
         "categorias": str}`. `para_que_sirve` es None si el LLM no lo conoce."""
         datos = self._completar_json(
             "Describe el medicamento de forma breve y para qué síntomas sirve. "
-            "Si no lo conoces, para_que_sirve = null y categorias = \"\".",
+            'Si no lo conoces, para_que_sirve = null y categorias = "".',
             nombre if not dosis else f"{nombre} {dosis}",
             "descripcion_medicamento",
             {

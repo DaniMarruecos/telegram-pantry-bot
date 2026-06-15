@@ -8,6 +8,7 @@ Hay dos niveles de doble:
 - `fake_cliente_llm`: imita la interfaz pública de `ClienteLLM`. Sirve para
   testear capas superiores (handlers/dispatcher) con análisis predefinidos.
 """
+
 import json
 from types import SimpleNamespace
 
@@ -15,6 +16,7 @@ import pytest
 
 
 # --- Doble de bajo nivel: cliente OpenAI (Responses API) ---------------------
+
 
 def tool_call(nombre, argumentos=None):
     """Item de salida que imita una function_call de la Responses API."""
@@ -55,8 +57,15 @@ class FakeOpenAI:
     - `error`: excepción a lanzar (API caída).
     """
 
-    def __init__(self, tool=None, argumentos=None, datos=None, texto=None,
-                 error=None, output=None):
+    def __init__(
+        self,
+        tool=None,
+        argumentos=None,
+        datos=None,
+        texto=None,
+        error=None,
+        output=None,
+    ):
         if output is None:
             output = [tool_call(tool, argumentos)] if tool else []
         if datos is not None:
@@ -72,6 +81,7 @@ def fake_openai():
 
 
 # --- Doble de alto nivel: ClienteLLM ----------------------------------------
+
 
 class FakeClienteLLM:
     """Imita la interfaz pública de `src.llm.ClienteLLM` con respuestas fijas.
@@ -95,9 +105,7 @@ class FakeClienteLLM:
 
     def analizar_mensaje(self, mensaje):
         self.calls.append(("analizar_mensaje", mensaje))
-        return self.analisis.get(
-            mensaje, {"intencion": "no_entendido", "datos": {}}
-        )
+        return self.analisis.get(mensaje, {"intencion": "no_entendido", "datos": {}})
 
     def inferir_categoria(self, nombre_alimento):
         self.calls.append(("inferir_categoria", nombre_alimento))

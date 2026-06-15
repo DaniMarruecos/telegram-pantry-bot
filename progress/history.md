@@ -387,3 +387,5 @@ deprecado, cierre nov 2026).
 **Tests: 154 â†’ 187 verdes.** Pendientes de Dani: rotar token (sigue comprometido),
 `DB_PATH` al volumen, `.env` local para el baseline del eval, cuenta healthchecks.io,
 decisiÃ³n Free App Timer, ampliar `evals/frases.csv` con frases reales.
+-   2 0 2 6 - 0 6 - 1 5 :   M V P   d e   s o p o r t e   p a r a   f r i g o r í f i c o   c o m p l e t a d o .   N u e v a   c o l u m n a   u b i c a c i o n   y   f e c h a _ c a d u c i d a d   e n   a l i m e n t o s .   L ó g i c a   e s p e c í f i c a   d e   f r i g o   ( s o b r a s   =   3   d í a s ,   e n v a s a d o   =   p r e g u n t o )   i m p l e m e n t a d a   e n   h a n d l e r s   y   l l m .   P r u e b a s   u n i t a r i a s   e x t e n d i d a s   y   a c t u a l i z a d a s .  
+ 

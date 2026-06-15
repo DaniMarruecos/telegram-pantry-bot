@@ -8,6 +8,7 @@ Variables de entorno requeridas (.env):
   CHAT_ID         — ID del grupo autorizado
   OPENAI_API_KEY  — clave de OpenAI
 """
+
 from __future__ import annotations
 
 import logging
@@ -82,11 +83,13 @@ def main() -> None:
     cliente_llm_inst = llm.crear_cliente()
 
     app = Application.builder().token(token).build()
-    app.bot_data.update({
-        "conn": conn,
-        "cliente_llm": cliente_llm_inst,
-        "chat_id": chat_id,
-    })
+    app.bot_data.update(
+        {
+            "conn": conn,
+            "cliente_llm": cliente_llm_inst,
+            "chat_id": chat_id,
+        }
+    )
 
     app.add_handler(MessageHandler(_filtro_mensajes(chat_id), _handle_message))
 

@@ -1,4 +1,5 @@
 """Tests de la capa de BD. Usan SQLite en memoria (sin tocar disco)."""
+
 from datetime import date
 
 import pytest
@@ -15,6 +16,7 @@ def conn():
 
 
 # --- esquema y config -------------------------------------------------------
+
 
 def test_init_crea_tablas(conn):
     tablas = {
@@ -47,17 +49,22 @@ def test_config_set_get_y_ausente(conn):
 
 # --- alimentos --------------------------------------------------------------
 
+
 def test_add_y_get_alimento(conn):
     id_ = db.add_alimento(
-        conn, "Pechuga de pollo", date(2026, 4, 12),
-        cantidad=2, unidad="filetes", categoria="carne",
+        conn,
+        "Pechuga de pollo",
+        date(2026, 4, 12),
+        cantidad=2,
+        unidad="filetes",
+        categoria="carne",
     )
     fila = db.get_alimento(conn, id_)
     assert fila["nombre"] == "Pechuga de pollo"
     assert fila["cantidad"] == 2
     assert fila["unidad"] == "filetes"
     assert fila["categoria"] == "carne"
-    assert fila["fecha_congelacion"] == "2026-04-12"
+    assert fila["fecha_entrada"] == "2026-04-12"
     assert fila["alerta_7dias_enviada"] == 0
 
 
@@ -110,10 +117,16 @@ def test_flags_alerta_alimento(conn):
 
 # --- medicamentos -----------------------------------------------------------
 
+
 def test_add_y_get_medicamento(conn):
     id_ = db.add_medicamento(
-        conn, "Ibuprofeno", date(2027, 8, 31), date(2026, 6, 1),
-        cantidad=2, dosis="600mg", categorias="dolor,fiebre,inflamacion",
+        conn,
+        "Ibuprofeno",
+        date(2027, 8, 31),
+        date(2026, 6, 1),
+        cantidad=2,
+        dosis="600mg",
+        categorias="dolor,fiebre,inflamacion",
         para_que_sirve="Analgésico y antiinflamatorio",
     )
     fila = db.get_medicamento(conn, id_)
@@ -126,11 +139,17 @@ def test_add_y_get_medicamento(conn):
 
 def test_buscar_medicamento_por_sintoma(conn):
     db.add_medicamento(
-        conn, "Ibuprofeno", date(2027, 8, 31), date(2026, 6, 1),
+        conn,
+        "Ibuprofeno",
+        date(2027, 8, 31),
+        date(2026, 6, 1),
         categorias="dolor,fiebre,inflamacion",
     )
     db.add_medicamento(
-        conn, "Loratadina", date(2027, 1, 31), date(2026, 6, 1),
+        conn,
+        "Loratadina",
+        date(2027, 1, 31),
+        date(2026, 6, 1),
         categorias="alergia",
     )
     nombres = {f["nombre"] for f in db.buscar_medicamentos_por_sintoma(conn, "dolor")}
@@ -139,7 +158,9 @@ def test_buscar_medicamento_por_sintoma(conn):
 
 
 def test_cambiar_cantidad_y_eliminar_medicamento(conn):
-    id_ = db.add_medicamento(conn, "Paracetamol", date(2026, 3, 31), date(2026, 1, 1), cantidad=3)
+    id_ = db.add_medicamento(
+        conn, "Paracetamol", date(2026, 3, 31), date(2026, 1, 1), cantidad=3
+    )
     db.cambiar_cantidad_medicamento(conn, id_, 1)
     assert db.get_medicamento(conn, id_)["cantidad"] == 1
     db.eliminar_medicamento(conn, id_)
@@ -154,6 +175,7 @@ def test_flags_alerta_medicamento(conn):
 
 
 # --- reglas_caducidad -------------------------------------------------------
+
 
 def test_regla_ausente_es_none(conn):
     assert db.get_meses_regla(conn, "carne") is None

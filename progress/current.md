@@ -182,9 +182,11 @@ Rationale completo discutido en sesión; aquí solo el qué y el porqué corto.
 
 - [x] **4.1 HECHO (2026-06-12)** Dead-man's switch: `scheduler.ping_healthcheck()` —
   el job diario de alertas hace GET a `HEALTHCHECK_URL` (opcional, ver `.env.example`)
-  al terminar. Nunca lanza: las alertas no dependen del monitor. **Pendiente de Dani:**
-  crear el check en healthchecks.io y poner la URL en el panel (no es secreto crítico,
-  pero trátala como env var). Detectar caída ≠ evitarla: la decisión del timer sigue en 4.3.
+  al terminar. Nunca lanza: las alertas no dependen del monitor. Código en producción
+  y listo (sin `HEALTHCHECK_URL` simplemente no hace nada).
+  **2026-06-15: Dani decide NO configurar healthchecks.io por ahora** ("no me renta") —
+  quiere otra solución, a discutir más adelante. Detectar caída ≠ evitarla: la decisión
+  del timer sigue en 4.3.
 - [x] **4.2 HECHO (2026-06-12)** Backup mensual (día 1, misma hora que las alertas):
   `scheduler.enviar_backup` manda la BD como documento al chat autorizado usando
   `Connection.backup` de SQLite (snapshot íntegro, no copia a pelo). Restaurar =

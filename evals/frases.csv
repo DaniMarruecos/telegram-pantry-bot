@@ -27,3 +27,23 @@ hola,no_entendido,
 ¿qué hora es?,no_entendido,
 cuéntame un chiste,no_entendido,
 gracias,no_entendido,
+Quiero añadir 250 gr de pollo,anadir_alimento,pollo
+Que queda en el congelador?,consultar_alimento,
+Que hay en el congelar?,consultar_alimento,
+Hay algo de pescado?,consultar_alimento,pescado
+apunta que he comprado 6 yogures,anadir_alimento,yogures
+nos hemos quedado sin leche,quitar,leche
+cuánto pan nos queda,consultar_alimento,pan
+me acabo de tomar el último paracetamol,quitar,paracetamol
+mete medio kilo de gambas en el congelador,anadir_alimento,gambas
+¿tenemos tiritas?,consultar_medicamento,tiritas
+apunta que he comprado omeprazol,anadir_medicamento,omeprazol
+¿qué tenemos para la tos?,consultar_medicamento,tos
+quita 2 yogures,quitar,yogures
+¿nos quedan croquetas?,consultar_alimento,croquetas
+buenas tardes,no_entendido,
+jaja vale genial,no_entendido,
+qué tiempo hace hoy,no_entendido,
+échale un vistazo a la nevera porfa,consultar_alimento,
+acabamos de pillar espinacas congeladas,anadir_alimento,espinacas
+me duele muchísimo la garganta,consultar_medicamento,garganta

@@ -11,3 +11,7 @@ __pycache__/
 
 _commit_msg.tmp
 dist/
+
+# Artefactos de promptfoo (regenerables, no commitear)
+evals/results-*.json
+.promptfoo/

@@ -126,22 +126,42 @@ Rationale completo discutido en sesión; aquí solo el qué y el porqué corto.
 
 ### Fase 0 — Seguridad y árbol limpio (bloqueante, antes de cualquier refactor)
 
-- [x] **0.1 HECHO (Dani, 2026-06-15)** Rotar `TELEGRAM_TOKEN` — falta el push a `deploy`
-  para que el fix de logging deje de filtrarlo, ver sección "Pendiente urgente" abajo.
-- [ ] **0.2 (agente)** Cerrar el fix huérfano de `handlers.py` (`_es_confirmacion` con
-  signos de puntuación, hoy sin commitear): añadir test (viola el invariante
-  "todo código con su test"), reviewer, commit. No se refactoriza sobre árbol sucio.
-- [ ] **0.3 (Dani)** `DB_PATH=/data/casita.db` en el panel + restart (ya documentado abajo).
+- [x] **0.1 HECHO (Dani, 2026-06-15)** Rotar `TELEGRAM_TOKEN` + push a `deploy` — fix de
+  logging ya en producción, ver sección "RESUELTO" arriba.
+- [x] **0.2 HECHO (46d7fac)** Fix huérfano de `handlers.py` (`_es_confirmacion` con
+  signos de puntuación) cerrado con test + reviewer.
+- [x] **0.3 HECHO** `DB_PATH=/data/casita.db` — ya estaba correcto, confirmado 2026-06-15.
 
-### Fase 1 — Medir antes de cambiar (eval del clasificador)
+### Fase 1 — Medir antes de cambiar (eval del clasificador) — BASELINE HECHO
 
-- [x] **1.2 parcial HECHO (2026-06-12)** Scaffold montado en `evals/`: config promptfoo
-  + 28 frases semilla (incluye el bug del congelador). Node v24 disponible.
-  **Bloqueado para correr el baseline:** no hay `.env` local (la `OPENAI_API_KEY`
-  solo existe en el panel de producción). Cuando Dani cree `.env`:
-  `npx promptfoo@latest eval -c evals/promptfooconfig.yaml --env-file .env`
-- [ ] **1.1 (Dani)** Ampliar `evals/frases.csv` con frases reales suyas y de su pareja
-  (las 28 actuales son semilla del agente, no lenguaje real de la familia).
+- [x] **1.1+1.2 HECHOS (2026-06-15)** `evals/frases.csv` ampliado a 48 frases (28 semilla
+  + 20 de Dani/agente, lenguaje familiar real con typos: "Que hay en el congelar?",
+  "échale un vistazo a la nevera porfa", etc.). Baseline corrido contra el
+  clasificador VIEJO (`gpt-4o-mini`, `json_object`, pre-tools):
+  ```
+  npx promptfoo@latest eval -c evals/promptfooconfig.yaml --env-file .env
+  ```
+  **Resultado: 38/48 (79.17%)**. De los 10 fallos:
+  - **4/10 (40%) son exactamente el bug estructural ya arreglado** ("¿qué hay en el
+    congelador?", "enséñame el congelador", "Que hay en el congelar?", "échale un
+    vistazo a la nevera porfa" → los 4 caen a `no_entendido` en vez de
+    `consultar_alimento`). El nuevo `consultar_alimento` con `ubicacion` enum +
+    `busqueda` separado hace esto estructuralmente imposible (ver
+    `test_analizar_mensaje_ubicacion_no_contamina_busqueda`).
+  - 3/10 son entidad "contaminada" con ruido ("filetes de merluza" en vez de
+    "merluza", "espinacas congeladas" en vez de "espinacas", "yogur" vs "yogures") —
+    la separación `nombre`/`cantidad`/`unidad` del nuevo schema apunta a mejorar esto
+    también, pero no está medido.
+  - 3/10 son confusión semántica fina (quitar vs consultar_medicamento, entidad
+    "dolor" vs "garganta") — no atacado por el refactor de schemas, requeriría
+    ejemplos few-shot adicionales en `SISTEMA_CLASIFICADOR`.
+  - Artefacto JSON del run no se commitea (`.gitignore`: `evals/results-*.json`).
+- [ ] **2.5 pendiente**: construir el escenario "arquitectura nueva" (provider que
+  llame a `src/llm.py::ClienteLLM.analizar_mensaje` real vía tool calling) y
+  re-medir contra las mismas 48 frases. Requiere un provider Python custom para
+  promptfoo (la salida ya no es un único `entidad`, varía por tool) — trabajo de
+  ingeniería no trivial, pendiente de decidir si vale la pena vs. la cobertura ya
+  dada por los tests de regresión unitarios.
 - **Por qué primero:** sin métrica base no se puede demostrar que el refactor mejora.
   Nota: OpenAI Evals (plataforma) está deprecada (cierre nov 2026) — por eso promptfoo.
 

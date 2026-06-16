@@ -53,8 +53,8 @@ No esperes a que el usuario te diga "mira este archivo". El mapa ya te lo dice.
 
 ## Verificación
 
-Hay un hook que corre los tests automáticamente cuando editas un `.py`. No tienes que
-pedir permiso para testear: ya pasa solo. Si salen en rojo, te enteras y lo arreglas
+Hay un hook que corre lint (ruff) + tests automáticamente cuando editas un `.py`. No tienes
+que pedir permiso para testear: ya pasa solo. Si salen en rojo, te enteras y lo arreglas
 antes de seguir. No declares nada "hecho" con tests en rojo.
 
 Para correr a mano: `.venv\Scripts\python.exe -m pytest -q`

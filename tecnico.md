@@ -22,7 +22,9 @@ Este documento define el stack, la arquitectura, los flujos conversacionales y e
 - **Modo polling** (no webhook) — funciona en cualquier entorno sin configurar HTTPS
 
 ### LLM
-- **GPT-4o-mini (OpenAI)** — para clasificar intenciones, inferir categorías y describir medicamentos
+- **gpt-5.4-mini (OpenAI), Responses API + tool calling `strict`** — `analizar_mensaje`
+  clasifica la intención (un tool por intención) y extrae sus parámetros en UNA llamada, con
+  la forma del JSON garantizada por la API. También infiere categorías y describe medicamentos.
 - API key disponible. Coste estimado: <0,50€/mes
 - Si la API cae, el bot responde "sistema caído, vuelve a intentarlo"
 
@@ -236,10 +238,12 @@ Bot: No entendí eso. Puedo ayudarte con:
 | cantidad | INTEGER NOT NULL DEFAULT 1 | |
 | unidad | TEXT | "filetes", "kg", "botes" — opcional |
 | categoria | TEXT | Inferida por LLM ("carne", "pescado", "verdura"...) |
-| fecha_congelacion | TEXT NOT NULL | ISO 8601 (YYYY-MM-DD), fecha en que se metió en el sistema |
-| alerta_7dias_enviada | INTEGER NOT NULL DEFAULT 0 | Boolean. Solo aplica si hay regla de caducidad para la categoría |
+| ubicacion | TEXT NOT NULL DEFAULT 'congelador' | Dónde está: `congelador`, `frigo`, `despensa`. Permite crecer sin reescribir el esquema |
+| fecha_entrada | TEXT NOT NULL | ISO 8601 (YYYY-MM-DD), fecha en que se metió en el sistema |
+| fecha_caducidad | TEXT | ISO 8601. NULL en congelador (se calcula en runtime); en frigo se guarda la caducidad conocida |
+| alerta_7dias_enviada | INTEGER NOT NULL DEFAULT 0 | Boolean. Gobierna el aviso de caducidad (congelador y frigo) |
 
-La fecha de caducidad no se almacena — se calcula en runtime como `fecha_congelacion + meses` de `reglas_caducidad`. Si no hay regla para la categoría, no hay alerta.
+En **congelador** la caducidad no se almacena (`fecha_caducidad` NULL): se calcula en runtime como `fecha_entrada + meses` de `reglas_caducidad`. Si no hay regla para la categoría, no hay alerta. En **frigo** sí se guarda `fecha_caducidad` (introducida por el usuario o, para sobras, `fecha_entrada + 3 días`).
 
 ### `medicamentos`
 | Campo | Tipo | Notas |

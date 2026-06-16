@@ -20,6 +20,13 @@
 - LLM caído → mensaje "sistema caído, vuelve a intentarlo". Nunca seguir sin LLM.
 - Nada de `print()` para logging; usa `logging`.
 
+## Verificación local (setup tras un clone nuevo)
+- El hook `PostToolUse` corre lint (ruff) + tests al editar `.py`; no hay que hacer nada.
+- El gate `pre-push` (pytest + ruff) vive en `scripts/hooks/` pero **depende de
+  `git config core.hooksPath scripts/hooks`, que es config local y NO viaja en el clone.**
+  En cada clone nuevo hay que repetir ese comando o el pre-push no se ejecuta (la verificación
+  se evaporaría en silencio).
+
 ## Pensando en el crecimiento (frigo, despensa…)
 - No hardcodees "congelador". Frigo y congelador comparten casi todo (comida con caducidad
   + ubicación). Prefiere un campo `ubicacion`/`dominio` a tablas separadas por sitio:

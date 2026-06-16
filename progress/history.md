@@ -389,3 +389,63 @@ deprecado, cierre nov 2026).
 decisión Free App Timer, ampliar `evals/frases.csv` con frases reales.
 
 - 2026-06-15: MVP de soporte para frigorífico completado. Nueva columna ubicacion y fecha_caducidad en alimentos. Lógica específica de frigo (sobras = 3 días, envasado = pregunto) implementada en handlers y llm. Pruebas unitarias extendidas y actualizadas.
+
+---
+
+## 2026-06-15 — Token resuelto + frigo filtra/escribe por ubicación
+
+**`TELEGRAM_TOKEN` (resuelto):** Dani rotó el token en BotFather, lo actualizó en el panel e
+hizo `git push deploy master:deploy` — llevó a producción el fix de logging (`50b351e`) + los
+3 commits de la sesión 4 (`46d7fac`, `a1769e7`, `3aef063`). Verificado: app `35448` RUNNING,
+0 reinicios, arranque limpio. (Los logs no se pudieron leer vía `jrnm_get_app_logs`: el
+clasificador bloquea esa tool en esta app para no re-exponer el token rotado — protección
+funcionando, no bug.)
+
+**`consultar_alimento` filtra por ubicación** (`dfb4ad5`): `db.buscar_alimentos`/
+`listar_alimentos` ignoraban el campo `ubicacion` que el LLM ya extraía → "¿qué hay en la
+nevera?" mezclaba congelador+frigo+despensa. Ahora `db.py` acepta `ubicacion: str | None`,
+handlers y dispatcher lo propagan, y `presentacion.py` ajusta el texto de vacío/no-encontrado
+por sitio (`None` preserva "el congelador"). +8 tests → 202 verdes.
+
+**`quitar` acepta ubicación por item** (`6252d89`): mismo bug en escritura. El tool `quitar`
+no tenía campo `ubicacion`; si el nombre era ambiguo (`LIKE '%pollo%'` casa con frigo y
+congelador) el bot pedía desambiguar aunque el usuario ya hubiera dicho dónde. Ahora cada item
+de `quitar` lleva `ubicacion: enum|null`, `iniciar_quitar` lo pasa a `buscar_alimentos`, y el
+texto de no-encontrado menciona el sitio. +4 tests → 209 verdes.
+
+**Decidido (pendiente de implementar):** lógica de alertas de frigo (un aviso "caduca mañana"
++ un aviso "ha caducado", cada uno una vez) y los 6 ítems del backlog técnico de frigo. Detalle
+vivo en `current.md`.
+
+---
+
+## 2026-06-16 — Subagente `harness-reviewer` + saneamiento del andamiaje
+
+Sesión de harness (sin tocar código de bot). Dos bloques.
+
+**Nuevo subagente `harness-reviewer`** (`.claude/agents/harness-reviewer.md`): segundo par de
+ojos en frío, pero para el **andamiaje** (CLAUDE.md, AGENTS.md, docs/, progress/, .claude/,
+hooks), no para el código. Tres diferencias deliberadas con el `reviewer` de código, todas
+documentadas en `docs/desafios/harness-reviewer.md`: **consultivo** (hallazgos + recomendaciones,
+sin `APROBADO/BLOQUEADO` — el harness no tiene verde/rojo objetivo), **disparo manual** (no entra
+en el cierre automático; el harness no cambia cada sesión), y modelo **`opus`** (juicio global,
+no diff acotado). Comparte lo esencial: arranque en frío (subagente, no skill — un skill heredaría
+el contexto sesgado) y la regla anti-teléfono (el lanzador persiste el informe). Las 5 dimensiones
+de auditoría salen de research-first (Anthropic "context engineering" + "harnesses for long-running
+agents" + 12-Factor Agents, verificado 2026-06-16).
+
+**Smoke test + corrección del overfitting:** se lanzó contra el propio harness para validar que
+no hace overfitting (riesgo real en un auditor de objetivo abierto: rellenar checklist, sobreajustar
+a la fuente, sesgo de autojustificación). Pasó: dejó dimensiones sin hallazgos y las elogió, juzgó
+contra las reglas del propio proyecto (no doctrina externa), y cazó un bug en su propia spec (puntero
+`§4.4` inexistente → `§4, punto 4`, corregido). Sus hallazgos se verificaron contra el código (no
+alucinó) y se actuaron en esta misma sesión:
+- **`tecnico.md` reconciliado con el código** (era el doc que "manda" pero estaba más obsoleto que
+  el código): modelo `GPT-4o-mini` → `gpt-5.4-mini` + Responses API/tool calling estricto; esquema
+  `alimentos` con `ubicacion`, `fecha_entrada` (ex-`fecha_congelacion`) y `fecha_caducidad`.
+- **`current.md` compactado** de ~343 a ~120 líneas (violaba su propio mandato de compactación,
+  `AGENTS.md §4` pto 4): borrada la tabla "Qué hay construido (src/)" (inferible del código), movido
+  lo histórico aquí, consolidado el triple estado contradictorio de `DB_PATH` en una línea, corregido
+  el encabezado "Frigo MVP Completado" (seguía parcial) y la línea duplicada de la Fase 1.
+- **Nota del `pre-push`** (`git config core.hooksPath`, que no viaja en un clone) movida de
+  `current.md` a `docs/conventions.md`, donde sobrevive a la poda.

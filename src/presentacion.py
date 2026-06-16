@@ -66,6 +66,22 @@ def linea_alimento(fila: dict, estado: EstadoAlimento) -> str:
                 partes.append(f"caduca en {dias} día/s ⚠️")
             else:
                 partes.append(f"caduca en {dias} día/s")
+    elif ubicacion == "despensa":
+        partes = [
+            f"· {nombre} ({cantidad} {unidad}) — despensa {_fecha_corta(fecha_cong)}"
+        ]
+        if not estado.tiene_regla:
+            partes.append("(sin estimación de caducidad)")
+        elif estado.superado:
+            partes.append("⚠️ tiempo estimado superado")
+        else:
+            meses_r = round(estado.dias_restantes / 30)
+            if meses_r <= 0:
+                partes.append("caduca esta semana (estimado)")
+            elif meses_r == 1:
+                partes.append("1 mes restante estimado")
+            else:
+                partes.append(f"{meses_r} meses restantes estimados")
     else:
         partes = [
             f"· {nombre} ({cantidad} {unidad}) — congelado {_fecha_corta(fecha_cong)}"
@@ -313,8 +329,12 @@ def respuesta_sistema_caido() -> str:
 # --- Alertas del scheduler --------------------------------------------------
 
 
-def alerta_alimento(fila: dict, meses: int, hoy: date) -> str:
-    """Texto para la alerta diaria de un alimento próximo a caducar o ya superado."""
+def alerta_alimento(fila: dict, hoy: date, meses: int = 0) -> str:
+    """Texto para la alerta diaria de un alimento próximo a caducar o ya superado.
+
+    Para frigo: `meses` se ignora (usa fecha_caducidad del propio item).
+    Para congelador: `meses` es obligatorio (regla de categoría).
+    """
     nombre = fila["nombre"]
     cantidad = fila["cantidad"]
     unidad = fila["unidad"] or "unidad/es"
@@ -330,18 +350,31 @@ def alerta_alimento(fila: dict, meses: int, hoy: date) -> str:
             fila["fecha_caducidad"] if "fecha_caducidad" in fila.keys() else None
         )
         if not fecha_cad_str:
-            return ""  # Frigo sin caducidad no debe alertar
+            return ""
         fecha_cad = date.fromisoformat(fecha_cad_str)
         dias_restantes = (fecha_cad - hoy).days
         if dias_restantes < 0:
             return f"⚠️ {nombre} ({cantidad} {unidad}) en el frigo está caducado."
-        return f"⚠️ {nombre} ({cantidad} {unidad}) en el frigo caduca en {dias_restantes} día/s."
+        if dias_restantes == 0:
+            return f"⚠️ {nombre} ({cantidad} {unidad}) en el frigo caduca hoy."
+        return f"⚠️ {nombre} ({cantidad} {unidad}) en el frigo caduca mañana."
 
     estado = estado_alimento(fecha_cong, hoy, meses)
     if estado.superado:
         return f"⚠️ {nombre} ({cantidad} {unidad}): tiempo estimado de congelación superado."
     dias = estado.dias_restantes
     return f"⚠️ {nombre} ({cantidad} {unidad}): caduca en aproximadamente {dias} día/s."
+
+
+def alerta_alimento_caducado(fila: dict) -> str:
+    """Texto para la alerta de caducado con sugerencia de quitar (segunda alerta)."""
+    nombre = fila["nombre"]
+    cantidad = fila["cantidad"]
+    unidad = fila["unidad"] or "unidad/es"
+    return (
+        f"⚠️ {nombre} ({cantidad} {unidad}) en el frigo ha caducado. "
+        f"Si quieres, dime 'quita {nombre}' y lo elimino."
+    )
 
 
 def alerta_medicamento(fila: dict) -> str:

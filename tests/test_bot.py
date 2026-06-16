@@ -10,7 +10,7 @@ import pytest
 from unittest.mock import AsyncMock, MagicMock
 
 from src import db
-from src.bot import _configurar_logging, _filtro_mensajes, _handle_message, _ruta_db
+from src.bot import _configurar_logging, _filtro_mensajes, _handle_message, _puerto_salud, _ruta_db
 
 
 @pytest.fixture
@@ -146,3 +146,21 @@ def test_db_path_default(monkeypatch):
 def test_db_path_configurable(monkeypatch):
     monkeypatch.setenv("DB_PATH", "/data/casita.db")
     assert _ruta_db() == "/data/casita.db"
+
+
+# --- _puerto_salud ------------------------------------------------------------
+
+
+def test_puerto_salud_default_es_cero(monkeypatch):
+    monkeypatch.delenv("PORT", raising=False)
+    assert _puerto_salud() == 0
+
+
+def test_puerto_salud_configurable(monkeypatch):
+    monkeypatch.setenv("PORT", "8080")
+    assert _puerto_salud() == 8080
+
+
+def test_puerto_salud_invalido_devuelve_cero(monkeypatch):
+    monkeypatch.setenv("PORT", "no-es-un-numero")
+    assert _puerto_salud() == 0

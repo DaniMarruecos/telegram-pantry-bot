@@ -77,25 +77,74 @@ class TestAlertasAlimentos:
         assert recopilar_alertas(conn, date(2024, 6, 1)) == []
 
     def test_frigo_alimento_que_toca_genera_alerta(self, conn):
-        """Alimento del frigo que caduca en <= 2 días genera alerta."""
+        """Alimento del frigo que caduca en <= 1 día genera alerta."""
         hoy = date(2024, 6, 1)
-        # Caduca en 2 días (2024-06-03)
+        # Caduca mañana (2024-06-02)
         id_ = db.add_alimento(
-            conn, "lentejas", date(2024, 6, 1), ubicacion="frigo", fecha_caducidad=date(2024, 6, 3)
+            conn, "lentejas", date(2024, 6, 1), ubicacion="frigo", fecha_caducidad=date(2024, 6, 2)
         )
         alertas = recopilar_alertas(conn, hoy)
         assert len(alertas) == 1
         assert alertas[0][1] == id_
         assert "lentejas" in alertas[0][0]
 
+    def test_frigo_alimento_a_dos_dias_no_genera_alerta(self, conn):
+        """Alimento del frigo que caduca en 2 días no genera alerta (umbral <= 1)."""
+        hoy = date(2024, 6, 1)
+        db.add_alimento(
+            conn, "yogur", date(2024, 6, 1), ubicacion="frigo", fecha_caducidad=date(2024, 6, 3)
+        )
+        assert recopilar_alertas(conn, hoy) == []
+
     def test_frigo_alimento_que_no_toca_no_genera_alerta(self, conn):
         """Alimento del frigo que caduca en > 2 días no genera alerta."""
         hoy = date(2024, 6, 1)
-        # Caduca en 3 días (2024-06-04)
         db.add_alimento(
-            conn, "yogur", date(2024, 6, 1), ubicacion="frigo", fecha_caducidad=date(2024, 6, 4)
+            conn, "yogur2", date(2024, 6, 1), ubicacion="frigo", fecha_caducidad=date(2024, 6, 4)
         )
         assert recopilar_alertas(conn, hoy) == []
+
+
+    def test_frigo_alimento_caducado_genera_alerta_caducado(self, conn):
+        """Alimento del frigo expirado con alerta_caducado_enviada=0 genera alerta 'ha caducado'."""
+        hoy = date(2024, 6, 5)
+        id_ = db.add_alimento(
+            conn, "sobras", date(2024, 6, 1), ubicacion="frigo", fecha_caducidad=date(2024, 6, 4)
+        )
+        # Simula que la alerta "caduca mañana" ya se envió el día anterior
+        db.marcar_alerta_alimento(conn, id_)
+
+        alertas = recopilar_alertas(conn, hoy)
+
+        tipos = [a[2] for a in alertas]
+        assert "alimento_caducado" in tipos
+        texto = next(a[0] for a in alertas if a[2] == "alimento_caducado")
+        assert "sobras" in texto
+        assert "quita" in texto.lower()
+
+    def test_frigo_alimento_caducado_no_repite(self, conn):
+        """Una vez marcado alerta_caducado_enviada, no vuelve a aparecer."""
+        hoy = date(2024, 6, 5)
+        id_ = db.add_alimento(
+            conn, "sobras", date(2024, 6, 1), ubicacion="frigo", fecha_caducidad=date(2024, 6, 4)
+        )
+        db.marcar_alerta_alimento(conn, id_)
+
+        recopilar_alertas(conn, hoy)
+        segunda = recopilar_alertas(conn, hoy)
+
+        assert all(a[2] != "alimento_caducado" for a in segunda)
+
+    def test_frigo_alimento_no_caducado_no_genera_alerta_caducado(self, conn):
+        """Item del frigo que aún no ha caducado no genera la alerta de caducado."""
+        hoy = date(2024, 6, 1)
+        id_ = db.add_alimento(
+            conn, "yogur", date(2024, 6, 1), ubicacion="frigo", fecha_caducidad=date(2024, 6, 10)
+        )
+        db.marcar_alerta_alimento(conn, id_)
+
+        alertas = recopilar_alertas(conn, hoy)
+        assert all(a[2] != "alimento_caducado" for a in alertas)
 
 
 class TestAlertasMedicamentos:

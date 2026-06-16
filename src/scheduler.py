@@ -15,7 +15,7 @@ import os
 import sqlite3
 import tempfile
 import urllib.request
-from datetime import date, time
+from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
 
 from src import db, fechas, presentacion
@@ -29,20 +29,20 @@ def recopilar_alertas(conn, hoy: date) -> list[tuple[str, int, str]]:
     """Detecta alertas pendientes, las marca como enviadas y devuelve
     una lista de (texto_mensaje, id_item, tipo).
 
-    tipo es 'alimento' o 'medicamento'.
+    tipo es 'alimento', 'alimento_caducado' o 'medicamento'.
     """
     resultados: list[tuple[str, int, str]] = []
 
     for fila in db.alimentos_pendientes_alerta(conn):
         ubicacion = fila["ubicacion"] if "ubicacion" in fila.keys() and fila["ubicacion"] else "congelador"
-        
+
         if ubicacion == "frigo":
             fecha_cad_str = fila["fecha_caducidad"] if "fecha_caducidad" in fila.keys() else None
             if not fecha_cad_str:
                 continue
             fecha_cad = date.fromisoformat(fecha_cad_str)
-            if fechas.dias_hasta(fecha_cad, hoy) <= 2:
-                texto = presentacion.alerta_alimento(fila, 0, hoy)
+            if fechas.toca_alerta_frigo(fecha_cad, hoy):
+                texto = presentacion.alerta_alimento(fila, hoy)
                 db.marcar_alerta_alimento(conn, fila["id"])
                 resultados.append((texto, fila["id"], "alimento"))
             continue
@@ -55,9 +55,19 @@ def recopilar_alertas(conn, hoy: date) -> list[tuple[str, int, str]]:
             continue
         fecha_cong = date.fromisoformat(fila["fecha_entrada"])
         if fechas.toca_alerta_comida(fecha_cong, meses, hoy):
-            texto = presentacion.alerta_alimento(fila, meses, hoy)
+            texto = presentacion.alerta_alimento(fila, hoy, meses)
             db.marcar_alerta_alimento(conn, fila["id"])
             resultados.append((texto, fila["id"], "alimento"))
+
+    for fila in db.alimentos_pendientes_alerta_caducado(conn):
+        fecha_cad_str = fila["fecha_caducidad"]
+        if not fecha_cad_str:
+            continue
+        fecha_cad = date.fromisoformat(fecha_cad_str)
+        if fechas.alimento_caducado(fecha_cad, hoy):
+            texto = presentacion.alerta_alimento_caducado(fila)
+            db.marcar_alerta_caducado(conn, fila["id"])
+            resultados.append((texto, fila["id"], "alimento_caducado"))
 
     for fila in db.medicamentos_pendientes_alerta(conn):
         fecha_cad = date.fromisoformat(fila["fecha_caducidad"])
@@ -106,7 +116,7 @@ async def enviar_alertas(context) -> None:
     """Job diario: recoge alertas pendientes y las envía al chat autorizado."""
     conn = context.bot_data["conn"]
     chat_id = context.bot_data["chat_id"]
-    hoy = date.today()
+    hoy = datetime.now(_MADRID).date()
 
     alertas = recopilar_alertas(conn, hoy)
     for texto, _id, _tipo in alertas:

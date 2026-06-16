@@ -74,6 +74,17 @@ def medicamento_caducado(fecha_caducidad: date, hoy: date) -> bool:
     return fecha_caducidad < hoy
 
 
+def toca_alerta_frigo(fecha_cad: date, hoy: date) -> bool:
+    """True si la caducidad del frigo cae en 1 día o menos (incluida ya caducada).
+    Umbral <=1 (no ==1): sobrevive días en que el bot no corrió."""
+    return dias_hasta(fecha_cad, hoy) <= 1
+
+
+def alimento_caducado(fecha_cad: date, hoy: date) -> bool:
+    """True si el alimento del frigo ya ha caducado (fecha_cad antes de hoy)."""
+    return dias_hasta(fecha_cad, hoy) < 0
+
+
 @dataclass(frozen=True)
 class EstadoAlimento:
     """Estado de caducidad de un alimento para mostrarlo en consultas.

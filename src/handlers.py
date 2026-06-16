@@ -482,10 +482,10 @@ def _parsear_fecha_corta(texto: str, hoy: date) -> date | None:
         partes = texto.strip().split("/")
         if len(partes) == 2:
             dia, mes = int(partes[0]), int(partes[1])
-            # MVP: asume año actual. Si es un mes anterior al actual (ej. estamos en dic y mete ene),
-            # asume año siguiente.
-            anio = hoy.year if mes >= hoy.month else hoy.year + 1
-            return date(anio, mes, dia)
+            candidata = date(hoy.year, mes, dia)
+            if candidata < hoy:
+                candidata = date(hoy.year + 1, mes, dia)
+            return candidata
         elif len(partes) == 3:
             dia, mes, anio = int(partes[0]), int(partes[1]), int(partes[2])
             if anio < 100:

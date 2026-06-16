@@ -4,6 +4,24 @@
 
 ---
 
+## 2026-06-16 — Alertas frigo, backlog bugs y health endpoint (items 1-3)
+
+**Qué se hizo:**
+- Alerta frigo "caduca mañana/hoy": umbral bajado de `<= 2` a `<= 1`; extraída a
+  `fechas.toca_alerta_frigo` (función pura). Firma de `presentacion.alerta_alimento`
+  limpiada (`meses=0` placeholder eliminado; `hoy` antes de `meses`).
+- Alerta frigo "ha caducado": nueva columna `alerta_caducado_enviada` (migración), función
+  `fechas.alimento_caducado`, `presentacion.alerta_alimento_caducado` con sugerencia de
+  `quitar`. Segundo loop en `scheduler.recopilar_alertas`. No autoborra.
+- Backlog 5 bugs: DD/MM parsing (compara fecha completa), timezone Madrid en scheduler,
+  "0 día/s"→"hoy/mañana", `alerta_7dias_enviada`→`alerta_enviada` (RENAME COLUMN),
+  tercera rama `despensa` en `linea_alimento`.
+- Free App Timer (opción B): servidor HTTP mínimo en hilo daemon en `bot.py`; puerto 8080
+  configurado en JustRunMy.App vía MCP. **Dani:** añadir `PORT=8080` en panel + redeploy.
+- 230 tests verdes (21 tests nuevos añadidos).
+
+---
+
 ## 2026-05-29 — Montaje del harness
 
 Se inicializó el repo y la base del harness (dosis adaptada al tamaño del proyecto):

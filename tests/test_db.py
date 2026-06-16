@@ -65,7 +65,7 @@ def test_add_y_get_alimento(conn):
     assert fila["unidad"] == "filetes"
     assert fila["categoria"] == "carne"
     assert fila["fecha_entrada"] == "2026-04-12"
-    assert fila["alerta_7dias_enviada"] == 0
+    assert fila["alerta_enviada"] == 0
 
 
 def test_alimento_ubicacion_por_defecto_congelador(conn):

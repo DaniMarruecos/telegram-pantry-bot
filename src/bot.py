@@ -11,8 +11,11 @@ Variables de entorno requeridas (.env):
 
 from __future__ import annotations
 
+import http.server
 import logging
 import os
+import socketserver
+import threading
 
 from dotenv import load_dotenv
 from telegram import Update
@@ -52,6 +55,35 @@ def _ruta_db() -> str:
     volumen persistente en producción (el panel de la plataforma da el punto de
     montaje); por defecto `casita.db` en el directorio de trabajo."""
     return os.getenv("DB_PATH", "casita.db")
+
+
+def _puerto_salud() -> int:
+    """Puerto para el servidor de salud. 0 = desactivado (sin PORT en env)."""
+    try:
+        return int(os.getenv("PORT", "0"))
+    except (ValueError, TypeError):
+        return 0
+
+
+def _arrancar_servidor_salud(puerto: int) -> None:
+    """Mini servidor HTTP en hilo daemon: responde 200 a cualquier GET.
+    La plataforma pinguea este puerto para mantener la app activa."""
+    class _Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+        def log_message(self, fmt, *args):
+            pass  # silencia el log de acceso de http.server
+
+    class _ReuseServer(socketserver.TCPServer):
+        allow_reuse_address = True
+
+    servidor = _ReuseServer(("", puerto), _Handler)
+    hilo = threading.Thread(target=servidor.serve_forever, daemon=True)
+    hilo.start()
+    logger.info("Servidor de salud arrancado en puerto %d", puerto)
 
 
 async def _handle_message(update: Update, context) -> None:
@@ -94,6 +126,9 @@ def main() -> None:
     app.add_handler(MessageHandler(_filtro_mensajes(chat_id), _handle_message))
 
     arrancar_scheduler(app, conn)
+    puerto = _puerto_salud()
+    if puerto:
+        _arrancar_servidor_salud(puerto)
     app.run_polling()
 
 

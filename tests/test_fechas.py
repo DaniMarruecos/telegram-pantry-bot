@@ -136,6 +136,47 @@ def test_medicamento_no_caducado_futuro():
     assert not fechas.medicamento_caducado(date(2027, 3, 31), date(2026, 6, 1))
 
 
+# --- toca_alerta_frigo ------------------------------------------------------
+
+
+def test_alerta_frigo_a_un_dia_salta():
+    hoy = date(2026, 6, 1)
+    assert fechas.toca_alerta_frigo(date(2026, 6, 2), hoy)
+
+
+def test_alerta_frigo_hoy_salta():
+    hoy = date(2026, 6, 1)
+    assert fechas.toca_alerta_frigo(hoy, hoy)
+
+
+def test_alerta_frigo_caducado_salta():
+    hoy = date(2026, 6, 1)
+    assert fechas.toca_alerta_frigo(date(2026, 5, 31), hoy)
+
+
+def test_alerta_frigo_a_dos_dias_no_salta():
+    hoy = date(2026, 6, 1)
+    assert not fechas.toca_alerta_frigo(date(2026, 6, 3), hoy)
+
+
+# --- alimento_caducado ------------------------------------------------------
+
+
+def test_alimento_caducado_ayer():
+    hoy = date(2026, 6, 1)
+    assert fechas.alimento_caducado(date(2026, 5, 31), hoy)
+
+
+def test_alimento_no_caducado_hoy():
+    hoy = date(2026, 6, 1)
+    assert not fechas.alimento_caducado(hoy, hoy)
+
+
+def test_alimento_no_caducado_futuro():
+    hoy = date(2026, 6, 1)
+    assert not fechas.alimento_caducado(date(2026, 6, 2), hoy)
+
+
 # --- estado_alimento --------------------------------------------------------
 
 

@@ -44,7 +44,8 @@ def init_db(conn: sqlite3.Connection) -> None:
             ubicacion TEXT NOT NULL DEFAULT 'congelador',
             fecha_entrada TEXT NOT NULL,
             fecha_caducidad TEXT,
-            alerta_7dias_enviada INTEGER NOT NULL DEFAULT 0
+            alerta_enviada INTEGER NOT NULL DEFAULT 0,
+            alerta_caducado_enviada INTEGER NOT NULL DEFAULT 0
         );
 
         CREATE TABLE IF NOT EXISTS medicamentos (
@@ -86,6 +87,14 @@ def init_db(conn: sqlite3.Connection) -> None:
         )
     if "fecha_caducidad" not in columnas_alimentos:
         conn.execute("ALTER TABLE alimentos ADD COLUMN fecha_caducidad TEXT")
+    if "alerta_7dias_enviada" in columnas_alimentos:
+        conn.execute(
+            "ALTER TABLE alimentos RENAME COLUMN alerta_7dias_enviada TO alerta_enviada"
+        )
+    if "alerta_caducado_enviada" not in columnas_alimentos:
+        conn.execute(
+            "ALTER TABLE alimentos ADD COLUMN alerta_caducado_enviada INTEGER NOT NULL DEFAULT 0"
+        )
 
     conn.commit()
 
@@ -179,15 +188,30 @@ def eliminar_alimento(conn: sqlite3.Connection, id_: int) -> None:
 
 
 def alimentos_pendientes_alerta(conn: sqlite3.Connection) -> list[sqlite3.Row]:
-    """Alimentos cuya alerta de 7 días aún no se ha enviado. El scheduler decide
-    con `fechas.py` cuáles tocan de verdad."""
+    """Alimentos cuya alerta de caducidad próxima aún no se ha enviado."""
     return conn.execute(
-        "SELECT * FROM alimentos WHERE alerta_7dias_enviada = 0"
+        "SELECT * FROM alimentos WHERE alerta_enviada = 0"
     ).fetchall()
 
 
 def marcar_alerta_alimento(conn: sqlite3.Connection, id_: int) -> None:
-    conn.execute("UPDATE alimentos SET alerta_7dias_enviada = 1 WHERE id = ?", (id_,))
+    conn.execute("UPDATE alimentos SET alerta_enviada = 1 WHERE id = ?", (id_,))
+    conn.commit()
+
+
+def alimentos_pendientes_alerta_caducado(conn: sqlite3.Connection) -> list[sqlite3.Row]:
+    """Alimentos del frigo ya caducados cuya alerta 'ha caducado' no se ha enviado."""
+    return conn.execute(
+        """
+        SELECT * FROM alimentos
+        WHERE ubicacion = 'frigo' AND fecha_caducidad IS NOT NULL
+          AND alerta_caducado_enviada = 0
+        """
+    ).fetchall()
+
+
+def marcar_alerta_caducado(conn: sqlite3.Connection, id_: int) -> None:
+    conn.execute("UPDATE alimentos SET alerta_caducado_enviada = 1 WHERE id = ?", (id_,))
     conn.commit()
 
 

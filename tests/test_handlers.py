@@ -541,6 +541,30 @@ def test_quitar_resuelve_ambiguedad_con_ubicacion(conn_con_pollo_dos_sitios, est
     assert estado.get(1) is not None
 
 
+# --- _parsear_fecha_corta ---------------------------------------------------
+
+
+def test_parsear_fecha_corta_dia_futuro_mismo_mes():
+    hoy = date(2026, 6, 16)
+    assert handlers._parsear_fecha_corta("25/06", hoy) == date(2026, 6, 25)
+
+
+def test_parsear_fecha_corta_dia_pasado_mismo_mes_avanza_anio():
+    """Bug: 'DD/MM' con día ya pasado del mismo mes debe ir al año siguiente."""
+    hoy = date(2026, 6, 16)
+    assert handlers._parsear_fecha_corta("10/06", hoy) == date(2027, 6, 10)
+
+
+def test_parsear_fecha_corta_mes_futuro_mismo_anio():
+    hoy = date(2026, 6, 16)
+    assert handlers._parsear_fecha_corta("15/08", hoy) == date(2026, 8, 15)
+
+
+def test_parsear_fecha_corta_mes_pasado_avanza_anio():
+    hoy = date(2026, 6, 16)
+    assert handlers._parsear_fecha_corta("01/03", hoy) == date(2027, 3, 1)
+
+
 def test_quitar_no_encontrado_con_ubicacion_menciona_el_sitio(
     conn_con_pollo_dos_sitios, estado
 ):

@@ -194,3 +194,55 @@ def test_respuesta_no_encontrado_para_quitar_con_ubicacion():
     assert "pollo" in resp
     assert "despensa" in resp
     assert "botiquín" not in resp
+
+
+# --- linea_alimento despensa ------------------------------------------------
+
+
+def _fila_despensa(nombre, cantidad=1, unidad="botes", fecha_cong="2026-06-01"):
+    return {
+        "nombre": nombre,
+        "cantidad": cantidad,
+        "unidad": unidad,
+        "fecha_entrada": fecha_cong,
+        "categoria": "conservas",
+        "ubicacion": "despensa",
+    }
+
+
+def test_linea_alimento_despensa_muestra_despensa():
+    linea = presentacion.linea_alimento(
+        _fila_despensa("Lentejas"), _estado(tiene_regla=False, dias_restantes=None)
+    )
+    assert "despensa" in linea
+    assert "Lentejas" in linea
+    assert "congelado" not in linea
+
+
+def test_linea_alimento_despensa_sin_regla():
+    linea = presentacion.linea_alimento(
+        _fila_despensa("Garbanzos"), _estado(tiene_regla=False, dias_restantes=None)
+    )
+    assert "sin estimación" in linea
+
+
+# --- alerta_alimento_caducado -----------------------------------------------
+
+
+def _fila_frigo(nombre, cantidad=1, unidad="tupper"):
+    return {
+        "nombre": nombre,
+        "cantidad": cantidad,
+        "unidad": unidad,
+        "fecha_entrada": "2026-06-01",
+        "ubicacion": "frigo",
+        "fecha_caducidad": "2026-06-03",
+    }
+
+
+def test_alerta_alimento_caducado_contiene_nombre_y_quita():
+    resp = presentacion.alerta_alimento_caducado(_fila_frigo("Caldo"))
+    assert "Caldo" in resp
+    assert "quita" in resp.lower()
+    assert "frigo" in resp
+    assert "⚠️" in resp

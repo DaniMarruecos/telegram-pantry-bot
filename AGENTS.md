@@ -52,7 +52,7 @@ limpio, etc.). Las de proceso:
 6. **Stagea TODO** lo de la feature, incluidos los `progress/*` que acabas de tocar
    (`git add`), y **lanza el subagente `reviewer`** (ver §5). Audita el `git diff --staged`
    en frío. El reviewer te devuelve el dictamen **como texto** (su runtime le impide escribir
-   ficheros); **tú, el lanzador, lo persistes** en `progress/review_<feature>.md` antes de
+   ficheros); **tú, el lanzador, lo persistes** en `progress/reviews/review_<feature>.md` antes de
    commitear, y stageas ese fichero también. Si el veredicto es `BLOQUEADO`, arregla lo que
    señale y vuelve a lanzarlo. **No commitees con un review en `BLOQUEADO`.** Es una puerta
    dura, no un consejo: el código que tú escribiste y testeaste comparte tus puntos ciegos;
@@ -94,3 +94,10 @@ Mismo criterio que con los subagentes: no añadas maquinaria hasta que el proble
   concreta, nunca entero.** Solo cuando pase de ~600 líneas (o no consigas localizar una
   entrada pasada), archiva lo viejo a `progress/history-archive-AAAA.md` por fase/año. Antes
   de eso, no toques nada.
+
+- **`progress/reviews/` acumula `review_*.md`.** No entran en contexto al arrancar (solo
+  `current.md` lo hace), así que el coste es de claridad, no de tokens. Política de retiro:
+  cuando la carpeta supere ~20 ficheros, borra los de features cerradas hace >30 días —
+  su valor de referencia es mínimo: el diff ya vive en git y el cierre está en `history.md`.
+  Los `progress/harness_review_*.md` se conservan indefinidamente (son auditorías del
+  andamiaje, no gates de código).

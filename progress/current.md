@@ -9,17 +9,15 @@
 Bot completo y desplegado: lectura (consultar) y escritura (añadir/quitar) de alimentos y
 medicamentos con flujos multi-turno, alertas diarias (scheduler) y backup mensual. Soporte de
 ubicación (`congelador`/`frigo`/`despensa`), con caducidad almacenada para el frigo.
-**209 tests verdes** (LLM stubbeado, nunca se llama a la API real).
+**230 tests verdes** (LLM stubbeado, nunca se llama a la API real).
 
-Esquema de BD y modelo LLM viven en `tecnico.md` (reconciliado 2026-06-16 con el código:
-`gpt-5.4-mini` + Responses API/tool calling estricto; `alimentos` con
-`ubicacion`/`fecha_entrada`/`fecha_caducidad`).
+Esquema de BD y modelo LLM: ver `tecnico.md` (reconciliado 2026-06-16 con el código).
 
 ## Harness — subagentes
 
 - `reviewer` (`.claude/agents/reviewer.md`): audita el **código** en cada cierre. Puerta dura
   (`APROBADO/BLOQUEADO`), obligatorio (`AGENTS.md` §4).
-- `harness-reviewer` (`.claude/agents/harness-reviewer.md`, nuevo 2026-06-16): audita el
+- `harness-reviewer` (`.claude/agents/harness-reviewer.md`): audita el
   **andamiaje** (CLAUDE.md, AGENTS.md, docs/, progress/, .claude/, hooks). **Consultivo**
   (hallazgos + recomendaciones, sin veredicto), **disparo manual** (Dani lo pide; no entra en
   el cierre automático), modelo `opus`. Su output lo persiste el lanzador en
@@ -44,28 +42,11 @@ Esquema de BD y modelo LLM viven en `tecnico.md` (reconciliado 2026-06-16 con el
   añadir `PORT=8080` en las env vars del panel y hacer redeploy. Con eso la plataforma
   pinguea el puerto y la app nunca se autopara.
 
-## Frigo — alertas VIVAS (2026-06-16)
+## Frigo — alertas (2026-06-16)
 
-Dos alertas proactivas, cada una una sola vez por item:
-
-- **"Caduca mañana/hoy"** (`alerta_enviada`): `fechas.toca_alerta_frigo(fecha_cad, hoy)`,
-  umbral `<= 1`. Función pura en `fechas.py`, simétrica a `toca_alerta_comida`.
-- **"Ha caducado"** (`alerta_caducado_enviada`): `fechas.alimento_caducado(fecha_cad, hoy)`,
-  texto con sugerencia de `quitar` — no autoborra. Columna nueva con migración en `db.init_db`.
-
-Columna `alerta_7dias_enviada` renombrada a `alerta_enviada` (migración `RENAME COLUMN`).
-
-## Backlog técnico frigo — resuelto 2026-06-16
-
-Los 5 bugs de la revisión 2026-06-15 están cerrados:
-1. ✅ Parseo `DD/MM` — compara fecha completa, no solo mes.
-2. ✅ Timezone — `scheduler.enviar_alertas` usa `datetime.now(_MADRID).date()`.
-3. ✅ "0 día/s" → "hoy" / "mañana" en `presentacion.alerta_alimento`.
-4. ✅ `alerta_7dias_enviada` → `alerta_enviada` (migración `RENAME COLUMN`).
-5. ✅ `linea_alimento` tiene tercera rama `despensa` (no muestra "congelado").
-
-Pendiente sin bloqueante: "sobra" asume cocinada hoy (+3 días); si es de ayer el margen real
-es 2. Decisión de producto, no un bug técnico.
+Dos alertas proactivas por item, una sola vez cada una: "caduca mañana/hoy" (`alerta_enviada`,
+umbral ≤ 1 día) y "ha caducado" (`alerta_caducado_enviada`, no autoborra — sugiere `quitar`).
+Pendiente sin bloqueante: "sobra" asume cocinada hoy (+3 días); decisión de producto, no bug.
 
 ## Otros pendientes
 

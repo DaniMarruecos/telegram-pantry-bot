@@ -56,3 +56,37 @@ frío caza y el autor no. Validó el valor del subagente en su propio estreno.
 
 - Cuando se implemente la nota de voz (Whisper), retirar "voz" de `producto.md` §Fuera de
   alcance, para no dejar un puntero rancio.
+
+---
+
+# Harness review — 2026-06-16 (2ª auditoría, tarde)
+
+> Disparada por Dani tras observar acumulación de `review_*.md` en `progress/`. Persistido por
+> el lanzador (`AGENTS.md §5`).
+
+## Pregunta concreta de Dani
+1. ¿`history.md` append-only contamina contexto? **No.** Lectura perezosa, protegido por
+   `AGENTS.md §2/§6`; a 469 líneas está bajo el umbral de archivado (~600). Coste: disco, no tokens.
+2. ¿Los `review_*.md` acumulados son problema? **No de contexto, sí de claridad.** No entran
+   en arranque. Pero sin política de retiro crecen indefinidamente y entierran `current.md`/
+   `history.md` en un `ls progress/`.
+3. ¿Algo más? Drift de cifras (209 vs 230 tests en `current.md`) y re-hinchado de `current.md`
+   con detalle inferible del código.
+
+## Hallazgos y acciones tomadas en sesión
+
+| Hallazgo | Acción |
+|---|---|
+| `current.md`: "209 tests" (debería ser 230) | Corregido a 230 |
+| `current.md`: `harness-reviewer` marcado como "nuevo 2026-06-16" (caduca) | Quitado "nuevo" |
+| `current.md`: sección "Backlog frigo resuelto" duplica `history.md` | Eliminada |
+| `current.md`: "Frigo alertas VIVAS" cita firmas concretas inferibles del código | Colapsado a 3 líneas de estado |
+| `current.md`: esquema/modelo duplica `tecnico.md` | Sustituido por puntero |
+| 14 `review_*.md` en raíz de `progress/` sin política de retiro | Movidos a `progress/reviews/`; política añadida en `AGENTS.md §6` |
+| `AGENTS.md §4` apuntaba a `progress/review_<feature>.md` | Actualizado a `progress/reviews/review_<feature>.md` |
+
+## Diferido
+
+- Nit del hook `run_tests.py`: `except` silencioso cuando falta el venv. Actuar cuando se
+  toque `run_tests.py` por otra razón.
+- Acción pendiente de Dani (sin cambio): añadir `PORT=8080` en panel JustRunMy.App + redeploy.

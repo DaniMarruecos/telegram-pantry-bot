@@ -467,3 +467,19 @@ alucinó) y se actuaron en esta misma sesión:
   el encabezado "Frigo MVP Completado" (seguía parcial) y la línea duplicada de la Fase 1.
 - **Nota del `pre-push`** (`git config core.hooksPath`, que no viaja en un clone) movida de
   `current.md` a `docs/conventions.md`, donde sobrevive a la poda.
+
+## 2026-06-16 — Saneamiento del harness (2ª auditoría)
+
+Dani observó acumulación de `review_*.md` en `progress/` y lanzó el `harness-reviewer` para
+evaluar el impacto en contexto. Resultado: `history.md` no contamina (lectura perezosa, protegido
+en `AGENTS.md §6`); los `review_*.md` no afectan tokens pero sí claridad de directorio.
+
+Acciones tomadas:
+- **`progress/reviews/` creada**: los 14 `review_*.md` movidos a subcarpeta; `harness_review_*.md`
+  se quedan en raíz de `progress/` (son auditorías del andamiaje, no gates de código).
+- **`AGENTS.md §4/§6` actualizado**: ruta de reviews → `progress/reviews/review_<feature>.md`;
+  nuevo tripwire: cuando supere ~20 ficheros, borrar los de features cerradas >30 días.
+- **`current.md` compactado**: drift 209→230 tests corregido, "nuevo" del harness-reviewer
+  quitado, bloque "Backlog frigo resuelto" eliminado (duplicaba `history.md`), sección "Frigo
+  alertas VIVAS" colapsada a 3 líneas, esquema/modelo sustituido por puntero a `tecnico.md`.
+- Informe persistido en `progress/harness_review_2026-06-16.md` (appended).

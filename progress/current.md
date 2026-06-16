@@ -40,13 +40,12 @@ Esquema de BD y modelo LLM viven en `tecnico.md` (reconciliado 2026-06-16 con el
 - **Persistencia:** volumen `/data` (id 33357) + `DB_PATH=/data/casita.db` en el panel —
   confirmado correcto 2026-06-15. Sin servidor HTTP de salud (bot de polling; la plataforma
   recupera de crashes, no checa liveness de puerto).
-- ⚠️ **Free App Timer (sin resolver):** el plan gratis autopara la app si no recibe "ping" en
-  ~3 días (`free_tier_bound=true`, `ping_interval=3d`). Es un bot de polling (`portsCount: 0`)
-  → no hay puerto que la plataforma pinguee sola. **Los timestamps investigados el 2026-06-11
-  (`no_ping_stop_at_ts ~2026-06-14`) ya caducaron: re-verificar el estado real de la app antes
-  de nada.** No se confirmó qué cuenta exactamente como "ping" (sin docs públicas; web fetch
-  404/403). Decisión pendiente con Dani:
-  - **A.** Reset manual cada ~3 días desde el panel (choca con "cero mantenimiento" de `producto.md`).
+- **Free App Timer (stopgap activo; fix permanente pendiente):** el plan gratis autopara la app
+  si no recibe "ping" en ~3 días (`free_tier_bound=true`, `ping_interval=3d`); es un bot de
+  polling (`portsCount: 0`), así que no hay puerto que la plataforma pinguee sola. No se confirmó
+  qué cuenta exactamente como "ping" (sin docs públicas; web fetch 404/403). **Dani reactiva la
+  app a mano desde el panel cuando hace falta (opción A) — la app está viva.** A choca con el
+  "cero mantenimiento" de `producto.md`, así que el fix permanente sigue por decidir:
   - **B.** Mini endpoint HTTP `/health` en un hilo dentro de `bot.py` + puerto en el panel
     (`jrnm_set_app_ports`, no-secreto) para ping automático. Cambio pequeño y reversible que
     toca arquitectura de despliegue; convive bien con el dead-man's switch.

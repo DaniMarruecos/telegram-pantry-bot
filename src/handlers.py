@@ -85,15 +85,31 @@ def iniciar_anadir_alimento(
     """Arranca el flujo de añadir alimento.
 
     `datos_llm` viene ya extraído por `analizar_mensaje` (tool calling estricto):
-    nombre, cantidad, unidad, fecha_caduca, ubicacion, tipo_frigo.
+    items=[{nombre, cantidad, unidad, ubicacion, tipo_frigo, fecha_caduca}, ...].
     """
+    items = datos_llm.get("items") or []
+    if not items:
+        return no_entendido()
+    return _procesar_item_alimento(items[0], items[1:], user_id, estado, conn, cliente_llm, hoy)
+
+
+def _procesar_item_alimento(
+    item: dict,
+    items_pendientes: list,
+    user_id: int,
+    estado,
+    conn,
+    cliente_llm,
+    hoy: date,
+) -> str:
+    """Procesa un único item. Si hay items_pendientes, los encadena al terminar."""
     try:
-        nombre = datos_llm["nombre"]
-        cantidad = max(1, datos_llm.get("cantidad") or 1)
-        unidad = datos_llm.get("unidad")
-        ubicacion = datos_llm.get("ubicacion") or "congelador"
-        tipo_frigo = datos_llm.get("tipo_frigo")
-        fecha_caduca_str = datos_llm.get("fecha_caduca")
+        nombre = item["nombre"]
+        cantidad = max(1, item.get("cantidad") or 1)
+        unidad = item.get("unidad")
+        ubicacion = item.get("ubicacion") or "congelador"
+        tipo_frigo = item.get("tipo_frigo")
+        fecha_caduca_str = item.get("fecha_caduca")
 
         categoria = cliente_llm.inferir_categoria(nombre)
 
@@ -101,33 +117,19 @@ def iniciar_anadir_alimento(
             if fecha_caduca_str:
                 fecha_cad = date.fromisoformat(fecha_caduca_str)
                 db.add_alimento(
-                    conn,
-                    nombre,
-                    hoy,
-                    cantidad,
-                    unidad,
-                    categoria,
-                    ubicacion,
+                    conn, nombre, hoy, cantidad, unidad, categoria, ubicacion,
                     fecha_caducidad=fecha_cad,
                 )
-                return presentacion.respuesta_alimento_añadido_frigo(
-                    nombre, cantidad, unidad, fecha_cad
-                )
+                resp = presentacion.respuesta_alimento_añadido_frigo(nombre, cantidad, unidad, fecha_cad)
+                return _encadenar(resp, items_pendientes, user_id, estado, conn, cliente_llm, hoy)
             elif tipo_frigo == "sobra":
                 fecha_cad = hoy + timedelta(days=3)
                 db.add_alimento(
-                    conn,
-                    nombre,
-                    hoy,
-                    cantidad,
-                    unidad,
-                    categoria,
-                    ubicacion,
+                    conn, nombre, hoy, cantidad, unidad, categoria, ubicacion,
                     fecha_caducidad=fecha_cad,
                 )
-                return presentacion.respuesta_alimento_añadido_frigo(
-                    nombre, cantidad, unidad, fecha_cad
-                )
+                resp = presentacion.respuesta_alimento_añadido_frigo(nombre, cantidad, unidad, fecha_cad)
+                return _encadenar(resp, items_pendientes, user_id, estado, conn, cliente_llm, hoy)
             else:
                 estado.set(
                     user_id,
@@ -140,6 +142,7 @@ def iniciar_anadir_alimento(
                         "categoria": categoria,
                         "ubicacion": ubicacion,
                         "fecha_entrada": hoy.isoformat(),
+                        "items_pendientes": list(items_pendientes),
                     },
                 )
                 return presentacion.respuesta_pedir_fecha_caducidad_frigo(nombre)
@@ -152,19 +155,17 @@ def iniciar_anadir_alimento(
                 db.set_regla(conn, categoria, meses)
             db.add_alimento(conn, nombre, hoy, cantidad, unidad, categoria, ubicacion)
             fecha_mostrar = fechas.sumar_meses(hoy, meses)
-            return presentacion.respuesta_alimento_añadido(
-                nombre, cantidad, unidad, fecha_mostrar
-            )
+            resp = presentacion.respuesta_alimento_añadido(nombre, cantidad, unidad, fecha_mostrar)
+            return _encadenar(resp, items_pendientes, user_id, estado, conn, cliente_llm, hoy)
 
         # Sin fecha: buscar o pedir estimación al LLM
         meses = db.get_meses_regla(conn, categoria)
         if meses is None:
             meses = cliente_llm.estimar_meses(categoria)
             if meses is None:
-                db.add_alimento(
-                    conn, nombre, hoy, cantidad, unidad, categoria, ubicacion
-                )
-                return presentacion.respuesta_alimento_sin_fecha(nombre)
+                db.add_alimento(conn, nombre, hoy, cantidad, unidad, categoria, ubicacion)
+                resp = presentacion.respuesta_alimento_sin_fecha(nombre)
+                return _encadenar(resp, items_pendientes, user_id, estado, conn, cliente_llm, hoy)
             db.set_regla(conn, categoria, meses)
 
         fecha_cad_est = fechas.sumar_meses(hoy, meses)
@@ -179,6 +180,7 @@ def iniciar_anadir_alimento(
                 "categoria": categoria,
                 "ubicacion": ubicacion,
                 "fecha_entrada": hoy.isoformat(),
+                "items_pendientes": list(items_pendientes),
             },
         )
         return presentacion.respuesta_confirmar_alimento(nombre, meses, fecha_cad_est)
@@ -187,10 +189,40 @@ def iniciar_anadir_alimento(
         return presentacion.respuesta_sistema_caido()
 
 
+def _encadenar(
+    respuesta: str,
+    items_pendientes: list,
+    user_id: int,
+    estado,
+    conn,
+    cliente_llm,
+    hoy: date,
+) -> str:
+    """Si quedan items pendientes, procesa el siguiente y concatena las respuestas."""
+    if not items_pendientes:
+        return respuesta
+    siguiente = _procesar_item_alimento(
+        items_pendientes[0], items_pendientes[1:], user_id, estado, conn, cliente_llm, hoy
+    )
+    return respuesta + "\n\n" + siguiente
+
+
 def continuar_anadir_alimento(
-    mensaje: str, user_id: int, estado, conn, paso: str, datos: dict
+    mensaje: str,
+    user_id: int,
+    estado,
+    conn,
+    paso: str,
+    datos: dict,
+    *,
+    cliente_llm,
+    hoy: date | None = None,
 ) -> str:
     """Continuación del flujo: el usuario responde a '¿Correcto?' o da la fecha del frigo."""
+    if hoy is None:
+        hoy = date.today()
+    items_pendientes = datos.get("items_pendientes") or []
+
     if paso == "esperando_confirmacion":
         if _es_confirmacion(mensaje):
             db.add_alimento(
@@ -203,13 +235,12 @@ def continuar_anadir_alimento(
                 datos.get("ubicacion", "congelador"),
             )
             estado.limpiar(user_id)
-            return presentacion.respuesta_alimento_añadido_confirmado()
+            resp = presentacion.respuesta_alimento_añadido_confirmado()
+            return _encadenar(resp, items_pendientes, user_id, estado, conn, cliente_llm, hoy)
         estado.limpiar(user_id)
         return presentacion.respuesta_cancelado()
 
     if paso == "esperando_fecha_caducidad_frigo":
-        # Parseamos la fecha introducida (DD/MM o similar)
-        hoy = date.today()  # Para resolver el año
         fecha_cad = _parsear_fecha_corta(mensaje.strip(), hoy)
         if fecha_cad is None:
             return presentacion.respuesta_fecha_invalida_frigo()
@@ -225,9 +256,10 @@ def continuar_anadir_alimento(
             fecha_caducidad=fecha_cad,
         )
         estado.limpiar(user_id)
-        return presentacion.respuesta_alimento_añadido_frigo(
+        resp = presentacion.respuesta_alimento_añadido_frigo(
             datos["nombre"], datos["cantidad"], datos.get("unidad"), fecha_cad
         )
+        return _encadenar(resp, items_pendientes, user_id, estado, conn, cliente_llm, hoy)
 
     estado.limpiar(user_id)
     return no_entendido()

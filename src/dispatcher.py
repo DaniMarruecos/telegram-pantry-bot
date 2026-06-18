@@ -42,7 +42,7 @@ def procesar_mensaje(
     # 1. Flujo conversacional activo — continuar sin llamar al LLM
     flujo_activo = estado.get(user_id)
     if flujo_activo:
-        return _continuar_flujo(flujo_activo, mensaje, user_id, estado, conn, hoy)
+        return _continuar_flujo(flujo_activo, mensaje, user_id, estado, conn, hoy, cliente_llm)
 
     # 2. Sin flujo: clasificar intención + extraer datos con LLM (una llamada).
     # El LLM solo interpreta; quién ejecuta/confirma/borra lo decide este código.
@@ -85,6 +85,7 @@ def _continuar_flujo(
     estado: GestorEstado,
     conn,
     hoy: date,
+    cliente_llm,
 ) -> str:
     flujo = flujo_activo["flujo"]
     paso = flujo_activo["paso"]
@@ -92,7 +93,8 @@ def _continuar_flujo(
 
     if flujo == "anadir_alimento":
         return handlers.continuar_anadir_alimento(
-            mensaje, user_id, estado, conn, paso, datos
+            mensaje, user_id, estado, conn, paso, datos,
+            cliente_llm=cliente_llm, hoy=hoy,
         )
 
     if flujo == "anadir_medicamento":

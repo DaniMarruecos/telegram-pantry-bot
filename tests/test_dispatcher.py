@@ -75,10 +75,16 @@ def _llm_anadir_alimento(nombre="pollo", categoria="carne", meses=4):
             MSG_ANADIR: {
                 "intencion": "anadir_alimento",
                 "datos": {
-                    "nombre": nombre,
-                    "cantidad": 1,
-                    "unidad": None,
-                    "fecha_caduca": None,
+                    "items": [
+                        {
+                            "nombre": nombre,
+                            "cantidad": 1,
+                            "unidad": None,
+                            "ubicacion": None,
+                            "tipo_frigo": None,
+                            "fecha_caduca": None,
+                        }
+                    ]
                 },
             }
         },
@@ -276,10 +282,16 @@ def test_llm_caido_en_handler_escritura(conn, estado):
             return {
                 "intencion": "anadir_alimento",
                 "datos": {
-                    "nombre": "pollo",
-                    "cantidad": 1,
-                    "unidad": None,
-                    "fecha_caduca": None,
+                    "items": [
+                        {
+                            "nombre": "pollo",
+                            "cantidad": 1,
+                            "unidad": None,
+                            "ubicacion": None,
+                            "tipo_frigo": None,
+                            "fecha_caduca": None,
+                        }
+                    ]
                 },
             }
 

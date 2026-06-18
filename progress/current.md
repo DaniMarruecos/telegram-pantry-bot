@@ -9,7 +9,11 @@
 Bot completo y desplegado: lectura (consultar) y escritura (añadir/quitar) de alimentos y
 medicamentos con flujos multi-turno, alertas diarias (scheduler) y backup mensual. Soporte de
 ubicación (`congelador`/`frigo`/`despensa`), con caducidad almacenada para el frigo.
-**230 tests verdes** (LLM stubbeado, nunca se llama a la API real).
+**234 tests verdes** (LLM stubbeado, nunca se llama a la API real).
+
+`anadir_alimento` soporta múltiples items en un mensaje (cola secuencial): el bot procesa el
+primero (con su flujo normal, incluyendo preguntas si las necesita), y al cerrarlo arranca
+automáticamente el siguiente. Si el usuario cancela, se cancela toda la cola.
 
 Esquema de BD y modelo LLM: ver `tecnico.md` (reconciliado 2026-06-16 con el código).
 
@@ -58,4 +62,4 @@ Pendiente sin bloqueante: "sobra" asume cocinada hoy (+3 días); decisión de pr
   que es "Write"/"All" cuando se pueda.
 - **"sobra" asume hoy:** decisión de producto pendiente (ver backlog frigo arriba).
 
-*Nota: "añadir varios alimentos" y "notas de voz" cancelados (2026-06-16, sesgados).*
+*Nota: "notas de voz" cancelado (2026-06-16, sesgado). "Añadir varios alimentos" implementado 2026-06-18 (cola secuencial).*

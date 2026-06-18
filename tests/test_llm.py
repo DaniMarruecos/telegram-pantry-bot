@@ -40,19 +40,57 @@ def test_analizar_mensaje_anadir_extrae_en_una_llamada(fake_openai):
     fake = fake_openai(
         tool="anadir_alimento",
         argumentos={
-            "nombre": "pollo",
-            "cantidad": 2,
-            "unidad": "filetes",
-            "fecha_caduca": None,
+            "items": [
+                {
+                    "nombre": "pollo",
+                    "cantidad": 2,
+                    "unidad": "filetes",
+                    "ubicacion": None,
+                    "tipo_frigo": None,
+                    "fecha_caduca": None,
+                }
+            ]
         },
     )
     c = ClienteLLM(fake)
     res = c.analizar_mensaje("mete 2 filetes de pollo")
     assert res["intencion"] == "anadir_alimento"
-    assert res["datos"]["nombre"] == "pollo"
-    assert res["datos"]["cantidad"] == 2
+    assert res["datos"]["items"][0]["nombre"] == "pollo"
+    assert res["datos"]["items"][0]["cantidad"] == 2
     # Una única llamada a la API: clasificación + extracción juntas.
     assert len(fake.responses.llamadas) == 1
+
+
+def test_analizar_mensaje_anadir_multi_item(fake_openai):
+    """El LLM puede devolver varios items en un solo mensaje."""
+    fake = fake_openai(
+        tool="anadir_alimento",
+        argumentos={
+            "items": [
+                {
+                    "nombre": "pure de patata",
+                    "cantidad": 1,
+                    "unidad": None,
+                    "ubicacion": "frigo",
+                    "tipo_frigo": "sobra",
+                    "fecha_caduca": None,
+                },
+                {
+                    "nombre": "tupper de pollo al curry",
+                    "cantidad": 1,
+                    "unidad": None,
+                    "ubicacion": "frigo",
+                    "tipo_frigo": "sobra",
+                    "fecha_caduca": None,
+                },
+            ]
+        },
+    )
+    c = ClienteLLM(fake)
+    res = c.analizar_mensaje("añade pure de patata y tupper de pollo al curry al frigo")
+    assert res["intencion"] == "anadir_alimento"
+    assert len(res["datos"]["items"]) == 2
+    assert res["datos"]["items"][1]["nombre"] == "tupper de pollo al curry"
 
 
 def test_analizar_mensaje_tool_desconocido_se_normaliza(fake_openai):
@@ -86,6 +124,16 @@ def test_tools_son_estrictos_y_cerrados():
         params = t["parameters"]
         assert params["additionalProperties"] is False
         assert set(params["required"]) == set(params["properties"])
+
+
+def test_anadir_alimento_items_son_estrictos():
+    """El schema de cada item de anadir_alimento debe ser estricto y cerrado."""
+    anadir = next(t for t in TOOLS if t["name"] == "anadir_alimento")
+    item_schema = anadir["parameters"]["properties"]["items"]["items"]
+    assert item_schema["additionalProperties"] is False
+    assert set(item_schema["required"]) == set(item_schema["properties"])
+    assert "ubicacion" in item_schema["properties"]
+    assert "tipo_frigo" in item_schema["properties"]
 
 
 def test_quitar_items_tienen_ubicacion_estricta():

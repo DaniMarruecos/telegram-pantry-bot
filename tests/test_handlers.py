@@ -185,13 +185,19 @@ def estado():
     return GestorEstado()
 
 
-def _datos_alimento(nombre, cantidad=1, unidad=None, fecha_caduca=None):
+def _datos_alimento(nombre, cantidad=1, unidad=None, fecha_caduca=None, ubicacion=None, tipo_frigo=None):
     """Datos como los devuelve `analizar_mensaje` (tool calling estricto)."""
     return {
-        "nombre": nombre,
-        "cantidad": cantidad,
-        "unidad": unidad,
-        "fecha_caduca": fecha_caduca,
+        "items": [
+            {
+                "nombre": nombre,
+                "cantidad": cantidad,
+                "unidad": unidad,
+                "ubicacion": ubicacion,
+                "tipo_frigo": tipo_frigo,
+                "fecha_caduca": fecha_caduca,
+            }
+        ]
     }
 
 
@@ -262,7 +268,8 @@ def test_anadir_alimento_confirmar_guarda_en_bd(conn, estado):
         _datos_alimento("pollo"), 1, estado, conn, llm, HOY
     )
     resp = handlers.continuar_anadir_alimento(
-        "sí", 1, estado, conn, "esperando_confirmacion", estado.get(1)["datos"]
+        "sí", 1, estado, conn, "esperando_confirmacion", estado.get(1)["datos"],
+        cliente_llm=FakeClienteLLM(), hoy=HOY,
     )
     assert "Añadido" in resp
     assert estado.get(1) is None
@@ -276,11 +283,65 @@ def test_anadir_alimento_cancelar_no_guarda(conn, estado):
         _datos_alimento("pollo"), 1, estado, conn, llm, HOY
     )
     resp = handlers.continuar_anadir_alimento(
-        "no", 1, estado, conn, "esperando_confirmacion", estado.get(1)["datos"]
+        "no", 1, estado, conn, "esperando_confirmacion", estado.get(1)["datos"],
+        cliente_llm=FakeClienteLLM(), hoy=HOY,
     )
     assert "cancelado" in resp.lower()
     assert estado.get(1) is None
     assert len(db.buscar_alimentos(conn, "pollo")) == 0
+
+
+def test_anadir_alimento_dos_items_directos_se_encadenan(conn, estado):
+    """Dos sobras al frigo en un solo mensaje: ambas se añaden sin preguntas."""
+    llm = FakeClienteLLM(
+        categorias={"pure de patata": "verdura", "tupper de pollo al curry": "carne"}
+    )
+    datos = {
+        "items": [
+            {"nombre": "pure de patata", "cantidad": 1, "unidad": None,
+             "ubicacion": "frigo", "tipo_frigo": "sobra", "fecha_caduca": None},
+            {"nombre": "tupper de pollo al curry", "cantidad": 1, "unidad": None,
+             "ubicacion": "frigo", "tipo_frigo": "sobra", "fecha_caduca": None},
+        ]
+    }
+    resp = handlers.iniciar_anadir_alimento(datos, 1, estado, conn, llm, HOY)
+    assert "pure de patata" in resp.lower()
+    assert "tupper de pollo al curry" in resp.lower()
+    assert estado.get(1) is None
+    assert len(db.buscar_alimentos(conn, "pure de patata")) == 1
+    assert len(db.buscar_alimentos(conn, "tupper de pollo al curry")) == 1
+
+
+def test_anadir_alimento_dos_items_primero_con_confirmacion(conn, estado):
+    """Item 1 necesita confirmación (congelador sin regla): el flujo espera,
+    los items_pendientes se guardan en estado para procesar al confirmar."""
+    llm = FakeClienteLLM(
+        categorias={"merluza": "pescado", "pure de patata": "verdura"},
+        meses={"pescado": 3},
+    )
+    datos = {
+        "items": [
+            {"nombre": "merluza", "cantidad": 1, "unidad": None,
+             "ubicacion": None, "tipo_frigo": None, "fecha_caduca": None},
+            {"nombre": "pure de patata", "cantidad": 1, "unidad": None,
+             "ubicacion": "frigo", "tipo_frigo": "sobra", "fecha_caduca": None},
+        ]
+    }
+    resp = handlers.iniciar_anadir_alimento(datos, 1, estado, conn, llm, HOY)
+    assert "¿Correcto?" in resp
+    assert estado.get(1) is not None
+    assert len(estado.get(1)["datos"]["items_pendientes"]) == 1
+
+    # Al confirmar, se guarda merluza y se procesa el pure de patata
+    resp2 = handlers.continuar_anadir_alimento(
+        "sí", 1, estado, conn, "esperando_confirmacion", estado.get(1)["datos"],
+        cliente_llm=llm, hoy=HOY,
+    )
+    assert "Añadido" in resp2
+    assert "pure de patata" in resp2.lower()
+    assert estado.get(1) is None
+    assert len(db.buscar_alimentos(conn, "merluza")) == 1
+    assert len(db.buscar_alimentos(conn, "pure de patata")) == 1
 
 
 def test_anadir_alimento_llm_caido_devuelve_sistema_caido(conn, estado):

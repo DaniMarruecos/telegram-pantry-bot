@@ -483,3 +483,28 @@ Acciones tomadas:
   quitado, bloque "Backlog frigo resuelto" eliminado (duplicaba `history.md`), sección "Frigo
   alertas VIVAS" colapsada a 3 líneas, esquema/modelo sustituido por puntero a `tecnico.md`.
 - Informe persistido en `progress/harness_review_2026-06-16.md` (appended).
+
+---
+
+## 2026-06-18 — `anadir_alimento` multi-item (cola secuencial)
+
+**Qué se hizo:**
+- **`src/llm.py`**: el tool `anadir_alimento` pasa de objeto plano a `items: [...]` (mismo
+  patrón que `quitar`). Cada item lleva los 6 campos `required` con `additionalProperties:
+  False` (strict). `SISTEMA_CLASIFICADOR` actualizado con ejemplo multi-item.
+- **`src/handlers.py`**: lógica de añadir extraída a `_procesar_item_alimento`; nuevo helper
+  `_encadenar` que arranca el siguiente item de la cola. Paths de "añadir directo" encadenan al
+  terminar; los multi-turno guardan `items_pendientes` en el estado y encadenan al confirmar.
+  `continuar_anadir_alimento` recibe ahora `cliente_llm` (keyword-only) y `hoy`.
+- **`src/dispatcher.py`**: `_continuar_flujo` recibe y propaga `cliente_llm`/`hoy` para que la
+  continuación de flujo pueda encadenar items.
+- **Tests**: formato `{"items": [...]}` propagado a todos los stubs; 4 tests nuevos (schema
+  strict por item, multi-item directo, multi-item con confirmación, multi-item en `analizar_mensaje`).
+
+**Decisiones:**
+- Cancelar el item en curso descarta toda la cola pendiente, sin aviso. Decisión de producto
+  (familia de 2), no bug. Recogida en el review.
+- Si el LLM cae procesando el item 2, el item 1 ya guardado persiste; el bot responde "sistema
+  caído". Comportamiento aceptable (invariante de LLM caído se respeta).
+
+**Verificación:** 234 tests verdes. Reviewer: APROBADO (`progress/reviews/review_multi-item-anadir.md`).

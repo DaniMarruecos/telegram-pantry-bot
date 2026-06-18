@@ -44,7 +44,11 @@ SISTEMA_CLASIFICADOR = (
     "'¿hay pollo?' → consultar_alimento(ubicacion=null, busqueda='pollo'). "
     "'me duele la cabeza' → consultar_medicamento(sintoma='dolor'). "
     "'quita el yogur del frigo' → quitar(items=[{nombre='yogur', cantidad=null, "
-    "ubicacion='frigo'}])."
+    "ubicacion='frigo'}]). "
+    "'añade pollo y merluza al congelador' → anadir_alimento(items=["
+    "{nombre='pollo', cantidad=1, unidad=null, ubicacion='congelador', "
+    "tipo_frigo=null, fecha_caduca=null}, {nombre='merluza', cantidad=1, "
+    "unidad=null, ubicacion='congelador', tipo_frigo=null, fecha_caduca=null}])."
 )
 
 
@@ -101,30 +105,51 @@ TOOLS = [
     ),
     _tool(
         "anadir_alimento",
-        "El usuario quiere guardar/congelar/apuntar un alimento al congelador o frigorífico.",
+        "El usuario quiere guardar/congelar/apuntar uno o varios alimentos.",
         {
-            "nombre": {"type": "string", "description": "Nombre del alimento."},
-            "cantidad": {
-                "type": "integer",
-                "description": "Cantidad. 1 si no se especifica.",
-            },
-            "unidad": {
-                "type": ["string", "null"],
-                "description": "Unidad en texto libre ('filetes', 'bolsas'). null si no se dice.",
-            },
-            "ubicacion": {
-                "type": ["string", "null"],
-                "enum": ["congelador", "frigo", "despensa", None],
-                "description": "Dónde se guarda. Si no se dice, es null (defecto congelador).",
-            },
-            "tipo_frigo": {
-                "type": ["string", "null"],
-                "enum": ["sobra", "envasado", None],
-                "description": "Solo si va al frigo: clasifica si es una sobra cocinada (lentejas, tupper) o envasado/fresco (yogur, leche).",
-            },
-            "fecha_caduca": {
-                "type": ["string", "null"],
-                "description": "Fecha de caducidad explícita YYYY-MM-DD si se menciona; null si no.",
+            "items": {
+                "type": "array",
+                "description": "Lista de alimentos a añadir (uno o varios).",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "nombre": {
+                            "type": "string",
+                            "description": "Nombre del alimento.",
+                        },
+                        "cantidad": {
+                            "type": "integer",
+                            "description": "Cantidad. 1 si no se especifica.",
+                        },
+                        "unidad": {
+                            "type": ["string", "null"],
+                            "description": "Unidad en texto libre ('filetes', 'bolsas'). null si no se dice.",
+                        },
+                        "ubicacion": {
+                            "type": ["string", "null"],
+                            "enum": ["congelador", "frigo", "despensa", None],
+                            "description": "Dónde se guarda. Si no se dice, es null (defecto congelador).",
+                        },
+                        "tipo_frigo": {
+                            "type": ["string", "null"],
+                            "enum": ["sobra", "envasado", None],
+                            "description": "Solo si va al frigo: 'sobra' si es cocinado (tupper, lentejas), 'envasado' si es fresco/envasado (yogur, leche).",
+                        },
+                        "fecha_caduca": {
+                            "type": ["string", "null"],
+                            "description": "Fecha de caducidad explícita YYYY-MM-DD si se menciona; null si no.",
+                        },
+                    },
+                    "required": [
+                        "nombre",
+                        "cantidad",
+                        "unidad",
+                        "ubicacion",
+                        "tipo_frigo",
+                        "fecha_caduca",
+                    ],
+                    "additionalProperties": False,
+                },
             },
         },
     ),

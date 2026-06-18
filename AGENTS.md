@@ -58,6 +58,12 @@ limpio, etc.). Las de proceso:
    dura, no un consejo: el código que tú escribiste y testeaste comparte tus puntos ciegos;
    el reviewer arranca sin ellos.
 
+> **Guard automático del cierre.** Un hook `Stop` (`scripts/cierre_guard.py`) bloquea (exit 2)
+> si hay código (`src/`/`tests/`) **staged** sin que estén staged también el `review_*.md`, el
+> `history.md` y el `current.md`, o si está todo staged pero sin commitear. Es a este cierre lo
+> que `run_tests.py` es a los tests: la señal que faltaba. No salta mientras desarrollas (solo
+> ancla en código staged, no en árbol sucio). Rationale: `docs/desafios/cierre-guard.md`.
+
 ## 5. Subagentes
 
 Usamos **un** subagente, y solo uno: el **`reviewer`** (`.claude/agents/reviewer.md`).

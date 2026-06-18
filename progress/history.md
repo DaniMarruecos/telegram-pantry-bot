@@ -508,3 +508,27 @@ Acciones tomadas:
   caído". Comportamiento aceptable (invariante de LLM caído se respeta).
 
 **Verificación:** 234 tests verdes. Reviewer: APROBADO (`progress/reviews/review_multi-item-anadir.md`).
+
+---
+
+## 2026-06-18 — Guard del cierre de sesión (hook `Stop`)
+
+**Detonante:** Dani observó que la sesión para y declara "hecho" tras tests verdes sin correr
+el resto del cierre `AGENTS.md` §4 (reviewer → history → commit), y pidió que no vuelva a pasar
+en *otras* sesiones. Como una promesa en el chat no sobrevive a la sesión, el arreglo va al
+andamiaje.
+
+**Qué se hizo:**
+- **`scripts/cierre_guard.py`** (nuevo): hook `Stop` que bloquea (exit 2) si hay código
+  (`src/`/`tests/`) **staged** sin estar staged también `review_*.md` + `history.md` +
+  `current.md`, o si está todo staged pero sin commitear. Ancla en *staged* (acto deliberado),
+  no en árbol sucio, para no ser ruidoso en pleno desarrollo. Respeta `stop_hook_active`
+  (anti-lockup); nunca bloquea por fallo propio.
+- **`.claude/settings.json`**: registrado el hook bajo `Stop`.
+- **`docs/desafios/cierre-guard.md`** (nuevo): rationale, el problema de ruido y qué no
+  "limpiar" sin entender.
+- **`AGENTS.md` §4** y **`current.md`**: referencian el guard.
+
+**Verificación:** probado a mano los 3 caminos (sin código staged → pasa; código staged sin
+cierre → bloquea con checklist; `stop_hook_active` → pasa). Es cambio de harness: no toca
+`src/`/`tests/`, no requiere el reviewer de código.

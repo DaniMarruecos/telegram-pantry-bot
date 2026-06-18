@@ -17,8 +17,12 @@ automáticamente el siguiente. Si el usuario cancela, se cancela toda la cola.
 
 Esquema de BD y modelo LLM: ver `tecnico.md` (reconciliado 2026-06-16 con el código).
 
-## Harness — subagentes
+## Harness — subagentes y hooks
 
+- **Hooks** (`.claude/settings.json`): `run_tests.py` (PostToolUse: lint+tests al editar `.py`)
+  y `cierre_guard.py` (Stop: bloquea si hay código staged sin completar el cierre §4 —reviewer,
+  history, current, commit—; ancla en *staged*, no en árbol sucio, para no ser ruidoso).
+  Rationale del guard: `docs/desafios/cierre-guard.md`.
 - `reviewer` (`.claude/agents/reviewer.md`): audita el **código** en cada cierre. Puerta dura
   (`APROBADO/BLOQUEADO`), obligatorio (`AGENTS.md` §4).
 - `harness-reviewer` (`.claude/agents/harness-reviewer.md`): audita el

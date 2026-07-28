@@ -1,10 +1,14 @@
-# APP-Casita
+# telegram-pantry-bot
 
-Bot de Telegram que gestiona el congelador, el frigorífico y el botiquín de una casa
-mediante conversación en lenguaje natural. Sin comandos que aprender, sin app que instalar:
-se escribe al bot como se le escribiría a una persona.
+[![tests](https://github.com/DaniMarruecos/telegram-pantry-bot/actions/workflows/tests.yml/badge.svg)](https://github.com/DaniMarruecos/telegram-pantry-bot/actions/workflows/tests.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-En producción 24/7 desde junio de 2026, usado a diario por dos personas.
+Bot de Telegram que gestiona el congelador, el frigorífico, la despensa y el botiquín de una
+casa mediante conversación en lenguaje natural. Sin comandos que aprender, sin app que
+instalar: se le escribe como se le escribiría a una persona.
+
+Desplegado en un contenedor propio y en uso doméstico real (última verificación de servicio:
+junio de 2026).
 
 ```
 Tú:  ¿hay pollo?
@@ -23,9 +27,6 @@ Bot: Sí:
      · Ibuprofeno 600mg (2 cajas) — caduca 31/08/2027
      · Paracetamol 1g (1 caja) — caduca 31/03/2026 ⚠️ caducado
 ```
-
-Además envía alertas proactivas: avisa 7 días antes de que caduque un alimento y el mismo
-día que caduca un medicamento — una sola vez por item, sin spam.
 
 ---
 
@@ -50,14 +51,14 @@ Telegram → polling → ¿chat autorizado? ── no → ignorar en silencio
 JSON garantizada por la API en vez de por un parseo defensivo.
 
 Esto cierra clases enteras de bug por construcción. Ejemplo real del proyecto: la ubicación
-("congelador", "frigo", "despensa") es un campo `enum` propio, separado del texto de
-búsqueda. Sin esa separación, *"¿qué queda en el congelador?"* acaba buscando un alimento
-llamado "congelador".
+(`congelador`/`frigo`/`despensa`) es un campo `enum` propio, separado del texto de búsqueda.
+Sin esa separación, *"¿qué queda en el congelador?"* acaba buscando un alimento llamado
+"congelador" — que es exactamente el bug que provocó el refactor.
 
 **Invariante duro:** si el LLM falla o devuelve algo inválido se lanza `LLMError` y el bot
 responde *"sistema caído, vuelve a intentarlo"*. Nunca inventa una respuesta ni intenta
-funcionar sin LLM. Toda la superficie de la API vive en un único módulo (`src/llm.py`),
-inyectado como dependencia.
+funcionar sin LLM. Toda la superficie de la API vive en un único módulo
+([`src/llm.py`](src/llm.py)), inyectado como dependencia.
 
 Otros invariantes que el código sostiene:
 
@@ -69,65 +70,81 @@ Otros invariantes que el código sostiene:
 
 ---
 
-## Stack
+## Alertas de caducidad
 
-| Pieza | Elección | Por qué |
+Un job diario revisa el inventario. Cada alerta se envía **una sola vez** (flags en BD), y
+el bot nunca borra nada por su cuenta:
+
+| Qué | Cuándo avisa | Cómo se calcula la caducidad |
 |---|---|---|
-| Lenguaje | Python 3.12 | |
-| Mensajería | `python-telegram-bot` v21, modo *polling* | Sin necesidad de HTTPS ni webhook: corre en cualquier entorno |
-| LLM | OpenAI, Responses API + tool calling `strict` | Forma del JSON garantizada por la API. Coste real: <0,50 €/mes |
-| Scheduler | APScheduler v3 (hilo en el mismo proceso) | Alertas diarias sin infra extra |
-| Persistencia | SQLite sobre volumen persistente | Suficiente y sin operación para 2 usuarios |
-| Despliegue | Docker | |
+| Congelador | quedan **≤ 7 días** | No se almacena: se estima en runtime como `fecha_entrada + meses` de la categoría. Sin regla para esa categoría, no hay alerta |
+| Frigorífico | queda **≤ 1 día** | Fecha conocida, guardada al añadir (para sobras, `fecha_entrada + 3 días`) |
+| Ya caducado | al pasarse la fecha | Alerta aparte; sugiere quitarlo, no lo borra |
+| Medicamentos | el **mismo día** que caducan | Mes/año indicado por el usuario, tratado como fin de mes |
 
-Caché de caducidades: cuando el LLM estima por primera vez cuánto dura congelada una
+El umbral del frigo es `≤ 1` y no `== 1` a propósito: así la alerta sobrevive a días en que
+el bot no llegó a correr ([`fechas.py`](src/fechas.py)).
+
+Caché de estimaciones: cuando el LLM calcula por primera vez cuánto dura congelada una
 categoría nueva ("pescado" → 6 meses), el resultado se guarda en la tabla `reglas_caducidad`
 y se reutiliza. El coste por categoría se paga una sola vez.
 
 ---
 
-## Verificación
+## Operación
 
-**234 tests, todos deterministas.** El LLM está stubbeado en la totalidad de la suite:
-los tests nunca hacen una llamada real a la API, así que la suite es reproducible, gratis
-y rápida (~1,4 s completa).
-
-```bash
-python -m pytest -q     # 234 passed
-ruff check src tests scripts
-```
-
-El repositorio lleva sus propias puertas automáticas, no documentación de buenas intenciones:
-
-- **Al editar un `.py`** — un hook corre lint + tests automáticamente.
-- **Antes de un `push`** — un hook `pre-push` aborta si tests o lint están en rojo.
-- **Antes de cada commit** — un subagente revisor audita el diff en frío. Escribir código y
-  revisarlo en la misma sesión es un punto ciego; el revisor no ha visto cómo se escribió.
-  Las revisiones quedan versionadas en [`progress/reviews/`](progress/reviews/).
+- **Dead-man's switch:** el job diario hace ping a healthchecks.io **al terminar**. Si el
+  ping deja de llegar, avisa por email de que el bot está caído. Va al final a propósito:
+  solo pinguea si el job entero corrió, y un ping fallido nunca tumba el envío de alertas.
+- **Backup mensual automático:** la BD se envía como documento al propio grupo de Telegram.
+  Usa la API de backup de SQLite (`Connection.backup`) en vez de copiar el fichero a pelo,
+  que con la conexión abierta puede dar una copia corrupta. Restaurar = descargar el fichero
+  y apuntarle `DB_PATH`. Cero infraestructura extra.
+- **Health endpoint:** servidor HTTP mínimo en un hilo daemon, para plataformas que
+  autoparan un contenedor sin tráfico.
 
 ---
 
-## Estructura
+## Verificación
 
-```
-src/
-  bot.py            arranque, polling y servidor de health
-  dispatcher.py     enruta intención → handler; gestiona flujos multi-turno
-  handlers.py       lógica de cada intención (añadir/consultar/quitar)
-  llm.py            única puerta a la API del LLM (tool calling strict)
-  db.py             acceso a SQLite
-  estado.py         estado conversacional en memoria, por usuario
-  fechas.py         parseo y formato de fechas en español
-  presentacion.py   formato de las respuestas
-  scheduler.py      job diario de alertas de caducidad
+**234 tests, todos deterministas.** El LLM está stubbeado en la totalidad de la suite: los
+tests nunca hacen una llamada real a la API, así que la suite es reproducible, gratis y
+rápida (~1 s completa). CI lo corre sin ninguna clave configurada — si algún día un test
+necesitara una API key real, sería la señal de que el invariante se ha roto.
 
-producto.md         qué hace y para quién
-tecnico.md          stack, arquitectura, flujos y esquema de BD (manda sobre producto.md)
-docs/desafios/      rationale de decisiones no obvias, con fecha
+```bash
+pytest -q                        # 234 passed
+ruff check src tests scripts
 ```
 
-`producto.md` y `tecnico.md` se escribieron **antes** que el código y se mantienen
-reconciliados con él.
+**Evaluación del clasificador** ([`evals/`](evals/)) — aparte de los tests. Los tests
+verifican el código; el eval mide la **calidad del LLM** clasificando 48 frases reales en
+español contra la intención esperada, con [promptfoo](https://promptfoo.dev):
+
+```bash
+npx promptfoo@latest eval -c evals/promptfooconfig.yaml --env-file .env
+```
+
+A diferencia de la suite de tests, este eval **sí** llama a la API real (céntimos por
+ejecución). Existe porque un clasificador de intenciones no se valida con asserts: se mide.
+
+---
+
+## Cómo está construido el repositorio
+
+Además del código, el repo incluye el andamiaje con el que se construyó — es deliberado:
+
+- [`producto.md`](producto.md) y [`tecnico.md`](tecnico.md): la especificación, escrita
+  **antes** que el código y mantenida reconciliada con él. Ante conflicto, manda `tecnico.md`.
+- [`docs/desafios/`](docs/desafios/): el *rationale* de decisiones no obvias, con fecha —
+  por qué se descartó algo, no solo qué se eligió.
+- [`progress/reviews/`](progress/reviews/): auditorías de código en frío, una por cambio.
+  Escribir código y revisarlo en la misma sesión es un punto ciego; el revisor no ha visto
+  cómo se escribió.
+- Puertas automáticas, no documentación de buenas intenciones: lint + tests al editar un
+  `.py`, hook `pre-push` que aborta si algo está en rojo, y CI en cada push.
+- `CLAUDE.md` / `AGENTS.md` / [`.claude/`](.claude/): las reglas e invariantes que sigue
+  cualquier agente que trabaje en este repo, y el mapa de qué leer y cuándo.
 
 ---
 
@@ -136,33 +153,25 @@ reconciliados con él.
 ```bash
 git clone https://github.com/DaniMarruecos/telegram-pantry-bot.git
 cd telegram-pantry-bot
-python -m venv .venv && .venv/Scripts/activate   # Linux/macOS: source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 cp .env.example .env    # rellena TELEGRAM_TOKEN, OPENAI_API_KEY y CHAT_ID
 python -m src.bot
 ```
 
-Necesitas un bot de Telegram creado con [@BotFather](https://t.me/botfather) y el `chat_id`
-del grupo donde vivirá. Todas las variables están documentadas en
-[`.env.example`](.env.example).
+Necesitas un bot creado con [@BotFather](https://t.me/botfather) y el `chat_id` del grupo
+donde vivirá. Todas las variables están documentadas en [`.env.example`](.env.example).
 
 > Los secretos viven **solo** en `.env` (ignorado por git) o en variables de entorno del SO.
 > Ningún token aparece jamás como valor literal en el código, la config o los commits.
 
-Con Docker:
+## Stack
 
-```bash
-docker build -t app-casita .
-docker run --env-file .env -v casita-data:/data -e DB_PATH=/data/casita.db app-casita
-```
-
----
-
-## Estado
-
-Funcionalmente completo y en uso real. Registro de decisiones y trabajo pendiente en
-[`progress/current.md`](progress/current.md).
+Python 3.12 · [python-telegram-bot](https://python-telegram-bot.org) v21 en modo *polling*
+(sin necesidad de HTTPS ni webhook) · OpenAI Responses API con tool calling `strict`
+(coste estimado <0,50 €/mes) · SQLite sobre volumen persistente · alertas con la `JobQueue`
+de python-telegram-bot (APScheduler por debajo), zona horaria `Europe/Madrid` · Docker.
 
 ## Licencia
 

@@ -1,0 +1,30 @@
+name: tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Lint (ruff)
+        run: ruff check src tests scripts
+
+      # Sin secretos a propósito: el LLM está stubbeado en toda la suite, así que
+      # los tests corren sin TELEGRAM_TOKEN ni OPENAI_API_KEY. Si algún día un test
+      # necesitara una clave real, es señal de que ha roto el invariante.
+      - name: Tests
+        run: pytest -q

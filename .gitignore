@@ -18,3 +18,6 @@ evals/results-*.json
 
 # Volcados de diff temporales (no commitear)
 progress/staged_diff.diff
+
+# Artefactos de sesiones de Playwright MCP (logs y snapshots locales)
+.playwright-mcp/

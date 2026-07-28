@@ -56,6 +56,22 @@ Dos alertas proactivas por item, una sola vez cada una: "caduca mañana/hoy" (`a
 umbral ≤ 1 día) y "ha caducado" (`alerta_caducado_enviada`, no autoborra — sugiere `quitar`).
 Pendiente sin bloqueante: "sobra" asume cocinada hoy (+3 días); decisión de producto, no bug.
 
+## Investigación de harness engineering — ENTREGADA (2026-06-30)
+
+3 subagentes Sonnet (spawn puntual, `AGENTS.md §5`) por tipo de fuente. Salida en
+`docs/research/harness/`: `A-empirico.md` (papers/benchmarks), `B-referentes.md`
+(Anthropic/Cognition/OpenAI), `C-mecanismos.md` (hooks/skills/MCP/subagentes) y `SINTESIS.md`
+(fusión, contradicciones y acciones). Citas de mayor peso verificadas a mano (Microsoft
+`arXiv:2606.10209` y Anthropic "Effective harnesses for long-running agents": reales).
+
+Conclusión: el harness actual está alineado con evidencia + consenso de industria; en enforcement
+de cierre (hook `Stop`) va por delante del patrón publicado. **Dos mejoras baratas pendientes de
+decisión de Dani** (no implementadas): (1) evaluar `@AGENTS.md` en CLAUDE.md para carga
+determinista — ⚠️ verificar antes que el import no fuerce cargar AGENTS.md entero siempre, lo que
+rompería la divulgación progresiva; (2) documentar en AGENTS.md la frontera entre `current.md`
+(estado de producto, versionado) y auto memory `MEMORY.md` (aprendizajes del agente, local, no
+versionado). Skills/slash commands: diferidos, sin tripwire. Detalle en `SINTESIS.md §3`.
+
 ## Otros pendientes
 
 - **Eval 2.5 (opcional):** construir el provider Python que llame al `analizar_mensaje` real

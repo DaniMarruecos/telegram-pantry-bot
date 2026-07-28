@@ -34,6 +34,27 @@ llama `APP-Casita`; en GitHub es `telegram-pantry-bot` (nombre autoexplicativo p
 - **Protecciones activas en GitHub**: secret scanning + push protection (bloquea empujar un
   secreto detectable en el futuro).
 - Remotes: `origin` (GitHub, upstream de `master`) y `deploy` (JustRunMy.App, sin credenciales).
+- **CI**: `.github/workflows/tests.yml` (ruff + pytest en Python 3.12, **sin secretos** — si
+  algún día un test exige una API key real, es que se rompió el invariante del LLM stubbeado).
+  Badge en el README. Verde desde `a79c60d`.
+
+### Hallazgo al montar CI: el lint no era reproducible
+
+CI salió rojo con el mismo código que pasaba en local. `ruff.toml` no declaraba `select`, así
+que heredaba los **defaults de la versión instalada**, y `requirements.txt` no fija ruff
+(`>=0.4`). CI instaló una ruff más nueva que la local (0.15.17) y sus defaults más amplios
+dispararon `EXE001`/`PLW1510`/`BLE001` — reglas de estilo que la política escrita en el propio
+`ruff.toml` dice que NO se imponen. Agujero preexistente que solo se hizo visible con CI: el
+hook local podía estar verde mientras otra máquina fallaba. Arreglado con `select` explícito
+(`F`, `E4`, `E7`, `E9`), verificado con la ruff local **y** con la última publicada.
+
+### README: auditado contra el código (2026-07-28)
+
+Se corrigieron 5 afirmaciones que el código no sostenía — la peor, "24/7 usado a diario por
+dos personas", inventada y además contradicha por la acción pendiente de `PORT=8080`. Se
+añadió lo que el repo ya tenía y el README escondía: evals con promptfoo, backup mensual,
+dead-man's switch y health endpoint. **Pendiente de Dani:** una captura o GIF real del bot en
+Telegram — es lo que más le falta al README y no se puede fabricar.
 
 ## Harness — subagentes y hooks
 

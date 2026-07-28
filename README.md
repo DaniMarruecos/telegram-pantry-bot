@@ -134,8 +134,8 @@ reconciliados con él.
 ## Ejecutar en local
 
 ```bash
-git clone https://github.com/<usuario>/APP-Casita.git
-cd APP-Casita
+git clone https://github.com/DaniMarruecos/telegram-pantry-bot.git
+cd telegram-pantry-bot
 python -m venv .venv && .venv/Scripts/activate   # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 

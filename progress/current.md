@@ -17,6 +17,24 @@ automáticamente el siguiente. Si el usuario cancela, se cancela toda la cola.
 
 Esquema de BD y modelo LLM: ver `tecnico.md` (reconciliado 2026-06-16 con el código).
 
+## Publicado en GitHub (2026-07-28)
+
+**https://github.com/DaniMarruecos/telegram-pantry-bot** — público, MIT. El repo local se
+llama `APP-Casita`; en GitHub es `telegram-pantry-bot` (nombre autoexplicativo para CV).
+
+- **Historial reescrito**: los 46 commits pasaron de `danimarruecospa99@gmail.com` al email
+  anónimo `137060261+DaniMarruecos@users.noreply.github.com` (evita rastreo de spam). El árbol
+  de ficheros se verificó idéntico antes/después. Backup del original en `refs/original/`
+  (local, no empujado) — borrable con `git update-ref -d refs/original/refs/heads/master`.
+- **`user.email`/`user.name` locales del repo** fijados al email anónimo: los commits nuevos
+  ya no filtran el Gmail. El global sigue con el Gmail (afecta a otros proyectos).
+- **Verificado antes de publicar**: escaneo de patrones de secreto sobre los 427 blobs de TODO
+  el historial (0 hallazgos), `.env` nunca commiteado, 234 tests + ruff verdes, árbol en
+  GitHub sin `.env`/`.venv`/`*.db`. Se creó privado, se verificó, y luego se pasó a público.
+- **Protecciones activas en GitHub**: secret scanning + push protection (bloquea empujar un
+  secreto detectable en el futuro).
+- Remotes: `origin` (GitHub, upstream de `master`) y `deploy` (JustRunMy.App, sin credenciales).
+
 ## Harness — subagentes y hooks
 
 - **Hooks** (`.claude/settings.json`): `run_tests.py` (PostToolUse: lint+tests al editar `.py`)

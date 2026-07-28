@@ -37,9 +37,17 @@ Esquema de BD y modelo LLM: ver `tecnico.md` (reconciliado 2026-06-16 con el có
 
 - **Vivo** (verificado 2026-06-15): RUNNING, arranque limpio. En producción: tool calling
   estricto + `gpt-5.4-mini`, ruff/pre-push, dead-man's switch y backup mensual.
-- **Redeploy:** commit en `master` + `git push -u <url-con-credenciales> HEAD:deploy` (rama
-  `deploy`, **no** `master`/`main`). Dani tiene esa URL como remote local. Panel → app `35448`
-  → Deployment → sección "Deploy from Git".
+- **Redeploy:** commit en `master` + `git push <url-con-credenciales> HEAD:deploy` (rama
+  `deploy`, **no** `master`/`main`). Panel → app `35448` → Deployment → sección "Deploy from Git".
+  ⚠️ **Sin `-u`**: ese flag es lo que grababa la URL con contraseña en `.git/config`.
+- **⚠️ CREDENCIAL DE DEPLOY PERDIDA (2026-07-28) — acción pendiente de Dani:** al publicar en
+  GitHub se migró la contraseña del `.git/config` al almacén cifrado de Windows; JustRunMy.App
+  la rechazó (401) y git la purgó del almacén con `credential reject`. **Recuperarla del panel**
+  (Deployment → "Deploy from Git") y, ya que estaba en claro, **rotarla**. El bot en producción
+  no se vio afectado: solo bloquea redesplegar.
+  **VERIFICADO (2026-07-28):** JustRunMy.App **solo** autentica con la credencial incrustada en
+  la URL; el flujo estándar (helper → 401 → reintento) NO funciona. No reintentar migrarla al
+  almacén sin probar antes `git push --dry-run`. El remote `deploy` existe ya, sin credenciales.
 - **Regla de oro (secretos):** `TELEGRAM_TOKEN`/`OPENAI_API_KEY` los pone Dani a mano en el
   panel; el agente **NO** llama a `jrnm_*env_var*` (ver `docs/desafios/mcp-secretos.md`).
   `CHAT_ID`/`LOG_LEVEL`/`DB_PATH` sí son aptos para MCP.

@@ -1,6 +1,17 @@
-# Lint del harness (corre en el hook PostToolUse y a mano con:
+# Lint del harness (corre en el hook PostToolUse, en el pre-push y en CI):
 #   .venv\Scripts\python.exe -m ruff check src tests scripts
-# Reglas por defecto de ruff (errores reales: F=pyflakes, E4/E7/E9 críticos).
-# No imponemos estilo/formato: solo errores.
+#
+# Política: solo errores reales (F=pyflakes, E4/E7/E9 críticos). NO se impone
+# estilo ni formato.
+#
+# `select` es EXPLÍCITO a propósito. Antes se dependía de los defaults de ruff,
+# que cambian entre versiones: `requirements.txt` no fija la versión, así que CI
+# instalaba una ruff más nueva que la local y saltaban reglas de estilo
+# (EXE001, PLW1510, BLE001) que esta política rechaza — verde en local, rojo en
+# CI con el mismo código. Declarar las reglas hace el lint reproducible
+# independientemente de la versión instalada.
 
 target-version = "py312"
+
+[lint]
+select = ["F", "E4", "E7", "E9"]

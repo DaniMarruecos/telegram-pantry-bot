@@ -1,0 +1,67 @@
+---
+// Formulario general «Otra cosa» (presupuesto.md §3) y «¿Prefieres que te llamemos?» (contacto.md §5).
+import Opciones from './Opciones.astro'
+import Adjuntos from './Adjuntos.astro'
+import Enviar from './Enviar.astro'
+import Recibido from './Recibido.astro'
+import { negocio } from '../../data/negocio'
+
+interface Props {
+  titulo: string
+  hidden?: boolean
+  /** «llamada»: nombre, teléfono, franja y tema; solo «Que me llaméis». */
+  variante?: 'consulta' | 'llamada'
+}
+const { titulo, hidden = false, variante = 'consulta' } = Astro.props
+const p = variante === 'llamada' ? 'lla' : 'gen'
+const llamada = variante === 'llamada'
+---
+<form class="hoja" id={`${p}-form`} data-pedido="general" data-variante={variante} data-p={p} data-origen={`${negocio.sitio}${llamada ? '/contacto/' : '/presupuesto/'}`} aria-labelledby={titulo} novalidate hidden={hidden}>
+  {!llamada && (
+    <>
+      <div class="campo">
+        <label for={`${p}-texto`}>¿Qué necesitas?</label>
+        <textarea id={`${p}-texto`} name="texto" placeholder="Quiero unas baldas de roble para el hueco del salón, de 90 cm cada una." aria-describedby={`${p}-texto-error`}></textarea>
+        <p class="error" id={`${p}-texto-error`} data-error="datos.texto" hidden></p>
+      </div>
+      <Adjuntos p={p} legend="Foto o dibujo" accept="image/*,.heic,.heif,.pdf" ayuda="Opcional." />
+    </>
+  )}
+  <div class="campos">
+    <div class="campo">
+      <label for={`${p}-nombre`}>Tu nombre</label>
+      <input type="text" id={`${p}-nombre`} name="nombre" autocomplete="given-name" placeholder="Laura" required aria-describedby={`${p}-nombre-error`} />
+      <p class="error" id={`${p}-nombre-error`} data-error="contacto.nombre" hidden></p>
+    </div>
+    <div class="campo">
+      <label for={`${p}-telefono`}>Teléfono</label>
+      <input type="tel" id={`${p}-telefono`} name="telefono" autocomplete="tel" placeholder="600 000 000" required={llamada} aria-describedby={`${p}-telefono-ayuda ${p}-telefono-error`} />
+      {!llamada && <p class="ayuda" id={`${p}-telefono-ayuda`}>Para llamarte si lo prefieres, o si lo mandas por la web.</p>}
+      <p class="error" id={`${p}-telefono-error`} data-error="contacto.telefono" hidden></p>
+    </div>
+    {!llamada && (
+      <div class="campo">
+        <label for={`${p}-email`}>Email <span class="nota">(opcional)</span></label>
+        <input type="email" id={`${p}-email`} name="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="tu@email.com" aria-describedby={`${p}-email-error`} />
+        <p class="error" id={`${p}-email-error`} data-error="contacto.email" hidden></p>
+      </div>
+    )}
+  </div>
+  {!llamada && (
+    <Opciones idPrefijo={p} name="prefiere" legend="¿Cómo prefieres que te contestemos?" marcado="whatsapp" opciones={[
+      { v: 'whatsapp', t: 'WhatsApp' }, { v: 'llamada', t: 'Que me llaméis' }, { v: 'email', t: 'Email' },
+    ]} />
+  )}
+  <Opciones idPrefijo={p} name="franja" legend="¿Mejor por la mañana o por la tarde?" marcado="igual" si={llamada ? undefined : 'prefiere=llamada'} opciones={[
+    { v: 'manana', t: 'Mañana' }, { v: 'tarde', t: 'Tarde' }, { v: 'igual', t: 'Me da igual' },
+  ]} />
+  {llamada && (
+    <Opciones idPrefijo={p} name="tema" legend="¿De qué quieres hablar?" ayuda="Opcional." opciones={[
+      { v: 'Corte de tablero', t: 'Corte de tablero' }, { v: 'Encimera', t: 'Encimera' }, { v: 'Cubrerradiador', t: 'Cubrerradiador' },
+      { v: 'Puertas', t: 'Puertas' }, { v: 'Otra cosa', t: 'Otra cosa' },
+    ]} />
+  )}
+  <div class="trampa" aria-hidden="true"><label>Web de tu empresa <input type="text" name="web_empresa" tabindex="-1" autocomplete="off" /></label></div>
+  <Enviar llamada={llamada} />
+</form>
+<Recibido p={p} />

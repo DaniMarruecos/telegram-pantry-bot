@@ -1,0 +1,54 @@
+---
+// Formulario de cubrerradiador (cubrerradiadores.md §8, recorridos.md §4). Mínimo: nombre + las tres medidas o una foto.
+import { getCollection } from 'astro:content'
+import Opciones from './Opciones.astro'
+import Contacto from './Contacto.astro'
+import Adjuntos from './Adjuntos.astro'
+import Enviar from './Enviar.astro'
+import Recibido from './Recibido.astro'
+import { negocio } from '../../data/negocio'
+
+interface Props {
+  titulo?: string
+  hidden?: boolean
+}
+const { titulo = 'pide-cubre', hidden = false } = Astro.props
+const p = 'cub'
+const modelos = (await getCollection('cubrerradiadores')).map((m) => m.data).sort((a, b) => a.orden - b.orden)
+const reglas = Object.fromEntries(modelos.map((m) => [m.clave, { nombre: m.nombre, suma: m.suma_cm }]))
+---
+<form class="hoja" id={`${p}-form`} data-pedido="cubrerradiador" data-p={p} data-origen={`${negocio.sitio}/cubrerradiadores/`} data-reglas={JSON.stringify(reglas)} aria-labelledby={titulo} novalidate hidden={hidden}>
+  <Opciones idPrefijo={p} name="modelo" legend="¿Qué modelo?" marcado="aconsejadme"
+    opciones={[...modelos.map((m) => ({ v: m.clave, t: m.nombre })), { v: 'aconsejadme', t: 'Aconsejadme' }]} />
+
+  <fieldset>
+    <legend>Medidas del radiador <small>en centímetros</small></legend>
+    <p class="ayuda" id={`${p}-medidas-ayuda`}>Por fuera, lo más ancho, lo más alto y lo que sobresale de la pared.</p>
+    <div class="campos">
+      {[['ancho', '80'], ['alto', '65'], ['fondo', '10']].map(([k, ej]) => (
+        <div class="campo">
+          <label for={`${p}-${k}`}>{k[0].toUpperCase() + k.slice(1)}</label>
+          <span class="con-unidad" data-unidad="cm"><input id={`${p}-${k}`} name={k} inputmode="decimal" autocomplete="off" placeholder={ej} aria-describedby={`${p}-medidas-ayuda`} /></span>
+          <p class="aviso-suave" data-aviso={k} hidden></p>
+        </div>
+      ))}
+    </div>
+    <p class="error" data-error="datos.radiador_cm datos.radiador_cm.ancho datos.radiador_cm.alto datos.radiador_cm.fondo" hidden></p>
+    <p class="cuenta" data-mueble aria-live="polite"></p>
+  </fieldset>
+
+  <Opciones idPrefijo={p} name="acabado" legend="Acabado" marcado="aconsejadme" ayuda="En madera hay 18 colores: te los enseñamos." opciones={[
+    { v: 'madera', t: 'Madera' }, { v: 'lacado_blanco', t: 'Lacado blanco' }, { v: 'lacado_blanco_roto', t: 'Lacado blanco roto' }, { v: 'aconsejadme', t: 'Aconsejadme' },
+  ]} />
+  <Opciones idPrefijo={p} name="rodapie" legend="¿Hay rodapié detrás?" marcado="no_lo_se" ayuda="Si lo hay, lo cortamos sin coste." opciones={[
+    { v: 'si', t: 'Sí' }, { v: 'no', t: 'No' }, { v: 'no_lo_se', t: 'No lo sé' },
+  ]} />
+  <Opciones idPrefijo={p} name="instalado" legend="¿Instalado o lo recoges?" marcado="si" opciones={[
+    { v: 'si', t: 'Instalado' }, { v: 'no', t: 'Lo recojo', confirmar: 'si se puede recoger sin instalar' },
+  ]} />
+  <Adjuntos p={p} legend="Foto del radiador" accept="image/*,.heic,.heif,.pdf" ayuda="Mejor con el metro puesto. Hasta 5 archivos." />
+  <Contacto p={p} cpSi="instalado=si" />
+  <div class="trampa" aria-hidden="true"><label>Web de tu empresa <input type="text" name="web_empresa" tabindex="-1" autocomplete="off" /></label></div>
+  <Enviar />
+</form>
+<Recibido p={p} />

@@ -16,4 +16,12 @@ Manda sobre cualquier otro método de diseño de la oficina.
 8. **Bucle (sin límite fijo, Daniel 28-11):** el diseñador da mínimo 5 vueltas propias con registro en `work/vueltas.md`;
    después rondas con un crítico en frío nuevo cada vez hasta 34/40 en la rúbrica y 8,5/10 de listón. Antes: capturas a 1440/768/390 + crítico aislado con rúbrica de Impeccable, máximo 3 vueltas. Pulido final
    con Emil, Jakub y Vercel.
+   **Panel de críticos por skill (Daniel 28-11):** en cada ronda, tres agentes en frío, cada uno atado a una skill de
+   front que pasó Daniel, dan su opinión por separado:
+   - **Impeccable** (`critique.md`, `critique-rubric.md`, `craft-floor.md`): composición, jerarquía, nota /40.
+   - **Taste + copy-taste**: huellas de IA y de plantilla, texto, regla de la página corta.
+   - **Detalle (Jakub `better-typography`, `better-colors`, `better-accessibility` + Emil + Vercel
+     `web-design-guidelines`)**: escala tipográfica, color, contraste, estados, movimiento.
+   **El jefe es el juez:** lee las tres opiniones, decide qué arreglos van al diseñador y cuáles no, y lo apunta
+   en `work/vueltas.md` del diseño.
 9. **Puerta del jefe** con las webs de listón al lado. Después, el resto de páginas.

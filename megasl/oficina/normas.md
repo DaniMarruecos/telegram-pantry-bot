@@ -21,3 +21,7 @@
 8. **Git:** el jefe hace los commits. Tú dejas los ficheros escritos.
 9. **Informe final al jefe:** máximo 15 líneas: qué has entregado (rutas), las 3 decisiones clave con su
    porqué, lo que queda `[confirmar]` y lo que te ha bloqueado.
+10. **Herramientas con criterio:** una skill o un plugin entra solo si resuelve un problema concreto de esta
+    web, después de leerlo por dentro, y se comprueba sobre nuestro trabajo que aporta. Se instala lo mínimo;
+    lo que no se usa, fuera. Instalar o ejecutar binarios y scripts de terceros lo decide Daniel.
+11. **Autocrítica, nunca:** quien hace una pieza no se pone la nota. La crítica la hace otro puesto.

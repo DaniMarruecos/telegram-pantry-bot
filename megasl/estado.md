@@ -43,6 +43,12 @@ Montado: `proceso.md` (fases y capas), `bitacora.md` (registro), `investigacion/
 - Lo que sí funcionó y se conserva: el análisis del negocio, la competencia, la medición de velocidad
   y la base técnica (Astro).
 
+## Aprendizajes de la oficina (28-11-2026)
+- Daniel ve el boceto del director de arte todavía feo. Causas: la puerta del jefe revisaba el proceso y no el
+  resultado; el diseñador se puso su propia nota; las skills se instalaron por cantidad (14) y se aplicaron
+  leídas, sin su método de crítica; las referencias fueron webs del sector y faltó el listón de Daniel.
+- Cambios: puerta de diseño con crítica en frío y nota mínima; normas 10 y 11; Daniel da 2-3 webs de listón.
+
 ## Decisiones
 - Astro, mantenido por Daniel con Claude.
 - El orden de trabajo es el de `plan.md`.

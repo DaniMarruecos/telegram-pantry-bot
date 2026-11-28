@@ -28,6 +28,9 @@ Daniel es el cliente interno: valida la dirección y la entrega final.
 - Cada producto tiene su camino hasta pedir presupuesto.
 - Los textos suenan a persona del taller, en positivo y sin vocabulario de IA.
 - Las decisiones de diseño se apoyan en referencias reales y en el negocio.
+- **Diseño:** pasa solo con una crítica en frío (otro agente, rúbrica de Impeccable y huellas de IA de Taste)
+  con nota mínima, comparada lado a lado con las webs que Daniel pone como listón. El jefe mira el resultado,
+  no la justificación. Nada visual llega a Daniel por debajo de ese listón.
 - Lo que falla vuelve al trabajador con el motivo concreto.
 
 ## Registro

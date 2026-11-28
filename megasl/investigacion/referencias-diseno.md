@@ -8,10 +8,12 @@ cajas, tablas, pinta de formulario). Busco lo contrario con pruebas, no con gust
 
 **Cómo leer esto**
 - Lo que cito entre comillas está copiado de la web en esa fecha.
-- Lo que no he podido ver con mis ojos va marcado `[confirmar con captura]`. El proxy de la sesión no deja
-  abrir estas webs con el navegador, así que **no hay capturas**: tipografía, color y composición exacta
-  quedan pendientes de mirar (dominios al final). Lo que sí he leído es el texto, el orden de la página,
-  los textos alternativos de las fotos (dicen qué sale en cada una) y cómo se pide presupuesto.
+- **Capturas (28-11-2026, segunda vuelta):** hechas a 390 y 1440 px de 7 webs: J. Muñoz, YTG, Blanquer,
+  Maderas Pérez, deVOL, Sebastian Cox y Plykea. Tipografía y colores sacados del CSS calculado en el navegador
+  (Playwright). Están en `scratchpad/oficina/diseno/capturas/`. Garde Hvalsøe, RAW Heartwood y Minimaal en Mooi
+  siguen sin captura: su `www` redirige al dominio sin `www`, que el proxy no deja pasar. El resto de
+  referencias solo se ha leído: texto, orden de la página, textos alternativos de las fotos y forma de pedir
+  presupuesto.
 - `[I]` = conclusión mía.
 
 ---
@@ -26,6 +28,14 @@ cajas, tablas, pinta de formulario). Busco lo contrario con pruebas, no con gust
 - Producto: lista larga de trabajos reales descritos con materiales ("Oak and white kitchen with sideboard unit",
   "Custom kitchen under a Catalan vault").
 - Presupuesto: "Tell us what you have in mind" con teléfono, WhatsApp y email a la vista, y la dirección del taller.
+- **Visto en captura:** titulares en *Instrument Serif* 400 (66 px, interletraje -0,99 px) y texto en *Archivo*.
+  Fondo blanco y gris piedra #F5F4F2, texto #101010 y #5C5A56, acento granate #75010F en botones y etiquetas.
+  Las dos fotos (1986 y hoy) son reales y sin retocar: padre e hijo junto a la máquina, taller lleno de cosas.
+  La sección de contacto **no tiene formulario**: el teléfono "609 34 77 78" va en grande como un titular,
+  con un botón de WhatsApp y la dirección del taller. En el móvil, teléfono y WhatsApp siempre en la cabecera.
+  Las fotos de trabajos son de móvil, con la garrafa de agua a la vista. Lo flojo: etiquetas en mayúsculas
+  espaciadas encima de cada titular ("THE WORKSHOP", "PROJECTS") y tres tarjetas con icono, dos tics de plantilla.
+  Capturas: `jm-portada-*.png`, `jm-generaciones-1440.png`, `jm-contacto-1440.png`.
 - **Tomaríamos:** la pareja de fotos antes y ahora. MEGA lleva desde 1989: una foto antigua del almacén
   junto a una de hoy cuenta 37 años sin escribir ni una cifra. `[confirmar: ¿tienen fotos antiguas?]`
 - Ojo: la versión en español cacheada (ebanisteriajm.com) es la web antigua; la nueva es la de /en/.
@@ -37,6 +47,12 @@ cajas, tablas, pinta de formulario). Busco lo contrario con pruebas, no con gust
 - Presupuesto: "No importa si tienes los planos definitivos, un render, un boceto o simplemente una idea".
   Cada servicio del pie enlaza al formulario con el interés ya marcado (`/contacto?interest=cocinas`).
 - Reseñas con voz real: "han sido serios, van cuando dicen e hicieron el trabajo todo de corrido".
+- **Visto en captura:** todo en *Inter* (h1 de 48 px a 700), negro #171717 sobre #FAFAFA, franja marrón #9A7B4F,
+  botones con radio de 8 px y etiqueta en píldora ("Nuestros servicios"). La portada abre con el logo solo en
+  pantalla blanca y una cinta de logos de clientes (Loewe, Abanca, Inditex). Tarjetas de servicio con foto e
+  icono superpuesto. **El formulario de contacto tiene 19 campos**, con NIF, razón social y dirección de
+  facturación: justo el "aspecto de formulario" que suspendió Daniel. Capturas: `ytg-portada-*.png`,
+  `ytg-contacto-*.png`.
 - **Tomaríamos:** el formulario que llega ya sabiendo de qué producto vienes, y la frase de "un boceto vale".
 - Descartamos: la tira "22 años de experiencia · Fabricación propia · Equipo especializado" (muletilla de plantilla).
 
@@ -44,12 +60,24 @@ cajas, tablas, pinta de formulario). Busco lo contrario con pruebas, no con gust
 - Gente: tres miembros de la familia con nombre, cargo y una frase suya en portada.
 - Producto: catálogo de especies y tienda con precios ("Rodajas abedul… desde 16,00 € hasta 45,00 €").
 - Extra: visita virtual 360º del almacén.
+- **Visto en captura:** la portada es una foto de **su propia nave** con el rótulo; la sección Historia lleva
+  una foto antigua de la fachada con el cartel pintado a mano. Retrato redondo de Luis Blanquer con su frase.
+  Titulares en *LUZSANS* en mayúsculas (48 px a 800), menú en *Montserrat*, acento naranja #D97941, grises
+  #7A7A7A y #2A2A2A. Formulario corto: nombre, email, mensaje. Capturas: `blanquer-*.png`.
 - **Tomaríamos:** caras con nombre y una frase dicha por ellos, y la visita al almacén.
 - Descartamos: portada saturada de galerías de ferias y ayudas; mayúsculas por todas partes.
 
 **4. Maderas Pérez (Madrid, Malasaña)** — https://www.maderas-perez.es/ (ya analizada en `competencia.md`)
 - Proceso en cinco pasos con su propio lenguaje: "Elige el material / Pon tus medidas / Dinos dónde lo quieres
   / Paga / A currar".
+- **Visto en captura:** la portada abre con **las dudas reales del cliente** escritas a mano sobre la foto:
+  "¿Me tengo que llevar todo el tablero?", "¿Me cabe en el coche?", "¿Me lo llevan?". Debajo, los tableros
+  como muestras (OSB, contrachapado, plastificado, macizo) sobre fondos de color. La página de pedido lista seis
+  pasos ("Dinos las medidas y el material… Te lo enviamos") junto a un móvil con su propia herramienta:
+  pestañas Materiales y Medidas, filas de unidades, largo y ancho, "Añadir medida". El formulario de contacto
+  pide nombre, email, teléfono y "Escribe aquí tu pedido con las medidas y características". *Roboto*, azul
+  petróleo #1E86A2 y #165D71, fondo #F6F4F1. Lo flojo: tarjetas con sombra y fotos de banco en servicios.
+  Capturas: `perez-portada-*.png`, `perez-pedido-*.png`.
 - **Tomaríamos:** pasos cortos dichos como se diría en el mostrador. Es el registro que buscamos para el corte.
 
 ### Reino Unido
@@ -61,6 +89,12 @@ cajas, tablas, pinta de formulario). Busco lo contrario con pruebas, no con gust
 - Presupuesto: página "Our Kitchen Design Service" con lo que necesitan de ti: dirección, plazos, presupuesto
   orientativo y "a simple hand-drawn plan" con un enlace a un artículo y vídeo de cómo dibujarlo.
   Cita de 2-3 horas y sales con planos y presupuesto desglosado.
+- **Visto en captura:** una sola familia serif, *EB Garamond* (400 y 500, cursiva para los precios), con
+  *Gill Sans Nova* (Typekit) fina solo para etiquetas pequeñas. Fondo blanco, texto gris #595959, negro #121212,
+  franja de menú #F2F2F2. Sin cajas, sin sombras, sin radios: una rejilla de cuatro fotos casi cuadradas y
+  debajo de cada una nombre, horquilla de precio en cursiva y una frase. **Todo el color lo ponen las fotos.**
+  La página del servicio de diseño es texto corrido en desplegables, sin formulario: se pide por email.
+  Capturas: `devol-*.png`.
 - **Tomaríamos:** la lista "lo que nos tienes que traer" y la guía de cómo medir. Para encimeras y armarios
   de MEGA es el camino más corto a un presupuesto cerrable.
 
@@ -68,6 +102,11 @@ cajas, tablas, pinta de formulario). Busco lo contrario con pruebas, no con gust
 - Proceso: diseño (con "a design fee equivalent to 10%"), materiales, producción ("a 12 week lead time"),
   precio ("50% deposit… the remaining 50% when the piece is ready"), entrega y cuidados.
 - Honestidad con el material: "We happily use wood with shakes, knots, ripple and waney edges".
+- **Visto en captura:** la portada es el menú: tres verbos gigantes en serif rojo sobre una foto aérea de
+  bosque ("Buy / Commission / Collaborate"). Rojo #AA1414 y melocotón #FFE2CF como fondo de página, texto
+  #4E3013. Texto en *freight-sans-pro* (Typekit). Los titulares piden *Cormorant Garamond*, que en la captura
+  no cargó. Las fotos de producto de la página de encargo tampoco cargaron en el navegador sin cabeza.
+  `[confirmar en un navegador normal]`. Capturas: `cox-*.png`.
 - **Tomaríamos:** contar el proceso con números reales y avisar de lo que la madera hace. Para MEGA:
   plazo de corte, mínimo de piezas gratis, qué pasa con los sobrantes. `[confirmar con el negocio]`
 
@@ -99,6 +138,11 @@ cajas, tablas, pinta de formulario). Busco lo contrario con pruebas, no con gust
 - Menú con tres acciones a la vista: "Quote", "Showroom", "Samples".
 - Plazos publicados: "4–6 weeks to manufacture and deliver".
 - Origen: "Born from a problem we had ourselves".
+- **Visto en captura:** menú con "QUOTE" marcado como primera opción; *Brandon Grotesque* para titulares y
+  *Proxima Nova* para texto (Typekit). Azul marino #1E3246, crema #F7F4EB, rosa #FFD4CB en botones planos.
+  La página de presupuesto da una horquilla ("typically cost £6,000–£12,000+") y explica paso a paso cómo
+  sacar el enlace del plano de IKEA. La portada sale como 404 en el navegador sin cabeza y el formulario no
+  se pinta: viene de otro dominio. Capturas: `plykea-presupuesto-*.png`.
 - **Tomaríamos:** el menú con acciones en vez de secciones, y las muestras. Encaja con los frentes de armario
   en kit de MEGA.
 
@@ -248,8 +292,9 @@ Sacado de `frontend-design` (Anthropic) y de `reference/craft-floor.md` de Impec
 
 ## 5. Qué falta para cerrar la dirección visual
 
-- **Capturas** a 390 y 1440 px de las referencias 1, 2, 5, 7, 9, 10, 13, 14, 17, 19 y 21 para confirmar
-  tipografía, color y composición. Dominios necesarios en el proxy (ver informe): ebanisteriajm.com,
+- **Capturas pendientes:** Garde Hvalsøe, RAW Heartwood y Minimaal en Mooi (hace falta el dominio sin `www`:
+  gardehvalsoe.dk, rawheartwood.com, minimaalenmooi.com) y las referencias 7, 9, 13, 14, 17 y 21.
+  Lista completa de dominios de la primera vuelta: ebanisteriajm.com,
   ytgcarpenter.com, blanquer.com, devolkitchens.co.uk, sebastiancox.co.uk, pluck.co.uk, nakedkitchens.com,
   uncommonprojects.co.uk, plykea.com, vastern.co.uk, gardehvalsoe.dk, spekva.com, manmadefurniture.nl,
   nakagawa.works, timeandstyle.com, takumi-woodwork.com, oakv.co.jp, rawheartwood.com, gobywalnut.com,
@@ -259,3 +304,33 @@ Sacado de `frontend-design` (Anthropic) y de `reference/craft-floor.md` de Impec
 - **Fotos de MEGA**: fachada, máquina mural, canteadora, exposición, las dos personas, trabajos terminados
   y, si existen, fotos antiguas (pregunta 8 de `negocio.md`).
 - **Nombres** de las dos personas y permiso para salir en la web `[confirmar]`.
+
+---
+
+## 6. Lo visto en captura — principios para el director de arte
+
+Copiar el principio, no la estética. Ninguna de estas webs es "la web de MEGA".
+
+1. **El teléfono es un titular.** J. Muñoz pone el número en grande y un botón de WhatsApp, sin formulario.
+   Para MEGA: 915 510 262 y WhatsApp (660 079 491 `[confirmar]`) visibles en cada página y fijos en la
+   cabecera del móvil.
+2. **El formulario pregunta lo que el carpintero necesita, nada más.** Pérez pide nombre, teléfono y
+   "tu pedido con las medidas" y explica antes qué pasa después. YTG pide 19 campos con NIF y dirección de
+   facturación: eso es lo que no hay que hacer. Los datos de factura, cuando haya pedido.
+3. **La portada contesta las dudas del mostrador.** "¿Me cabe en el coche?" (Pérez) dice más que cualquier
+   eslogan. Las preguntas reales de los clientes de MEGA salen de la investigación de clientes `[confirmar]`.
+4. **Las fotos ponen el color; la interfaz se calla.** deVOL usa blanco, un gris y una sola familia de letra;
+   el color es el de las cocinas. Sin cajas, sombras ni tarjetas con icono. Para MEGA: las melaminas, las
+   cantoneras y la madera son la paleta.
+5. **La foto verdadera gana a la bonita.** Padre e hijo en el taller en 1986 y hoy (J. Muñoz), la nave con
+   su rótulo antiguo (Blanquer). Fotos de móvil bien encuadradas valen, si son de verdad.
+6. **Una letra con carácter y otra que se lea sola.** Las serif que funcionan (Instrument Serif en J. Muñoz,
+   EB Garamond en deVOL) van con una sans de texto tranquila o solas. `[I]` Ojo: serif más fondo crema es el
+   cliché de IA que avisa `frontend-design`. Si va serif, el fondo y el acento salen de MEGA, no del crema.
+7. **El menú como acciones.** Sebastian Cox convierte la portada en tres verbos; Plykea pone "Quote" primero.
+   Para MEGA, algo como "Pide un corte", "Encarga a medida", "Ven a vernos" `[redactor]`.
+8. **El precio, cuando existe, en la tarjeta del producto.** deVOL pone la horquilla en cursiva bajo cada
+   cocina. MEGA ya tiene uno publicado: puertas lacadas a 201 € y 271 €.
+9. **Lo que no se copia:** etiquetas en mayúsculas espaciadas sobre cada titular (J. Muñoz, deVOL), píldoras
+   y tarjetas con icono superpuesto (YTG), titulares en mayúsculas (Blanquer, Pérez), tarjetas con sombra y
+   fotos de banco (Pérez), la cinta de logos de clientes famosos (YTG).

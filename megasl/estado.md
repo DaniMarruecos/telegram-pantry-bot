@@ -50,6 +50,8 @@ Montado: `proceso.md` (fases y capas), `bitacora.md` (registro), `investigacion/
 - Cambios: puerta de diseño con crítica en frío y nota mínima; normas 10 y 11; Daniel da 2-3 webs de listón.
 
 ## Decisiones
+- 28-11: proceso de diseño nuevo (`oficina/proceso-diseno.md`); Taste completa instalada (sin hook); sorteo de
+  Impeccable por su API pública; fotos de ejemplo con licencia en la demo; red del entorno abierta.
 - Astro, mantenido por Daniel con Claude.
 - El orden de trabajo es el de `plan.md`.
 - La demo se presentará en un enlace privado de claude.ai.

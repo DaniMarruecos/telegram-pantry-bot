@@ -11,7 +11,6 @@ description: >-
   product, shop, cafe, hotel, studio, SaaS, AI, developer-tool or game site, as static HTML/CSS or
   inside an existing React, Next.js, Vue, Svelte, Astro or Tailwind project, or when the user says
   a page looks generic, templated or "AI-made".
-# [MEGA] Bloque hooks (Stop -> node scripts/gate.mjs) retirado al instalar: los scripts no se instalan ni se ejecutan.
 ---
 
 # tasteskill 2.5

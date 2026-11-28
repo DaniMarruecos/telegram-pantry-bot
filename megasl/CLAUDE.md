@@ -41,7 +41,9 @@ calidad antes de pasar de ronda, y hace los commits.
 ## Reglas de contenido
 - Usa solo datos verificados del negocio (`negocio.md`). Lo dudoso va marcado como "confirmar".
 - Testimonios, cifras y promesas: solo los que el negocio dé por buenos.
-- Fotos reales del negocio; las de banco de imágenes quedan fuera.
+- Fotos reales del negocio cuando existan. En la demo, fotos de ejemplo con licencia (Unsplash/Wikimedia vía
+  `photos.mjs` de Taste, con créditos), señaladas en modo demo como "aquí iría una foto vuestra de…" (decisión de
+  Daniel, 28-11-2026).
 
 ## Decisiones tomadas
 - Tecnología: **Astro**. Lo montan y mantienen Daniel y Claude. WordPress, descartado por Daniel.

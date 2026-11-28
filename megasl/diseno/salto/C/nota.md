@@ -1,0 +1,11 @@
+# C · La estantería (primera pantalla, 28-11-2026)
+1. **Idea:** la portada se ordena como el almacén: seis palabras grandes (Tablero, Corte a medida, Cantos, Encimeras, Puertas, Cubrerradiadores), cada una un enlace y cada una sobre su balda (un filete fino); a su derecha, en pequeño, la medida o el dato real del oficio. Retícula fina de dos columnas como Huguet; a la derecha, el material.
+2. **Titular:** "Vendemos tablero, lo cortamos a tu medida y le ponemos canto. En Puente de Vallecas desde 1989." Teléfono, dirección y correo arriba, sin buscar.
+3. **Letra:** Ronzino (Collletttivo, fundición-colectivo italiana), Regular y Medium, licencia SIL OFL 1.1, autoalojada en `fonts/`. Una sola familia: los datos van en la misma letra con cifras tabulares, en pequeño y en gris pardo. Nada de letra expresiva.
+4. **Color:** todo sale del tablero. Fondo blanco melamina #F4F4F1, letra casi negra #24201C (el fondo de la foto), filetes y datos en el pardo del aglomerado (#D2CCC2, #675F56; 5,7:1 de contraste), selección y foco en el color de la viruta (#E2D3B4). Sin acento.
+5. **Foto:** canto de un tablero aglomerado de cerca, «Spanplatte.jpg» de Elke Wetzig (Wikimedia Commons, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Spanplatte.jpg), versión de 1920 px. Crédito y aviso de demo en el pie: "Aquí irá una vuestra: tablero del almacén visto de canto".
+6. **Movimiento (uno):** al cargar, las baldas se colocan de izquierda a derecha una tras otra (scaleX, 1,1 s, ease-out exponencial, 75 ms de desfase). El texto está visible desde el principio. Con `prefers-reduced-motion` no se mueve nada.
+7. **Estados:** al pasar o enfocar una balda, el filete se oscurece y engorda a 2 px y el dato pasa a negro; con teclado, además, fondo color viruta.
+8. **Móvil (390):** cabecera con nombre y teléfono, dirección debajo, titular y las seis baldas con el dato debajo de cada palabra; la foto entra al final de la pantalla e invita a bajar.
+9. **Confirmar con MEGA:** precio de puertas (182 € + IVA, vigencia), cuántas piezas entran en el corte gratis, materiales de encimera (por eso su dato no lleva cifra) y "10 modelos, 18 acabados" de cubrerradiadores.
+10. **Pendiente:** la foto viene a 1920 px porque Commons limitaba descargas (429); bajar el original de 3000 px antes de publicar. Los enlaces apuntan a anclas de páginas que aún no existen.

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maderas Eugenio García, tablero y taller en Vallecas</title>
+<meta name="description" content="Almacén de tablero y taller en la calle Mendívil 24, Puente de Vallecas, desde 1989. Corte a medida, cantos, encimeras, puertas y cubrerradiadores. 915 510 262.">
+<link rel="preload" href="fonts/Ronzino-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Ronzino"; src: url("fonts/Ronzino-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Ronzino"; src: url("fonts/Ronzino-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+:root {
+  --papel: #F4F4F1;   /* blanco de melamina */
+  --tinta: #24201C;   /* el fondo oscuro de la foto, no negro puro */
+  --dato: #675F56;    /* viruta en sombra: medidas y textos de apoyo */
+  --filete: #D2CCC2;  /* la balda: gris pardo del aglomerado lijado */
+  --viruta: #E2D3B4;  /* la cara del aglomerado: selección y foco suave */
+  --pie-foto: #BDB4A7;
+  --gut: 24px;
+  --t-balda: clamp(2.25rem, 1rem + 4.1vw, 4.5rem);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--papel); color: var(--tinta); -webkit-text-size-adjust: 100%; scrollbar-color: var(--filete) var(--papel); }
+body {
+  font-family: "Ronzino", "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px; line-height: 1.45;
+  font-feature-settings: "kern", "liga";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh; min-height: 100svh;
+  display: grid; grid-template-rows: auto 1fr;
+}
+::selection { background: var(--viruta); color: var(--tinta); }
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+
+/* ── Retícula: dos columnas con filetes finos, como Huguet ── */
+.top, .almacen {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.top { border-bottom: 1px solid var(--filete); }
+.top > * { padding: 20px var(--gut) 18px; }
+.top > * + * { border-left: 1px solid var(--filete); }
+.marca { grid-column: span 4; font-weight: 500; letter-spacing: -0.005em; }
+.donde { grid-column: span 3; }
+.llamar { grid-column: span 5; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.llamar a { text-underline-offset: 4px; }
+.llamar a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.tel { font-weight: 500; font-feature-settings: "tnum", "lnum"; letter-spacing: 0.01em; }
+.mail { color: var(--dato); }
+
+.estante { grid-column: span 7; display: flex; flex-direction: column; }
+.foto { grid-column: span 5; border-left: 1px solid var(--filete); padding: 10px; }
+
+h1 {
+  font-weight: 400;
+  font-size: clamp(1.375rem, 0.9rem + 1.05vw, 1.875rem);
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+  max-width: 21em;
+  text-wrap: balance;
+}
+.entrada { padding: 40px var(--gut) 46px; border-bottom: 1px solid var(--filete); }
+h1 .sigue { display: block; }
+
+/* ── Las baldas ── */
+.baldas { list-style: none; }
+.balda {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 24px;
+  padding: 14px var(--gut) 12px;
+}
+.balda::after {               /* el filete es la tabla de la estantería */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--filete);
+  transform-origin: 0 50%;
+  transition: background-color .25s ease, height .25s ease;
+}
+.nombre {
+  font-size: var(--t-balda);
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  font-weight: 400;
+}
+.dato {
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--dato);
+  font-feature-settings: "tnum", "lnum", "case";
+  letter-spacing: 0.005em;
+  text-align: right;
+  transition: color .25s ease;
+}
+.balda:hover::after, .balda:focus-visible::after { background: var(--tinta); height: 2px; }
+.balda:hover .dato, .balda:focus-visible .dato { color: var(--tinta); }
+.balda:focus-visible { outline: none; background: color-mix(in srgb, var(--viruta) 35%, transparent); }
+
+/* ── La foto ── */
+.foto figure { position: relative; height: 100%; min-height: 520px; background: #1d1a17; overflow: hidden; }
+.foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 18% 0%; display: block; }
+.foto figcaption {
+  position: absolute; left: 18px; right: 18px; bottom: 16px;
+  font-size: 13px; line-height: 1.4; color: var(--pie-foto);
+  max-width: 34em;
+}
+.foto figcaption a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* ── El único movimiento: las baldas se colocan una tras otra al cargar ── */
+@media (prefers-reduced-motion: no-preference) {
+  .balda::after { animation: colocar 1.1s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(120ms + var(--i) * 75ms); }
+  @keyframes colocar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+
+/* ── Móvil ── */
+@media (max-width: 860px) {
+  :root { --gut: 16px; }
+  .top > * { padding: 14px var(--gut) 12px; }
+  .marca { grid-column: span 7; }
+  .llamar { grid-column: span 5; flex-direction: column; align-items: flex-end; gap: 0; }
+  .mail { display: none; }
+  .donde { grid-column: 1 / -1; order: 3; border-left: 0 !important; border-top: 1px solid var(--filete); padding-top: 10px; font-size: 15px; }
+  .estante, .foto { grid-column: 1 / -1; }
+  .foto { border-left: 0; padding: 8px 8px 0; }
+  .foto figure { min-height: 0; aspect-ratio: 4 / 3; }
+  .foto img { object-position: 30% 40%; }
+  body { display: block; }
+  .entrada { padding: 22px var(--gut) 26px; }
+  .balda { grid-template-columns: 1fr; padding: 10px var(--gut) 10px; row-gap: 2px; }
+  .dato { text-align: left; font-size: 14px; }
+}
+@media (max-width: 400px) { .marca { font-size: 16px; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="marca" href="./">Maderas Eugenio García</a>
+  <p class="donde">Calle Mendívil 24, Puente de Vallecas</p>
+  <p class="llamar">
+    <a class="tel" href="tel:+34915510262">915 510 262</a>
+    <a class="mail" href="mailto:megasl@megasl.com">megasl@megasl.com</a>
+  </p>
+</header>
+
+<main class="almacen">
+  <div class="estante">
+    <div class="entrada"><h1>Vendemos tablero, lo cortamos a tu medida y le ponemos canto. <span class="sigue">En Puente de Vallecas desde 1989.</span></h1></div>
+    <ul class="baldas">
+      <li><a class="balda" style="--i:0" href="#tablero"><span class="nombre">Tablero</span><span class="dato">2440 × 1220, de 4 a 19 mm</span></a></li>
+      <li><a class="balda" style="--i:1" href="#corte"><span class="nombre">Corte a medida</span><span class="dato">a escuadra, gratis si son pocas piezas</span></a></li>
+      <li><a class="balda" style="--i:2" href="#cantos"><span class="nombre">Cantos</span><span class="dato">PVC, ABS, chapa y macizo hasta 15 mm</span></a></li>
+      <li><a class="balda" style="--i:3" href="#encimeras"><span class="nombre">Encimeras</span><span class="dato">de cocina, a la medida del hueco</span></a></li>
+      <li><a class="balda" style="--i:4" href="#puertas"><span class="nombre">Puertas</span><span class="dato">lacadas en blanco desde 182 € + IVA</span></a></li>
+      <li><a class="balda" style="--i:5" href="#cubrerradiadores"><span class="nombre">Cubrerradiadores</span><span class="dato">10 modelos, 18 acabados</span></a></li>
+    </ul>
+  </div>
+
+  <div class="foto">
+    <figure>
+      <img src="img/aglomerado-canto.jpg" width="1920" height="1018"
+           alt="Canto de un tablero aglomerado de cerca: la cara lisa arriba y las virutas prensadas en el corte.">
+      <figcaption>Foto de ejemplo de <a href="https://commons.wikimedia.org/wiki/File:Spanplatte.jpg">Elke Wetzig</a>, CC BY-SA 3.0. Aquí irá una vuestra: tablero del almacén visto de canto.</figcaption>
+    </figure>
+  </div>
+</main>
+
+</body>
+</html>

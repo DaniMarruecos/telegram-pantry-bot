@@ -31,5 +31,14 @@ Se amplía tras cada ronda. El crítico de diseño lo lee antes de puntuar.
    concreto, una letra con carácter usada con calma, fotos grandes, movimiento fino; ni palabras coloreadas en
    titulares ni bloques de "preguntas", "pasos" o "quiénes somos" de manual.
 
-## Listón
-Pendiente: 2-3 webs que Daniel elija y sus marcas de "me gusta / no me gusta" del tablero.
+## Listón: marcas del tablero (28-11-2026, 16 de 23)
+- **Le gustan:** Union Boulangerie (vídeo de manos trabajando, barrio), Nakagawa (luz lenta sobre el material,
+  calma), Huguet (el material como portada, retícula fina), Cumella (taller en fotos de carrete, sobrio).
+  Y las cuatro interacciones: plano de corte en vivo, encimera en L con cotas, cantos que se marcan tocando el
+  borde y tablero con canto en 3D ligero.
+- **No le gustan:** Lajoya (color plano chillón), Higashiya, Choosing Keeping (ilustración), Printed Matter
+  (collage desenfadado) y las cuatro láminas de letra expresiva (cartel, albarán, ferretería, lápiz).
+- **Sin marcar:** Labour and Wait, Santa & Cole, Casa Bosques, Santal, MTM, color de compacto, fotos.
+- **Lectura:** calma, documental y material real; foto y vídeo de trabajo de verdad; letra sobria y bien
+  compuesta, nada de rótulo expresivo ni retro; color contenido. Las herramientas sí, si son claras y están
+  bien hechas, dentro de las páginas de producto (no como reclamo de portada).

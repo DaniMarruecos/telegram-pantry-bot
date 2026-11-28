@@ -195,8 +195,8 @@ Regla común para todas las páginas de producto (sale de `busquedas.md` §12 y 
 |---|---|
 | **Búsquedas** | Marca: «maderas eugenio garcía madrid» (existe; «megasl», «mega maderas» y «maderas mendivil» no llevan a MEGA [V §0.1]). Almacén: «almacen de maderas madrid», «almacen tableros madera madrid», «almacén de madera cerca de mí», «maderas vallecas», «tienda maderas vallecas», «corte maderas vallecas» (ahí el autocompletado sugiere al vecino Muñoz Cuenca, no a MEGA [V]). **Consecuencia:** el nombre que se trabaja es «Maderas Eugenio García», con MEGA como apoyo: título de la portada, nombre del sitio y `name` del JSON-LD empiezan por él |
 | **Pregunta del cliente** | ¿Qué es este sitio, me sirve para lo mío y cómo pido? |
-| **Contenido mínimo** | 1) Quiénes sois en una frase: almacén de tablero y taller de carpintería en Puente de Vallecas desde 1989. 2) Dos caminos claros: **«Lo montas tú»** (corte, canteado, mecanizado, tablero) y **«Te lo hacemos»** (encimeras, puertas lacadas, cubrerradiadores; armarios en armariosmadrid.online). 3) Una entrada por producto con su dato más fuerte: tarifa publicada o regla (corte a escuadra gratis `[confirmar nº de piezas]`, puertas desde 182 € en block sin IVA `[confirmar vigencia]`, regla de medida del cubrerradiador). 4) «Cómo pedir precio»: una foto o un boceto vale; te contestamos por WhatsApp o teléfono. 5) Lo que dicen los clientes: plazos cumplidos, montaje limpio, buen precio, con las reseñas de Google literales `[confirmar permiso]`. 6) Las personas: Santiago y Eugenio con foto y una frase suya `[confirmar quiénes son y si quieren salir]`; si no hay permiso, el bloque es el almacén (fachada, máquina, exposición). 7) Para profesionales: despiece por archivo, canteado de formas y macizo hasta 15 mm, mecanizado. 8) Dirección, horario `[confirmar]`, metro Puente de Vallecas y bus 141 |
-| **Acción** | Principal: «Pide precio» (abre `/presupuesto/`, que pregunta qué producto). Secundarias: WhatsApp y llamar |
+| **Contenido mínimo** | **Orden y detalle cerrados en `estrategia/portada-jerarquia.md` (28-11-2026), que manda sobre esta fila.** Cinco bloques: 1) primera pantalla con el nombre, una frase que dice qué hacéis y dónde (Vallecas, 1989), el botón «Pide precio» y la foto del material; 2) la estantería con todas las líneas de producto y su dato real («Lo montas tú» / «Te lo hacemos»); 3) para profesionales; 4) la gente y una reseña `[confirmar permisos]`; 5) cierre con «Pide precio». **Teléfono, dirección y horario no van en la primera pantalla:** van en el pie, en `/contacto/` y en el JSON-LD |
+| **Acción** | Principal: «Pide precio» (abre `/presupuesto/`, que pregunta qué producto). Secundaria: WhatsApp. Llamar, desde el pie y el menú del móvil |
 | **Fuera** | Tiras de cifras grandes, «1.500+ proyectos», «98 %», «35 años» de armariosmadrid.online (sin verificar) |
 
 ### 4.2 Corte y canteado de tablero `/corte-de-tableros/` [demo]
@@ -299,8 +299,8 @@ Sin desplegables: 6 entradas caben. En F2, «Corte de tablero» puede abrir un d
 Catálogo de tableros y Compacto HPL si el menú crece.
 
 Móvil (390 px):
-- Cabecera: logo, botón de WhatsApp y «Menú». El menú abre la lista de arriba y, al final, teléfono, dirección y
-  horario.
+- Cabecera: logo, botón «Pide precio» y «Menú» (ver `portada-jerarquia.md` §3). El menú abre la lista de arriba
+  y, al final, teléfono, WhatsApp, dirección y horario.
 - **Barra fija abajo en las páginas de producto**: «Pide precio» (baja al formulario) y «Llamar». Se esconde
   mientras el formulario está en pantalla para no tapar el botón de enviar [I].
 
@@ -317,6 +317,10 @@ Móvil (390 px):
 | Armarios a medida (armariosmadrid.online) | | | |
 
 Última línea: Maderas Eugenio García SL, CIF B79302261, desde 1989.
+
+El pie es el sitio de los datos de contacto en todas las páginas (dirección enlazada a Maps, cómo llegar, horario,
+teléfono, WhatsApp, email), agrupados en «Ven al almacén» y «Habla con nosotros». Detalle y fuentes en
+`portada-jerarquia.md` §3.
 
 ### 5.3 Enlaces internos
 

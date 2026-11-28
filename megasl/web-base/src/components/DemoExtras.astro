@@ -1,0 +1,44 @@
+---
+import { negocio, horario } from '../data/negocio'
+---
+  <div class="dock">
+    <a class="btn out" href={`tel:${negocio.telefonoE164}`}>Llamar</a>
+    <a class="btn" href="#presupuesto">Presupuesto de corte</a>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script is:inline define:vars={{ horario }}>
+    (function(){
+      var DAYS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+      function now(){
+        try{
+          var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),o={};
+          p.forEach(function(x){o[x.type]=x.value});
+          return {d:{Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[o.weekday],h:(+o.hour%24)+(+o.minute)/60};
+        }catch(e){var n=new Date();return {d:n.getDay(),h:n.getHours()+n.getMinutes()/60};}
+      }
+      function f(h){return (h<10?'0':'')+h+':00'}
+      var t=now(),open=false,txt='Cerrado ahora';
+      (horario[t.d]||[]).forEach(function(r){if(t.h>=r[0]&&t.h<r[1]){open=true;txt='Abierto · cierra a las '+f(r[1]);}});
+      if(!open){outer:for(var i=0;i<8;i++){var d=(t.d+i)%7,rs=horario[d]||[];for(var j=0;j<rs.length;j++){if(i>0||rs[j][0]>t.h){txt='Cerrado · abre '+(i===0?'hoy':i===1?'mañana':'el '+DAYS[d].toLowerCase())+' a las '+f(rs[j][0]);break outer;}}}}
+      document.querySelectorAll('[data-open]').forEach(function(el){el.classList.toggle('is-open',open);el.querySelector('span').textContent=txt;});
+      document.querySelectorAll('[data-hours]').forEach(function(tb){
+        var h='';[1,2,3,4,5,6,0].forEach(function(d){var rs=horario[d]||[];h+='<tr'+(d===t.d?' class="today"':'')+'><td>'+DAYS[d]+(d===t.d?' (hoy)':'')+'</td><td>'+(rs.length?rs.map(function(r){return f(r[0])+'–'+f(r[1])}).join(' · '):'Cerrado')+'</td></tr>';});
+        tb.innerHTML=h;
+      });
+      // Ajustes de la demo
+      var KEY='mega-demo-wa', b=document.getElementById('setToggle'), p=document.getElementById('settings'), inp=document.getElementById('demoWa'), msg=document.getElementById('demoWaMsg');
+      function get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
+      inp.value=get();
+      b.addEventListener('click',function(){var h=p.hidden;p.hidden=!h;b.setAttribute('aria-expanded',String(h));});
+      document.getElementById('demoWaSave').addEventListener('click',function(){
+        var v=inp.value.replace(/[^0-9]/g,'');
+        if(v&&v.length<9){msg.textContent='Ese número parece corto. Ponlo con prefijo, por ejemplo 34600111222.';return;}
+        try{localStorage.setItem(KEY,v);msg.textContent=v?'Guardado. Los pedidos de prueba irán a +'+v+'.':'Sin número: WhatsApp te dejará elegir el chat.';}
+        catch(e){msg.textContent='Este navegador no deja guardar ajustes. WhatsApp te dejará elegir el chat al enviar.';}
+        document.dispatchEvent(new CustomEvent('demo-wa-changed'));
+      });
+      window.megaDemoWa=get;
+      window.megaToast=function(t){var el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(window.__tt);window.__tt=setTimeout(function(){el.hidden=true},3500);};
+    })();
+  </script>

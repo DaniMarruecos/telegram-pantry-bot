@@ -1,0 +1,9 @@
+---
+import { negocio } from '../data/negocio'
+---
+<footer class="site-foot">
+  <div class="in row">
+    <div><strong style="color:#fff">{negocio.nombre}</strong> · {negocio.direccion} · CIF {negocio.cif}</div>
+    <div><a href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a> · <a href={`mailto:${negocio.email}`}>{negocio.email}</a></div>
+  </div>
+</footer>

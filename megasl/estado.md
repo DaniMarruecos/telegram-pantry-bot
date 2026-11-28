@@ -1,0 +1,39 @@
+# Estado del proyecto — web de MEGA
+
+Última actualización: 28-11-2026.
+
+## Dónde estamos
+**Paso 1 del plan (entender el negocio), a punto de empezar.**
+Siguiente acción: ejecutar la skill `product-marketing` con lo que ya sabemos (`negocio.md`) y sacar
+el documento de contexto `megasl/.agents/product-marketing.md` + las preguntas para el negocio.
+
+## Pendiente de instalar
+- Plugin **Website Copywriting & Positioning** (catálogo de plugins de claude.ai, autor Sergey Skripko).
+  Se activa desde claude.ai; su código está solo en el catálogo.
+- Skills de diseño del paso 3: se instalan cuando lleguemos a ese paso.
+
+## Lo que ya está hecho
+- Auditoría de megasl.com → `investigacion/auditoria-web-actual.md`.
+- Competencia en Madrid y referentes → `investigacion/competencia.md`.
+- Investigación funcional de GitHub (motor de corte, Astro, CMS) → `investigacion/github-funcional.md`.
+- Skills y plugins localizados (estrategia, textos, SEO y diseño) → `investigacion/skills-y-plugins.md`.
+- Base técnica de la web en Astro, medida con Lighthouse → `web-base/`.
+- Informe del estudio publicado (enlace privado de Daniel): https://claude.ai/artifact/2VReUXDEZUerd5wBunrhL9
+
+## Aprendizajes del primer intento (para hacerlo bien ahora)
+- Daniel valoró el diseño y los textos del primer intento con un 1/10: fríos, técnicos, de usted,
+  tipografía condensada, cajas y tablas, aspecto de formulario. Ese diseño queda descartado.
+- La causa: se fabricó antes de entender el negocio y sin herramientas de diseño ni de estrategia.
+- Lo que sí funcionó y se conserva: el análisis del negocio, la competencia, la medición de velocidad
+  y la base técnica (Astro).
+
+## Decisiones
+- Astro, mantenido por Daniel con Claude.
+- El orden de trabajo es el de `plan.md`.
+- La demo se presentará en un enlace privado de claude.ai.
+- WhatsApp de prueba en la demo: el número de Daniel (lo pone él en "Ajustes de la demo").
+
+## Entorno de la sesión en la nube
+Entorno "Estudio web MEGA" con acceso a: megasl.com, armariosmadrid.online, cdn.website-start.de
+(estilos de IONOS), images.unsplash.com, cdn.pixabay.com, api.fontsource.org, cdn.jsdelivr.net y
+jsonplaceholder.typicode.com (estos cinco últimos solo para compilar plantillas).

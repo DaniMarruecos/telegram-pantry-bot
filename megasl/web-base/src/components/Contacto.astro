@@ -1,0 +1,26 @@
+---
+import { negocio } from '../data/negocio';
+---
+<section id="contacto" style="background:var(--surface);border-top:1px solid var(--line)">
+  <div class="in visit">
+    <div>
+      <h2 style="margin-bottom:12px">Contacto y exposición</h2>
+      <p style="font-size:1.1rem;margin-bottom:4px"><strong>{negocio.direccion}</strong></p>
+      <p class="muted">{negocio.barrio}. En la exposición puede ver puertas, armarios, tarimas, rodapiés y molduras.</p>
+      <table class="hours" style="max-width:420px;margin:14px 0 18px"><tbody>
+        <tr><td>Teléfono</td><td><a href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a></td></tr>
+        <tr><td>WhatsApp <span class="tag-ej">confirmar</span></td><td>{negocio.whatsappWebColaboradora}</td></tr>
+        <tr><td>Email</td><td>{negocio.email}</td></tr>
+      </tbody></table>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <a class="btn" href={negocio.mapa} target="_blank" rel="noopener">Cómo llegar</a>
+        <a class="btn out" href={`tel:${negocio.telefonoE164}`}>Llamar</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:8px">Horario <span class="tag-ej">confirmar</span></h3>
+      <table class="hours"><tbody data-hours></tbody></table>
+      <figure style="margin:16px 0 0"><img src="img/exposicion.jpg" width="444" height="402" alt="Exposición de frentes de armario correderos." style="border:1px solid var(--line);width:100%"></figure>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,45 @@
+# Proyecto megasl.com — reglas de trabajo
+
+Proyecto aparte del bot de Telegram de este repositorio. Todo lo de MEGA vive en `megasl/`.
+Las reglas del bot (`/CLAUDE.md` de la raíz) se aplican al código del bot; aquí mandan estas.
+
+## Qué es
+Rehacer la web de **Maderas Eugenio García (MEGA SL)**, almacén de carpintería y taller en
+Calle Mendívil 24, 28038 Madrid (Puente de Vallecas), desde 1989. Daniel prepara la propuesta
+para presentársela al negocio y la mantendrá después, con Claude.
+
+## Cómo arrancar una sesión
+1. Lee `estado.md` (dónde estamos y siguiente paso).
+2. Lee `plan.md` (orden de trabajo y skill de cada paso).
+3. Si el paso toca el negocio, lee `negocio.md`.
+4. Antes de construir nada, confirma el paso con Daniel.
+
+## Cómo trabajar con Daniel
+- Habla claro, directo y en positivo. Frases cortas, sin jerga y sin palabrería de IA.
+- Explica los términos técnicos la primera vez que salen.
+- Primero el negocio y la estrategia, después el diseño, al final el código.
+- Elige herramientas por evidencia: léelas por dentro, prueba lo que se pueda y cita la fuente.
+- Propón una cosa bien pensada cada vez y espera su visto bueno antes de fabricar.
+- Daniel decide la dirección visual y de tono. Él valida cada paso.
+
+## Criterios de la web (de Daniel)
+- Humana, cercana y seria. Que transmita oficio y gente detrás.
+- Con personalidad propia: fuera el aspecto genérico de plantilla o de web hecha por IA.
+- Sencilla cuando sencillo sea mejor.
+- Pensada para lo que busca el cliente: cada producto con su camino hasta pedir presupuesto.
+
+## Reglas de contenido
+- Usa solo datos verificados del negocio (`negocio.md`). Lo dudoso va marcado como "confirmar".
+- Testimonios, cifras y promesas: solo los que el negocio dé por buenos.
+- Fotos reales del negocio; las de banco de imágenes quedan fuera.
+
+## Decisiones tomadas
+- Tecnología: **Astro**. Lo montan y mantienen Daniel y Claude. WordPress, descartado por Daniel.
+- Base técnica medida: Accessible Astro Starter (ver `web-base/LEEME.md`).
+- El diseño del primer intento quedó descartado por Daniel (1/10). Se rehace desde la estrategia.
+
+## Dónde guardar
+- Avances y decisiones: `estado.md`, mientras trabajas.
+- Documento de contexto del negocio de la skill `product-marketing`: `.agents/product-marketing.md`
+  dentro de `megasl/`.
+- Commits en la rama de trabajo de la sesión; nunca a `main` sin permiso.

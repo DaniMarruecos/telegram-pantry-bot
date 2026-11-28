@@ -1,0 +1,56 @@
+<section id="medida" style="background:var(--surface);border-block:1px solid var(--line)">
+  <div class="in">
+    <div class="sec-head"><h2>Carpintería a medida e instalación</h2><p class="muted">Fabricación propia en algunos modelos. Instalación en toda la Comunidad de Madrid.</p></div>
+    <div class="carp">
+      <dl class="lines">
+        <div><dt>Armarios</dt><dd>Frentes correderos, abatibles y plegables. Interiores y vestidores modulares, mecanizados para montaje sencillo. Cajoneras, zapateros y accesorios.</dd></div>
+        <div><dt>Puertas</dt><dd>De paso lacadas, en madera, melamina, cristal y plegables. De entrada en madera maciza y de seguridad.</dd></div>
+        <div><dt>Escaleras</dt><dd>Peldaños en tablero alistonado de haya, roble o abeto. Balaustres y pilarotes torneados.</dd></div>
+        <div><dt>Cubrerradiadores</dt><dd>A medida, con frente de metacrilato, cristal, celosía o lamas. 18 acabados en madera y lacado.</dd></div>
+      </dl>
+      <div class="works2">
+        <figure class="w-wide"><img src="img/libreria.jpg" width="900" height="506" alt="Librería lacada en blanco a medida con vitrinas y escritorio integrado." loading="lazy"><figcaption>Librería lacada en blanco con vitrinas y escritorio</figcaption></figure>
+        <figure class="w-tall"><img src="img/escalera.jpg" width="431" height="768" alt="Escalera con peldaños de haya, estructura de acero y barandilla de cristal." loading="lazy"><figcaption>Escalera en haya, acero y cristal</figcaption></figure>
+        <figure class="w-wide"><img src="img/bajoescalera.jpg" width="900" height="506" alt="Armario blanco a medida bajo una escalera." loading="lazy"><figcaption>Armario bajo escalera, frentes e interior a medida</figcaption></figure>
+      </div>
+    </div>
+    <div class="offer">
+      <div class="l">
+        <div class="eyebrow">Oferta</div>
+        <h3 style="font-size:1.6rem;margin:6px 0 8px">Puertas de paso lacadas en blanco</h3>
+        <p style="margin:0">Diez modelos, entre ellos Mapi, Mara y Olas. Se venden montadas en block o instaladas. También lacadas en colores de carta RAL, correderas, de vaivén y a medida, con armarios a juego.</p>
+        <ul><li>Precio de instalación para Madrid capital, en cerco de obra.</li><li>Transporte incluido. Pedido mínimo: cinco puertas.</li></ul>
+      </div>
+      <div class="r">
+        <div class="pr"><b>201 €</b><span>puerta en block</span></div>
+        <div class="pr"><b>271 €</b><span>puerta instalada</span></div>
+        <p class="muted" style="grid-column:1/-1;font-size:.85rem;margin:0">IVA no incluido.</p>
+        <a class="btn" style="grid-column:1/-1" href="#contacto">Pedir presupuesto</a>
+      </div>
+    </div>
+    <div class="box" style="margin-top:22px">
+      <header><h3>¿Qué medida de cubrerradiador necesita?</h3><span class="muted" style="font-size:.85rem">Modelo Serena</span></header>
+      <div class="body">
+        <p style="margin:0;font-size:.95rem">Mida su radiador y le indicamos la medida mínima del mueble.</p>
+        <div class="calc">
+          <div><label class="lbl" for="radW">Ancho del radiador (cm)</label><input id="radW" type="number" inputmode="decimal" value="80"></div>
+          <div><label class="lbl" for="radH">Alto (cm)</label><input id="radH" type="number" inputmode="decimal" value="60"></div>
+          <div><label class="lbl" for="radD">Fondo (cm)</label><input id="radD" type="number" inputmode="decimal" value="10"></div>
+        </div>
+        <div class="calc-out" id="radOut" role="status"></div>
+        <p class="note">Se suman 5 cm de ancho, 3 cm de alto y 5 cm de fondo. A partir de 125 cm de ancho, el mueble lleva dos puertas. El corte del rodapié no tiene coste.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<script is:inline>
+(function(){
+  function rad(){
+    var w=parseFloat(document.getElementById('radW').value),h=parseFloat(document.getElementById('radH').value),d=parseFloat(document.getElementById('radD').value),o=document.getElementById('radOut');
+    if(!(w>0&&h>0&&d>0)){o.textContent='Indique ancho, alto y fondo del radiador.';return;}
+    var W=w+5,H=h+3,D=d+5;
+    o.innerHTML='Medida mínima del cubrerradiador: <b>'+W+' × '+H+' × '+D+' cm</b> (ancho × alto × fondo)'+(W>=125?' · lleva <b>dos puertas</b>':'')+'.';
+  }
+  ['radW','radH','radD'].forEach(function(id){document.getElementById(id).addEventListener('input',rad)}); rad();
+})();
+</script>

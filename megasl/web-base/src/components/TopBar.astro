@@ -1,0 +1,12 @@
+---
+import { negocio } from '../data/negocio'
+---
+<div class="topbar">
+  <div class="in">
+    <span>{negocio.direccion} · {negocio.barrio}</span>
+    <span style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <span class="open" data-open><i></i><span>Horario</span></span>
+      <a href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a>
+    </span>
+  </div>
+</div>

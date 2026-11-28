@@ -1,0 +1,24 @@
+---
+import { melamina, compacto } from '../data/negocio';
+---
+<section id="materiales">
+  <div class="in">
+    <div class="sec-head"><h2>Materiales</h2><p class="muted">En la exposición puede ver las muestras físicas. El color en pantalla puede variar.</p></div>
+    <div class="tbl">
+      <table class="mat">
+        <thead><tr><th>Material</th><th>Formatos y grosores</th><th>Opciones</th></tr></thead>
+        <tbody>
+          <tr><td>Melamina</td><td class="mono">2440 × 1220 · 4, 10, 16 y 19 mm</td><td>Unicolores, textiles y maderas (colección Terra). Soporte de aglomerado o MDF, hidrófugo o ignífugo.
+            <div class="swatches" style="margin-top:8px">{melamina.map((d) => <span class="sw" title={d.n} style={`background:${d.c}`}></span>)}</div></td></tr>
+          <tr><td>Compacto HPL (Abet Laminati)</td><td class="mono">2440 × 1220 × 3<br>2100 × 1860 × 12<br>3050 × 1300 × 12</td><td>Decorativo por las dos caras, alta resistencia al impacto y a la humedad.
+            <div class="swatches" style="margin-top:8px">{compacto.map((d) => <span class="sw" title={d.n} style={`background:${d.c}`}></span>)}</div></td></tr>
+          <tr><td>MDF y aglomerado</td><td class="muted">Consultar</td><td>Estándar, hidrófugo o ignífugo.</td></tr>
+          <tr><td>Rechapado</td><td class="muted">Consultar</td><td>Acabados en distintas maderas, sobre aglomerado o MDF.</td></tr>
+          <tr><td>Contrachapado y OSB</td><td class="muted">Consultar</td><td>Contrachapado fenólico de abedul (WBP) para carrocerías. OSB 3. Tablero sándwich.</td></tr>
+          <tr><td>Alistonado macizo</td><td class="muted">Consultar</td><td>Abeto, roble y haya. Válido para peldaños.</td></tr>
+          <tr><td>Molduras y complementos</td><td class="muted">—</td><td>Listones de pino, abeto, samba, sapelli, roble y haya. Cercos, molduras, rodapiés, tarimas y balaustres.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

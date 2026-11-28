@@ -131,7 +131,7 @@ habla de "Armarios Madrid" en primera persona. Email propio: armariosmadrid@arma
 - **Qué necesita:** que le corten y canteen el tablero, ayuda con las medidas y con qué material elegir, precio
   antes de ir, y piezas listas para montar (mejor si van identificadas).
 - **Su miedo:** medir mal ("no eres un profesional"), que en la gran superficie corten mal o solo recto, esperar en
-  el mostrador, que le traten como si molestara, y descubrir que le sale más caro que IKEA.
+  el mostrador, que le traten como si molestara, y darse cuenta de que le sale más caro que IKEA.
 - **Qué le hace pedir:** el ahorro ("el mismo tablero que en IKEA, pero 3 veces más barato"), el gusto de hacerlo él
   ("es divertido"), y que alguien del oficio le ayude con las dudas.
 - **Evidencia:** 7 reseñas de competidores y 4 hilos de foro (abajo). **Confianza: Alta** para el segmento.

@@ -5,10 +5,13 @@
 ## Dónde estamos
 **La oficina está trabajando (ver `oficina/README.md`).** Daniel dio vía libre el 28-11-2026:
 "tú eres el jefe y el resto tus trabajadores; haced la web".
-- Ronda 1 (entender el negocio) en marcha: analista de negocio, investigador de búsquedas e investigador
-  de diseño, en paralelo.
-- Siguiente: puerta de calidad del jefe sobre sus entregas → ronda 2 (arquitecto; después redactor y
-  director de arte).
+- Ronda 1 (entender el negocio): **hecha y revisada**. Entregas: `.agents/product-marketing.md`,
+  `investigacion/clientes.md`, `investigacion/busquedas.md`, `investigacion/referencias-diseno.md`,
+  14 skills de diseño instaladas en `.claude/skills/` (solo texto). Rematando: capturas de 10 referencias y
+  autocompletado real de Google.
+- Ronda 2 en marcha: arquitecto (mapa de la web y recorridos). Después, redactor y director de arte en paralelo.
+- Hallazgos clave: el hueco es una página de **encimeras de madera, laminado y compacto**; la página de **corte**
+  necesita reglas, plazo, precio y subida de archivo; armariosmadrid.online es suya (mismo CIF).
 
 ## Bucle de mejora
 Montado: `proceso.md` (fases y capas), `bitacora.md` (registro), `investigacion/pendiente.md`
@@ -43,4 +46,6 @@ Montado: `proceso.md` (fases y capas), `bitacora.md` (registro), `investigacion/
 ## Entorno de la sesión en la nube
 Entorno "Estudio web MEGA" con acceso a: megasl.com, armariosmadrid.online, cdn.website-start.de
 (estilos de IONOS), images.unsplash.com, cdn.pixabay.com, api.fontsource.org, cdn.jsdelivr.net y
-jsonplaceholder.typicode.com (estos cinco últimos solo para compilar plantillas).
+jsonplaceholder.typicode.com (estos cinco últimos solo para compilar plantillas). Desde el 28-11: 10 webs de
+referencia (ver `investigacion/referencias-diseno.md`), CDNs de Squarespace, Shopify, Wix, Google Fonts, Typekit
+y suggestqueries.google.com.

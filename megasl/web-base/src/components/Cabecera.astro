@@ -1,0 +1,92 @@
+---
+import { negocio, enlaceWhatsAppNegocio } from '../data/negocio'
+import Confirmar from './Confirmar.astro'
+
+interface Props {
+  /** Clave de la página actual para aria-current. */
+  actual?: string
+  /** Destino de «Pide precio»: #pide-precio en las páginas de producto, /presupuesto/ en el resto. */
+  pide?: string
+}
+const { actual = '', pide = '/presupuesto/' } = Astro.props
+
+const menu = [
+  { clave: 'corte', texto: 'Corte de tablero', href: '/corte-de-tableros/' },
+  { clave: 'encimeras', texto: 'Encimeras', href: '/encimeras/' },
+  { clave: 'puertas', texto: 'Puertas lacadas', href: negocio.puertasLacadas, externo: 'en la web actual' },
+  { clave: 'cubrerradiadores', texto: 'Cubrerradiadores', href: '/cubrerradiadores/' },
+  { clave: 'armarios', texto: 'Armarios', href: negocio.armarios.web, externo: 'en nuestra web de armarios, se abre aparte' },
+  { clave: 'contacto', texto: 'Contacto', href: '/contacto/' },
+]
+---
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cabecera">
+  <div class="wrap">
+    <a class="marca" href="/" aria-label="Maderas Eugenio García (MEGA), inicio">
+      <b>{negocio.nombre}</b>
+      <span>Almacén de tablero y taller · {negocio.barrio}</span>
+    </a>
+    <nav class="principal" aria-label="Principal">
+      <ul class="menu">
+        {menu.map((m) => (
+          <li>
+            <a href={m.href} aria-current={m.clave === actual ? 'page' : undefined} target={m.externo ? '_blank' : undefined} rel={m.externo ? 'noopener' : undefined}>
+              {m.texto}
+              {m.externo && <><svg class="ico" aria-hidden="true"><use href="#i-fuera" /></svg><span class="solo-lector"> ({m.externo})</span></>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <a class="boton cab-pide" href={pide}>Pide precio</a>
+    <div class="cab-movil">
+      <a class="boton-icono" href={enlaceWhatsAppNegocio} data-wa target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp (se abre la aplicación)"><svg class="ico ico-wa" aria-hidden="true"><use href="#i-wa" /></svg></a>
+      <button class="boton" type="button" id="boton-menu" aria-expanded="false" aria-controls="menu-movil"><svg class="ico" aria-hidden="true"><use href="#i-menu" /></svg><span>Menú</span></button>
+    </div>
+  </div>
+  <div class="menu-movil" id="menu-movil" hidden>
+    <div class="wrap">
+      <nav aria-label="Principal (móvil)">
+        <ul>
+          {menu.map((m) => (
+            <li>
+              <a href={m.href} aria-current={m.clave === actual ? 'page' : undefined} target={m.externo ? '_blank' : undefined} rel={m.externo ? 'noopener' : undefined}>
+                {m.texto}{m.externo && <span class="solo-lector"> ({m.externo})</span>}
+              </a>
+            </li>
+          ))}
+          <li><a href={pide}>Pide precio</a></li>
+        </ul>
+      </nav>
+      <p><a class="telefono-grande" href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a></p>
+      <p>{negocio.calle}, {negocio.barrio}<br /><Confirmar nota={`horario único, p. ej. «${'De lunes a jueves, de 9 a 13 y de 16 a 19. Viernes, de 9 a 13'}»`}>Llámanos antes de venir</Confirmar></p>
+    </div>
+  </div>
+</header>
+<script>
+  const boton = document.getElementById('boton-menu')
+  const panel = document.getElementById('menu-movil')
+  if (boton && panel) {
+    const texto = boton.querySelector('span')
+    const cerrar = () => {
+      panel.hidden = true
+      boton.setAttribute('aria-expanded', 'false')
+      if (texto) texto.textContent = 'Menú'
+    }
+    boton.addEventListener('click', () => {
+      const abrir = panel.hidden
+      panel.hidden = !abrir
+      boton.setAttribute('aria-expanded', String(abrir))
+      if (texto) texto.textContent = abrir ? 'Cerrar' : 'Menú'
+    })
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        cerrar()
+        boton.focus()
+      }
+    })
+    panel.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) cerrar()
+    })
+  }
+</script>

@@ -1,44 +1,69 @@
 ---
-import { negocio, horario } from '../data/negocio'
+// Ajustes de la demo: número de WhatsApp que recibe los pedidos de prueba (lo pone Daniel con el suyo) e
+// interruptor de «Ver lo pendiente de confirmar». Todo se guarda solo en este navegador (localStorage dentro
+// de try/catch: en modo privado o con el almacenamiento bloqueado, la demo sigue funcionando sin guardar).
 ---
-  <div class="dock">
-    <a class="btn out" href={`tel:${negocio.telefonoE164}`}>Llamar</a>
-    <a class="btn" href="#presupuesto">Presupuesto de corte</a>
+<div class="demo-ajustes" id="demo-ajustes" hidden>
+  <div class="wrap">
+    <label for="demo-wa"><b>WhatsApp que recibe los pedidos de prueba</b></label>
+    <div class="acciones">
+      <input id="demo-wa" type="tel" inputmode="tel" placeholder="34600111222" autocomplete="off" />
+      <button class="boton" type="button" id="demo-wa-guardar">Guardar</button>
+    </div>
+    <p id="demo-wa-mensaje" role="status">Con prefijo de país y sin espacios. Se guarda solo en este navegador. Si lo dejas vacío, WhatsApp te deja elegir el chat al enviar.</p>
   </div>
-  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+<script is:inline>
+  (function () {
+    var CLAVE_WA = 'mega-demo-wa'
+    var CLAVE_PEND = 'mega-demo-pendiente'
+    function leer(k) { try { return localStorage.getItem(k) || '' } catch (e) { return '' } }
+    function guardar(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true } catch (e) { return false } }
 
-  <script is:inline define:vars={{ horario }}>
-    (function(){
-      var DAYS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
-      function now(){
-        try{
-          var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),o={};
-          p.forEach(function(x){o[x.type]=x.value});
-          return {d:{Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[o.weekday],h:(+o.hour%24)+(+o.minute)/60};
-        }catch(e){var n=new Date();return {d:n.getDay(),h:n.getHours()+n.getMinutes()/60};}
+    // Número de la demo (solo cifras, con prefijo). Vacío = WhatsApp deja elegir el chat.
+    window.megaDemoWa = function () { return leer(CLAVE_WA).replace(/\D/g, '') }
+    function aplicarWa() {
+      var n = window.megaDemoWa()
+      document.querySelectorAll('a[data-wa]').forEach(function (a) {
+        if (!a.dataset.waOriginal) a.dataset.waOriginal = a.getAttribute('href')
+        a.setAttribute('href', n ? 'https://wa.me/' + n : a.dataset.waOriginal)
+      })
+    }
+
+    function iniciar() {
+      var boton = document.getElementById('demo-ajustes-boton')
+      var panel = document.getElementById('demo-ajustes')
+      var campo = document.getElementById('demo-wa')
+      var msg = document.getElementById('demo-wa-mensaje')
+      var inter = document.getElementById('demo-pendiente')
+      if (inter) {
+        inter.checked = document.documentElement.classList.contains('ver-pendiente')
+        inter.addEventListener('change', function () {
+          document.documentElement.classList.toggle('ver-pendiente', inter.checked)
+          guardar(CLAVE_PEND, inter.checked ? '1' : '')
+        })
       }
-      function f(h){return (h<10?'0':'')+h+':00'}
-      var t=now(),open=false,txt='Cerrado ahora';
-      (horario[t.d]||[]).forEach(function(r){if(t.h>=r[0]&&t.h<r[1]){open=true;txt='Abierto · cierra a las '+f(r[1]);}});
-      if(!open){outer:for(var i=0;i<8;i++){var d=(t.d+i)%7,rs=horario[d]||[];for(var j=0;j<rs.length;j++){if(i>0||rs[j][0]>t.h){txt='Cerrado · abre '+(i===0?'hoy':i===1?'mañana':'el '+DAYS[d].toLowerCase())+' a las '+f(rs[j][0]);break outer;}}}}
-      document.querySelectorAll('[data-open]').forEach(function(el){el.classList.toggle('is-open',open);el.querySelector('span').textContent=txt;});
-      document.querySelectorAll('[data-hours]').forEach(function(tb){
-        var h='';[1,2,3,4,5,6,0].forEach(function(d){var rs=horario[d]||[];h+='<tr'+(d===t.d?' class="today"':'')+'><td>'+DAYS[d]+(d===t.d?' (hoy)':'')+'</td><td>'+(rs.length?rs.map(function(r){return f(r[0])+'–'+f(r[1])}).join(' · '):'Cerrado')+'</td></tr>';});
-        tb.innerHTML=h;
-      });
-      // Ajustes de la demo
-      var KEY='mega-demo-wa', b=document.getElementById('setToggle'), p=document.getElementById('settings'), inp=document.getElementById('demoWa'), msg=document.getElementById('demoWaMsg');
-      function get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
-      inp.value=get();
-      b.addEventListener('click',function(){var h=p.hidden;p.hidden=!h;b.setAttribute('aria-expanded',String(h));});
-      document.getElementById('demoWaSave').addEventListener('click',function(){
-        var v=inp.value.replace(/[^0-9]/g,'');
-        if(v&&v.length<9){msg.textContent='Ese número parece corto. Ponlo con prefijo, por ejemplo 34600111222.';return;}
-        try{localStorage.setItem(KEY,v);msg.textContent=v?'Guardado. Los pedidos de prueba irán a +'+v+'.':'Sin número: WhatsApp te dejará elegir el chat.';}
-        catch(e){msg.textContent='Este navegador no deja guardar ajustes. WhatsApp te dejará elegir el chat al enviar.';}
-        document.dispatchEvent(new CustomEvent('demo-wa-changed'));
-      });
-      window.megaDemoWa=get;
-      window.megaToast=function(t){var el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(window.__tt);window.__tt=setTimeout(function(){el.hidden=true},3500);};
-    })();
-  </script>
+      if (boton && panel) boton.addEventListener('click', function () {
+        var abrir = panel.hidden
+        panel.hidden = !abrir
+        boton.setAttribute('aria-expanded', String(abrir))
+        if (abrir && campo) campo.focus()
+      })
+      if (campo) campo.value = window.megaDemoWa()
+      var g = document.getElementById('demo-wa-guardar')
+      if (g && campo && msg) g.addEventListener('click', function () {
+        var v = campo.value.replace(/\D/g, '')
+        if (v && v.length < 9) { msg.textContent = 'Ese número parece corto. Ponlo con prefijo, por ejemplo 34600111222.'; return }
+        if (v && v.length === 9) v = '34' + v
+        if (guardar(CLAVE_WA, v)) msg.textContent = v ? 'Guardado. Los pedidos de prueba irán a +' + v + '.' : 'Sin número: WhatsApp te dejará elegir el chat.'
+        else msg.textContent = 'Este navegador no deja guardar ajustes. WhatsApp te dejará elegir el chat al enviar.'
+        campo.value = v
+        aplicarWa()
+      })
+      aplicarWa()
+    }
+    window.megaIniciarDemo = iniciar
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar)
+    else iniciar()
+  })()
+</script>

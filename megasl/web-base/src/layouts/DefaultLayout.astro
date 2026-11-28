@@ -1,170 +1,78 @@
 ---
-import '../styles/tailwind.css'
-import '../assets/scss/index.scss'
-import '../styles/mega.css'
-import DemoBar from '@components/DemoBar.astro'
-import DemoExtras from '@components/DemoExtras.astro'
-import themeConfig from '@theme-config'
-import { SEO } from 'astro-seo'
-import Header from '@components/Header.astro'
-import Footer from '@components/Footer.astro'
-import type { ImageMetadata } from 'astro'
+// Plantilla común. Estilos: un único fichero (src/styles/sitio.css) con todo el aspecto en variables.
+import '../styles/sitio.css'
+import { getEntry } from 'astro:content'
+import { jsonLdNegocio } from '../lib/contenido'
+import { negocio } from '../data/negocio'
+import Iconos from '../components/Iconos.astro'
+import DemoBar from '../components/DemoBar.astro'
+import DemoExtras from '../components/DemoExtras.astro'
+import Cabecera from '../components/Cabecera.astro'
+import Pie from '../components/Pie.astro'
+import BarraMovil from '../components/BarraMovil.astro'
 
 interface Props {
-  /**
-   * The title of the page
-   */
-  title?: string
-  /**
-   * The description of the page
-   */
-  description?: string
-  /**
-   * The URL of the page
-   */
-  url?: string
-  /**
-   * The image path for social sharing (can be ImageMetadata or string path)
-   */
-  image?: ImageMetadata | string | null
-  /**
-   * The author of the page
-   */
-  author?: string
-  /**
-   * The type of content (default: 'website')
-   */
-  type?: 'website' | 'article'
-  /**
-   * Whether to use the title template (default: true)
-   * Set to false to use the title as-is without appending site name
-   */
-  useTitleTemplate?: boolean
+  title: string
+  description: string
+  /** Ruta canónica de la página, con barra final («/encimeras/»). */
+  ruta: string
+  noindex?: boolean
+  /** Clave del menú para marcar la página actual. */
+  actual?: string
+  /** Texto de la miga de pan (páginas interiores). */
+  migas?: string
+  /** Página de producto: «Pide precio» baja al formulario y sale la barra fija del móvil. */
+  producto?: boolean
+  pieTitulo?: string
+  pieTexto?: string
 }
 
-const {
-  title = themeConfig.seo.title,
-  description = themeConfig.seo.description ?? '',
-  url = Astro.url.href,
-  image = themeConfig.seo.image ?? null,
-  author = themeConfig.seo.author ?? '',
-  type = 'website',
-  useTitleTemplate = true,
-} = Astro.props
+const { title, description, ruta, noindex = false, actual, migas, producto = false, pieTitulo, pieTexto } = Astro.props
+const canonica = new URL(ruta, negocio.sitio).href
+const pide = producto ? '#pide-precio' : '/presupuesto/'
 
-// For social sharing, we need the full absolute URL
-// If image is an ImageMetadata object, use its src, otherwise treat as string path
-const imagePath = image ? (typeof image === 'string' ? image : image.src) : '/favicon.svg'
-const imageUrl = new URL(imagePath, Astro.site).href
+const datosNegocio = await getEntry('negocio', 'megasl')
+const grafo = datosNegocio ? (jsonLdNegocio(datosNegocio.data, negocio.sitio) as { '@context': string; '@graph': unknown[] }) : null
+if (grafo && migas) {
+  grafo['@graph'].push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: new URL('/', negocio.sitio).href },
+      { '@type': 'ListItem', position: 2, name: migas, item: canonica },
+    ],
+  })
+}
 ---
-
-<html lang="es" dir="ltr">
+<html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-
-    <!-- favicon -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonica} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:locale" content="es_ES" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-    <!-- theme colors from config -->
-    <style
-      define:vars={{
-        brandPrimary: themeConfig.colors.primary,
-        brandSecondary: themeConfig.colors.secondary,
-        brandNeutral: themeConfig.colors.neutral,
-        brandOutline: themeConfig.colors.outline,
-      }}
-    >
-      :global(:root) {
-        --brand-primary: var(--brandPrimary);
-        --brand-secondary: var(--brandSecondary);
-        --brand-neutral: var(--brandNeutral);
-        --brand-outline: var(--brandOutline);
-      }
-    </style>
-
-    <SEO
-      title={title}
-      titleTemplate={useTitleTemplate ? `%s - ${themeConfig.seo.title}` : undefined}
-      titleDefault={themeConfig.seo.title}
-      description={description}
-      canonical={url}
-      openGraph={{
-        basic: {
-          title: title,
-          type: type,
-          image: imageUrl,
-          url: url,
-        },
-        optional: {
-          description: description,
-        },
-      }}
-      twitter={{
-        card: 'summary_large_image',
-        title: title,
-        description: description,
-        image: imageUrl,
-      }}
-      extend={{
-        meta: [
-          {
-            name: 'author',
-            content: author,
-          },
-        ],
-      }}
-    />
-
-    <meta name="robots" content="noindex,nofollow" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" />
-    <slot name="head" />
+    {grafo && <script type="application/ld+json" set:html={JSON.stringify(grafo)} />}
+    <script is:inline>
+      // Demo: recordar «Ver lo pendiente de confirmar» antes de pintar, para que no parpadee.
+      try { if (localStorage.getItem('mega-demo-pendiente') === '1') document.documentElement.classList.add('ver-pendiente') } catch (e) {}
+    </script>
   </head>
-  <body>
+  <body class={producto ? 'con-barra' : undefined}>
+    <Iconos />
     <DemoBar />
-    <Header />
-    <main id="main-content">
+    <DemoExtras />
+    <Cabecera actual={actual} pide={pide} />
+    <main id="contenido" tabindex="-1">
       <slot />
     </main>
-    <Footer />
-    <DemoExtras />
-    <style lang="scss" is:global>
-      @use 'scss/base/mixins' as *;
-
-      // sticky footer on low content pages
-      html,
-      body {
-        height: 100%;
-      }
-
-      body {
-        display: flex;
-        flex-direction: column;
-        overflow-x: clip;
-
-        main {
-          flex: 1 0 auto;
-        }
-
-        footer {
-          flex-shrink: 0;
-        }
-      }
-
-      pre {
-        border: 2px solid var(--link-color);
-        border-radius: 0.35rem;
-        padding: 1rem;
-      }
-
-      .card {
-        a {
-          @include text-decoration(transparent, var(--foreground-color), 4px, 2px);
-        }
-      }
-    </style>
+    <Pie titulo={pieTitulo} texto={pieTexto} pide={pide} />
+    {producto && <BarraMovil />}
   </body>
 </html>

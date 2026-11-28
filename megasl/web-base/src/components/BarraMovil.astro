@@ -1,0 +1,15 @@
+---
+import { negocio } from '../data/negocio'
+---
+<div class="barra-movil" id="barra-movil">
+  <a class="boton" href="#pide-precio">Pide precio</a>
+  <a class="boton boton--hueco" href={`tel:${negocio.telefonoE164}`} aria-label={`Llamar al ${negocio.telefono}`}><svg class="ico" aria-hidden="true"><use href="#i-tel" /></svg>Llamar</a>
+</div>
+<script>
+  // Se aparta mientras el formulario está a la vista para no tapar el botón de enviar (mapa-web.md §5.1).
+  const barra = document.getElementById('barra-movil')
+  const destino = document.getElementById('pide-precio')
+  if (barra && destino && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => barra.classList.toggle('fuera', e.isIntersecting), { threshold: 0.02 }).observe(destino)
+  }
+</script>

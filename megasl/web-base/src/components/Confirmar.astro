@@ -1,0 +1,9 @@
+---
+// Dato por confirmar con el negocio. En la demo no se ve nada raro por defecto; con «Ver lo pendiente de
+// confirmar» (barra de la demo) se subraya, sale la etiqueta y, si hay `nota`, la versión con el dato.
+interface Props {
+  nota?: string
+}
+const { nota } = Astro.props
+---
+<span class="confirmar"><slot /><span class="confirmar-marca">por confirmar</span>{nota && <span class="confirmar-nota">Falta: {nota}</span>}</span>

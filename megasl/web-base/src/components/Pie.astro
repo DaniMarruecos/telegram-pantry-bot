@@ -1,0 +1,73 @@
+---
+import { negocio, horario, enlaceWhatsAppNegocio } from '../data/negocio'
+import Confirmar from './Confirmar.astro'
+
+interface Props {
+  titulo?: string
+  texto?: string
+  pide?: string
+}
+const {
+  titulo = '¿Prefieres contárnoslo de palabra?',
+  texto = 'Llámanos o escríbenos y lo hablamos.',
+  pide = '/presupuesto/',
+} = Astro.props
+---
+<footer class="pie" id="pie">
+  <div class="wrap">
+    <div class="pie-contacto">
+      <div>
+        <h2>{titulo}</h2>
+        <p>{texto}</p>
+        <p><a class="telefono-grande" href={`tel:${negocio.telefonoE164}`} aria-label={`Llamar al ${negocio.telefono}`}>{negocio.telefono}</a></p>
+        <div class="acciones">
+          <a class="boton" href={pide}>Pide precio</a>
+          <a class="boton boton--hueco" href={enlaceWhatsAppNegocio} data-wa target="_blank" rel="noopener"><svg class="ico ico-wa" aria-hidden="true"><use href="#i-wa" /></svg>Escríbenos por WhatsApp</a>
+        </div>
+      </div>
+      <dl class="pie-datos">
+        <dt>Dónde estamos</dt>
+        <dd>{negocio.direccion}<br />{negocio.barrio}, al lado de la M-30<br /><a href={negocio.mapa} target="_blank" rel="noopener">Cómo llegar<span class="solo-lector"> (abre Google Maps)</span></a></dd>
+        <dt>Metro y autobús</dt>
+        <dd>Metro {negocio.comoLlegar.metro}. Autobús 141, parada en Mendívil.</dd>
+        <dt>Horario</dt>
+        <dd><Confirmar nota={`horario único, p. ej. «${horario.ejemplo}»`}>{horario.textoProvisional}</Confirmar>: {negocio.telefono}</dd>
+      </dl>
+    </div>
+    <div class="pie-enlaces">
+      <div>
+        <h3>Lo que hacemos</h3>
+        <ul>
+          <li><a href="/corte-de-tableros/">Corte y canteado de tablero</a></li>
+          <li><a href="/encimeras/">Encimeras a medida</a></li>
+          <li><a href={negocio.puertasLacadas}>Puertas lacadas</a></li>
+          <li><a href="/cubrerradiadores/">Cubrerradiadores</a></li>
+          <li><a href={negocio.armarios.web} target="_blank" rel="noopener">Armarios a medida<span class="solo-lector"> (en armariosmadrid.online, se abre aparte)</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>El almacén</h3>
+        <ul>
+          <li><a href="/contacto/">Cómo llegar y horario</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Habla con nosotros</h3>
+        <ul>
+          <li><a href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a></li>
+          <li><a href={enlaceWhatsAppNegocio} data-wa target="_blank" rel="noopener">WhatsApp <Confirmar nota="número y quién lo atiende">{negocio.whatsapp}</Confirmar></a></li>
+          <li><a href={`mailto:${negocio.email}`}>{negocio.email}</a></li>
+          <li><a href={pide}>Pide precio</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Legal</h3>
+        <ul>
+          <li><a href={negocio.avisoLegal}>Aviso legal</a></li>
+          <li><Confirmar nota="página de privacidad (revisión legal, F2)">Privacidad</Confirmar></li>
+        </ul>
+      </div>
+    </div>
+    <p class="pie-legal">{negocio.razonSocial} · CIF {negocio.cif} · {negocio.direccion}</p>
+  </div>
+</footer>

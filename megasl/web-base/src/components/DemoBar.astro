@@ -1,19 +1,15 @@
 ---
-import { negocio, horario } from '../data/negocio'
+// Barra de la demo (solo para presentar la propuesta; se quita al publicar).
+import { negocio } from '../data/negocio'
 ---
-  <div class="proto" role="note">
-    <div class="in">
-      <span><b>Prototipo</b> de web para {negocio.marca} · no es la web oficial</span>
-      <button type="button" id="setToggle" aria-expanded="false" aria-controls="settings">Ajustes de la demo</button>
-    </div>
+<div class="demo" role="region" aria-label="Barra de la demo">
+  <div class="wrap">
+    <span><b>Prototipo</b> de web para {negocio.marca}. No es la web oficial.</span>
+    <label class="demo-interruptor">
+      <input type="checkbox" switch id="demo-pendiente" />
+      Ver lo pendiente de confirmar
+    </label>
+    <a href="/pendiente/">Preguntas para el negocio</a>
+    <button type="button" id="demo-ajustes-boton" aria-expanded="false" aria-controls="demo-ajustes">Ajustes de la demo</button>
   </div>
-  <div class="settings" id="settings" hidden>
-    <div class="in">
-      <label for="demoWa">WhatsApp que recibe los pedidos de prueba</label>
-      <div class="row">
-        <input id="demoWa" type="tel" inputmode="tel" placeholder="34600111222" autocomplete="off">
-        <button type="button" id="demoWaSave">Guardar</button>
-      </div>
-      <p id="demoWaMsg">Con prefijo de país y sin espacios. Se guarda solo en este navegador. Si lo dejas vacío, WhatsApp te deja elegir el chat al enviar.</p>
-    </div>
-  </div>
+</div>

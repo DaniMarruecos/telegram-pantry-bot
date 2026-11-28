@@ -1,0 +1,12 @@
+---
+// Hueco de foto pendiente (direccion.md §10). Siempre visible: es lo que hay que fotografiar.
+interface Props {
+  texto: string
+}
+const { texto } = Astro.props
+---
+<figure class="hueco">
+  <svg class="ico" aria-hidden="true"><use href="#i-camara" /></svg>
+  <strong>Foto pendiente</strong>
+  <figcaption>{texto}</figcaption>
+</figure>

@@ -14,6 +14,11 @@
   (`diseno/`: verde de la pared del taller, Hepta Slab + Atkinson Hyperlegible, teléfono grande, medidas sobre el
   dibujo) **hechos y revisados**; bocetos enseñados a Daniel. Ronda 3 en marcha: dev front y dev back.
   Después: control de calidad.
+- **28-11, tarde:** Daniel ve el boceto feo → crítica en frío (26/40), evaluación de herramientas y método de webs
+  con IA → nuevo `oficina/proceso-diseno.md`. En marcha: 4 investigadores de referencias (vanguardia, comercio
+  local, interacción, identidad; capturas en scratchpad `oficina/moodboard/A-D/`) y el dev front (solo estructura).
+  Siguiente: tablero privado de ~20 referencias para que Daniel marque "me gusta / no me gusta" →
+  `diseno/gusto-daniel.md` → direcciones por sorteo (paso 4 del proceso).
 - Lo que más frena la calidad: las fotos (pocas, pequeñas, con marca de agua). 10 huecos de foto en
   `diseno/direccion.md` §6.3.
 - Hallazgos clave: el hueco es una página de **encimeras de madera, laminado y compacto**; la página de **corte**

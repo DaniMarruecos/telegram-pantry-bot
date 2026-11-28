@@ -22,6 +22,9 @@ Se amplía tras cada ronda. El crítico de diseño lo lee antes de puntuar.
 - "No tiene sentido cada cosa de un tamaño en la 1. Quiero que des vueltas y auto mejores sin parar."
   → Máximo 3 tamaños de letra con papel fijo, retícula común; bucle diseñador ↔ crítico en frío hasta el listón.
 
+- "El número de teléfono y la dirección no van ahí. ¿Estás siguiendo estrategias de desarrollo web y UX/UI? No todo
+  es bonito: una página web tiene muchas partes." → La jerarquía la decide el arquitecto con evidencia, antes del diseño.
+
 ## Suspensos (reglas que salen de ellos)
 1. **Primer diseño, 1/10:** frío, técnico, de usted, letra condensada, cajas y tablas, aspecto de formulario.
    → Nada de estética industrial fría ni de formulario como protagonista.

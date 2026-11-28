@@ -6,6 +6,9 @@ Manda sobre cualquier otro método de diseño de la oficina.
 1. **Material real:** inventario de 8-12 cosas que solo tiene MEGA, textos de portada completos (`copy-taste`),
    fotos reales a su tamaño. Nada de huecos ni "por confirmar" delante de Daniel.
 2. **Gusto escrito:** `diseno/gusto-daniel.md` (listón, marcas del tablero, suspensos). Calibra al crítico.
+2b. **Jerarquía antes que diseño (Daniel 28-11):** el arquitecto decide qué va en cada pantalla, cabecera y pie,
+   con evidencia de UX y SEO local (NN/g, Baymard, Google) y los datos de búsquedas y clientes:
+   `estrategia/portada-jerarquia.md` (y una por página). El diseñador viste esa jerarquía; no la decide.
 3. **Contexto persistente:** `PRODUCT.md` (formato Impeccable). Guía única del director: Impeccable.
 4. **Direcciones por sorteo:** `new-work-world` → 7 candidatos → el sorteo elige (no el modelo) → 1 asignada +
    2 retadoras + canon. Cada una la hace un subagente aislado: **solo la primera pantalla**, móvil y escritorio.

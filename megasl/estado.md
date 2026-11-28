@@ -3,28 +3,10 @@
 Última actualización: 28-11-2026.
 
 ## Dónde estamos
-**La oficina está trabajando (ver `oficina/README.md`).** Daniel dio vía libre el 28-11-2026:
-"tú eres el jefe y el resto tus trabajadores; haced la web".
-- Ronda 1 (entender el negocio): **hecha y revisada**. Entregas: `.agents/product-marketing.md`,
-  `investigacion/clientes.md`, `investigacion/busquedas.md`, `investigacion/referencias-diseno.md`,
-  14 skills de diseño instaladas en `.claude/skills/` (solo texto). Rematando: capturas de 10 referencias y
-  autocompletado real de Google.
-- Ronda 2: arquitecto **hecho y revisado** (`estrategia/mapa-web.md`, `estrategia/recorridos.md`). Demo: portada,
-  encimeras, corte, cubrerradiadores (opcional), presupuesto y contacto. Redactor (`contenido/`) y director de arte
-  (`diseno/`: verde de la pared del taller, Hepta Slab + Atkinson Hyperlegible, teléfono grande, medidas sobre el
-  dibujo) **hechos y revisados**; bocetos enseñados a Daniel. Ronda 3 en marcha: dev front y dev back.
-  Después: control de calidad.
-- **28-11, tarde:** Daniel ve el boceto feo → crítica en frío (26/40), evaluación de herramientas y método de webs
-  con IA → nuevo `oficina/proceso-diseno.md`. En marcha: 4 investigadores de referencias (vanguardia, comercio
-  local, interacción, identidad; capturas en scratchpad `oficina/moodboard/A-D/`) y el dev front (solo estructura).
-  **Tablero publicado:** https://claude.ai/artifact/37LUTASzfhKT6Yc5GG4tpM (23 referencias; las marcas de Daniel
-  se leen con ArtifactData, colección `votos`; fuente en `diseno/tablero/`).
-  Siguiente: Daniel marca en el tablero "me gusta / no me gusta" →
-  `diseno/gusto-daniel.md` → direcciones por sorteo (paso 4 del proceso).
-- Lo que más frena la calidad: las fotos (pocas, pequeñas, con marca de agua). 10 huecos de foto en
-  `diseno/direccion.md` §6.3.
-- Hallazgos clave: el hueco es una página de **encimeras de madera, laminado y compacto**; la página de **corte**
-  necesita reglas, plazo, precio y subida de archivo; armariosmadrid.online es suya (mismo CIF).
+**Plan rehecho paso a paso en `plan.md` (28-11-2026, tras la pregunta de Daniel "¿sabes cómo se desarrolla una web paso a
+paso?").** Pasos 1-3 hechos. **Siguiente: paso 4, wireframes en gris de todas las páginas**, empezando por la portada
+y encimeras. Lo hecho en diseño hasta ahora (direcciones A/B/C, portada A2 y panel de críticos, en `diseno/salto/` y
+`calidad/`) cuenta como pruebas de dirección visual del paso 6, no como páginas diseñadas.
 
 ## Bucle de mejora
 Montado: `proceso.md` (fases y capas), `bitacora.md` (registro), `investigacion/pendiente.md`

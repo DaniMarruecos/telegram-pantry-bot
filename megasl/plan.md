@@ -1,39 +1,24 @@
-# Plan de trabajo — web de MEGA
+# Plan de la web de MEGA — paso a paso (rehecho el 28-11-2026)
 
-Orden fijo: negocio → estrategia → herramientas → construcción → revisión.
-Dentro de cada paso se itera con el bucle de `proceso.md` (skill `/ciclo-megasl`).
-Cada paso termina con un entregable que Daniel valida antes de pasar al siguiente.
+Cada paso tiene un entregable y una puerta: Daniel lo valida antes de pasar al siguiente. Si algo falla, se vuelve
+al paso donde nació el fallo, no se parchea en el paso actual. La oficina (`oficina/`) trabaja dentro de cada paso.
 
-## Paso 1. Entender el negocio
-**Pregunta:** qué venden, a quién, qué busca la gente y qué les importa más.
-- Skill `product-marketing` → crea `megasl/.agents/product-marketing.md` (contexto que leen las demás skills).
-- Skill `customer-research` → qué busca y cómo habla el cliente (reseñas de Google, foros, búsquedas).
-- Skill `competitors` + `investigacion/competencia.md` → cómo se presentan los competidores de Madrid.
-- **Entregable:** documento de contexto + lista de preguntas para el negocio.
+| # | Paso | Entregable | Estado |
+|---|---|---|---|
+| 1 | **Descubrimiento**: negocio, clientes, competencia, búsquedas, objetivos | `negocio.md`, `.agents/product-marketing.md`, `investigacion/` | Hecho |
+| 2 | **Estrategia**: papel de la web junto a armariosmadrid.online, qué debe conseguir y cómo se mide | `estrategia/mapa-web.md` §1 + objetivos medibles | Hecho; faltan objetivos medibles escritos |
+| 3 | **Arquitectura de información**: páginas, menú, URLs, recorrido de cada producto hasta pedir precio | `estrategia/mapa-web.md`, `estrategia/recorridos.md` | Hecho |
+| 4 | **Wireframes de TODAS las páginas** (en gris, móvil y escritorio): qué bloque va, en qué orden, con qué contenido y qué acción, y por qué (UX, SEO local, datos de clientes) | `estrategia/wireframes/` (portada, corte, encimeras, puertas, cubrerradiadores, presupuesto, contacto, legal) | **Pendiente. Es el siguiente paso.** La portada tiene una jerarquía, pero sin wireframe completo |
+| 5 | **Contenido**: textos definitivos sobre los wireframes y plan de fotos (lista de tomas para MEGA; mientras, fotos de ejemplo con licencia) | `contenido/textos/`, `contenido/plan-fotos.md` | Textos en borrador; plan de fotos pendiente |
+| 6 | **Dirección visual**: tablero de referencias, letra, color, fotografía, sistema (3 tamaños, retícula) | `diseno/gusto-daniel.md`, `diseno/DESIGN.md` | En curso: tablero votado; letra Wittgenstein; falta `DESIGN.md` |
+| 7 | **Diseño de páginas**: el sistema visual aplicado a los wireframes aprobados, empezando por la portada y una página de producto; bucle con panel de críticos | `diseno/paginas/` con capturas | Pendiente (lo hecho hasta ahora fueron pruebas de dirección) |
+| 8 | **Desarrollo**: Astro sobre `web-base/` (ya tiene estructura, formularios y back funcionando), CMS, emails, antispam, herramientas (plano de corte, encimera en L, cantos) | `web-base/` | Base técnica y back hechos; falta montar el diseño aprobado |
+| 9 | **Pruebas**: móvil y escritorio, accesibilidad, velocidad, SEO técnico, formularios de punta a punta, prueba con 5 personas | `calidad/` | Pendiente |
+| 10 | **Preparar lanzamiento**: redirecciones 301, analítica, Search Console, ficha de Google, textos legales, alojamiento | `estrategia/alojamiento.md` + lista de lanzamiento | Alojamiento propuesto; resto pendiente |
+| 11 | **Demo para el negocio** (enlace privado) y **hoja para la reunión** con las preguntas pendientes | enlace + `/pendiente/` | Pendiente |
+| 12 | **Después**: medir y mejorar con el bucle (`proceso.md`) | `bitacora.md` | — |
 
-## Paso 2. Decidir qué tiene que hacer la web
-**Pregunta:** qué trabajo hace megasl.com al lado de armariosmadrid.online, y qué camino sigue
-cada producto (encimera, tablero cortado, armario, puertas, cubrerradiador, escalera…) hasta
-pedir presupuesto.
-- Skill `site-architecture` → páginas, menú, URLs y enlaces internos.
-- Skill `cro` → qué hace que cada página consiga contactos.
-- Skills `copywriting` y `copy-editing` → textos a partir de los hechos del negocio.
-- Plugin **Website Copywriting & Positioning** (catálogo de claude.ai) → voz de marca y textos sin inventar pruebas.
-- Skills `seo-audit` y `schema` → que les encuentren en Google («encimera a medida Madrid», etc.).
-- **Entregable:** mapa de la web por productos + recorrido de cada uno + borrador de textos.
-
-## Paso 3. Elegir herramientas de diseño y desarrollo
-Solo las que pida el paso 2. Candidatas (ver `investigacion/skills-y-plugins.md`):
-frontend-design (Anthropic), Impeccable, Taste Skill, Emil Kowalski, Web Design Guidelines (Vercel),
-Better UI / make-interfaces-feel-better (Jakub Krehel), Refero, Modern Web Guidance (Chrome).
-- **Entregable:** dirección visual elegida por Daniel con referencias reales.
-
-## Paso 4. Construir
-Astro sobre la base de `web-base/`. Primero la portada y un producto completo (encimeras, por ejemplo),
-con todas las capas: contenido, UX, UI, front y back (pedido de presupuesto de punta a punta, panel de
-edición, emails, antispam), SEO local, analítica y textos legales.
-- **Entregable:** demo en enlace privado para presentar.
-
-## Paso 5. Revisar
-Crítica de diseño, textos, accesibilidad, velocidad (Lighthouse) y prueba en móvil.
-- **Entregable:** versión lista para enseñar al negocio + hoja resumen para la reunión.
+## Siguiente acción
+Paso 4: wireframes en gris de todas las páginas, empezando por la portada (con la estructura propuesta a Daniel:
+entrada, lo que hacemos en fotos, tu corte en un minuto, trabajos hechos, ven al almacén, pie) y la página de
+encimeras. Los hace el arquitecto con evidencia; los revisa un crítico de UX; los valida Daniel. Sin color ni letra.

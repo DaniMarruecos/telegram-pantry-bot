@@ -83,6 +83,6 @@ export default defineConfig({
     ],
   },
   env: { schema: envSchema, validateSecrets: false },
-  integrations: [compress(), icon(), sitemap()],
+  integrations: [compress(), icon(), sitemap({ filter: (page) => !/\/(presupuesto|pendiente)\/$/.test(page) })],
   vite: viteConfig,
 })

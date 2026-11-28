@@ -1,0 +1,25 @@
+---
+// Pantalla «Recibido» (comun.md §4.7). La rellena src/scripts/formularios.ts.
+import { negocio } from '../../data/negocio'
+import Confirmar from '../Confirmar.astro'
+interface Props {
+  p: string
+}
+const { p } = Astro.props
+---
+<div class="recibido" id={`${p}-recibido`} tabindex="-1" hidden>
+  <h3 data-r="titulo">Recibido.</h3>
+  <p data-r="ref"></p>
+  <p data-r="whatsapp" hidden>Pulsa enviar en el chat para que nos llegue. Si añadiste fotos, adjúntalas ahí mismo: el enlace solo lleva el texto.</p>
+  <p data-r="ahora"><b>Qué pasa ahora:</b> lo mira el taller y te contestamos con el precio <Confirmar nota="plazo de respuesta, p. ej. «en un día laborable»">en horario de tienda</Confirmar>.</p>
+  <p><b>Lo que nos has mandado:</b></p>
+  <pre data-r="resumen"></pre>
+  <p class="nota" data-r="noabre" hidden>¿No se ha abierto WhatsApp? Copia el texto y mándalo al <Confirmar nota="número de WhatsApp">{negocio.whatsapp}</Confirmar>, o envíalo por la web.</p>
+  <p>¿Prisa? Llama al <a href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a>. Estamos en {negocio.calle}, {negocio.barrio}.</p>
+  <div class="acciones">
+    <button class="boton boton--hueco" type="button" data-r="copiar">Copiar el texto</button>
+    <button class="boton boton--hueco" type="button" data-r="descargar" hidden>Descargar mi pedido</button>
+    <button class="boton" type="button" data-r="volver">Hacer otro pedido</button>
+  </div>
+  <p class="nota" data-r="copiado" role="status"></p>
+</div>

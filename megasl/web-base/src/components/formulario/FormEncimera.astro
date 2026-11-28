@@ -1,0 +1,104 @@
+---
+// Formulario de encimera (encimeras.md §11, recorridos.md §2). Mínimo: nombre + largo del primer tramo o foto.
+import Opciones from './Opciones.astro'
+import Contacto from './Contacto.astro'
+import Adjuntos from './Adjuntos.astro'
+import Enviar from './Enviar.astro'
+import Recibido from './Recibido.astro'
+import { negocio } from '../../data/negocio'
+
+interface Props {
+  titulo?: string
+  hidden?: boolean
+}
+const { titulo = 'pide-encimera', hidden = false } = Astro.props
+const p = 'enc'
+const esCocina = 'uso=cocina,_'
+---
+<form class="hoja" id={`${p}-form`} data-pedido="encimera" data-p={p} data-origen={`${negocio.sitio}/encimeras/`} aria-labelledby={titulo} novalidate hidden={hidden}>
+  <Opciones idPrefijo={p} name="uso" legend="¿Para dónde es?" opciones={[
+    { v: 'cocina', t: 'Cocina' }, { v: 'bano', t: 'Baño o lavabo' }, { v: 'lavadora', t: 'Lavadora y secadora' },
+    { v: 'escritorio', t: 'Escritorio o mesa' }, { v: 'otro', t: 'Otro sitio' },
+  ]} />
+  <Opciones idPrefijo={p} name="material" legend="¿De qué material?" marcado="aconsejadme" opciones={[
+    { v: 'maciza', t: 'Madera maciza', confirmar: 'que vendéis alistonado como encimera' },
+    { v: 'laminada', t: 'Laminada', confirmar: 'si hacéis encimera laminada' },
+    { v: 'compacto', t: 'Compacto' }, { v: 'aconsejadme', t: 'Aconsejadme' },
+  ]} />
+  <Opciones idPrefijo={p} name="especie" legend="¿Qué madera?" si="material=maciza" ayuda="Si es otra, dínosla en «¿Algo más?»."
+    opciones={[{ v: 'roble', t: 'Roble' }, { v: 'haya', t: 'Haya' }, { v: 'abeto', t: 'Abeto' }, { v: 'otra', t: 'Otra' }]} />
+  <Opciones idPrefijo={p} name="forma" legend="¿Qué forma tiene?" si={esCocina} marcado="recta"
+    opciones={[{ v: 'recta', t: 'Recta' }, { v: 'L', t: 'En L' }, { v: 'U', t: 'En U' }, { v: 'isla', t: 'Con isla' }]} />
+
+  <fieldset>
+    <legend>Las medidas <small>en centímetros</small></legend>
+    <p class="ayuda" id={`${p}-medidas-ayuda`}>Mide por el lado de la pared. Si dudas, pon lo que tengas y lo repasamos contigo.</p>
+    <div class="plano">
+      <svg viewBox="0 0 400 150" data-si="forma=recta;uso=cocina,_" role="img" aria-label="Encimera recta: un tramo junto a la pared">
+        <rect class="pared" x="20" y="60" width="360" height="6" /><rect class="mueble" x="20" y="66" width="360" height="54" />
+        <g data-cota="1"><path class="cota" d="M20 40 H380 M20 32 v16 M380 32 v16" /><text x="200" y="28" text-anchor="middle">Tramo 1</text></g>
+      </svg>
+      <svg viewBox="0 0 400 260" data-si="forma=L;uso=cocina,_" hidden role="img" aria-label="Encimera en L: tramo 1 en la pared de arriba, tramo 2 en la pared de la izquierda">
+        <rect class="pared" x="80" y="60" width="300" height="6" /><rect class="pared" x="74" y="60" width="6" height="190" />
+        <path class="mueble" d="M80 66 H380 V120 H134 V250 H80 Z" />
+        <g data-cota="1"><path class="cota" d="M80 40 H380 M80 32 v16 M380 32 v16" /><text x="230" y="28" text-anchor="middle">Tramo 1</text></g>
+        <g data-cota="2"><path class="cota" d="M50 66 V250 M42 66 h16 M42 250 h16" /><text x="40" y="165" text-anchor="end">2</text></g>
+      </svg>
+      <svg viewBox="0 0 400 260" data-si="forma=U;uso=cocina,_" hidden role="img" aria-label="Encimera en U: tramo 1 a la izquierda, tramo 2 al fondo, tramo 3 a la derecha">
+        <rect class="pared" x="80" y="60" width="240" height="6" /><rect class="pared" x="74" y="60" width="6" height="190" /><rect class="pared" x="320" y="60" width="6" height="190" />
+        <path class="mueble" d="M80 66 H320 V250 H266 V120 H134 V250 H80 Z" />
+        <g data-cota="1"><path class="cota" d="M50 66 V250 M42 66 h16 M42 250 h16" /><text x="40" y="165" text-anchor="end">1</text></g>
+        <g data-cota="2"><path class="cota" d="M80 40 H320 M80 32 v16 M320 32 v16" /><text x="200" y="28" text-anchor="middle">Tramo 2</text></g>
+        <g data-cota="3"><path class="cota" d="M350 66 V250 M342 66 h16 M342 250 h16" /><text x="362" y="165">3</text></g>
+      </svg>
+      <svg viewBox="0 0 400 250" data-si="forma=isla;uso=cocina,_" hidden role="img" aria-label="Encimera con isla: tramo 1 en la pared y la isla delante">
+        <rect class="pared" x="20" y="60" width="360" height="6" /><rect class="mueble" x="20" y="66" width="360" height="50" /><rect class="mueble" x="110" y="160" width="180" height="50" />
+        <g data-cota="1"><path class="cota" d="M20 40 H380 M20 32 v16 M380 32 v16" /><text x="200" y="28" text-anchor="middle">Tramo 1</text></g>
+        <g data-cota="isla"><path class="cota" d="M110 230 H290 M110 222 v16 M290 222 v16" /><text x="200" y="250" text-anchor="middle">Isla</text></g>
+      </svg>
+      <div class="campos">
+        <div class="campo">
+          <label for={`${p}-t1`}><span data-si={esCocina}>Largo del tramo 1</span><span data-si="uso=bano,lavadora,escritorio,otro" hidden>Largo</span></label>
+          <span class="con-unidad" data-unidad="cm"><input id={`${p}-t1`} name="tramo1" data-tramo="1" inputmode="decimal" autocomplete="off" placeholder="240" enterkeyhint="next" aria-describedby={`${p}-medidas-ayuda ${p}-t1-error`} /></span>
+          <p class="error" id={`${p}-t1-error`} data-error="datos.tramos_cm.0 datos.tramos_cm" hidden></p>
+        </div>
+        <div class="campo" data-si="forma=L,U;uso=cocina,_" hidden>
+          <label for={`${p}-t2`}>Largo del tramo 2</label>
+          <span class="con-unidad" data-unidad="cm"><input id={`${p}-t2`} name="tramo2" data-tramo="2" inputmode="decimal" autocomplete="off" placeholder="120" /></span>
+          <p class="error" data-error="datos.tramos_cm.1" hidden></p>
+        </div>
+        <div class="campo" data-si="forma=U;uso=cocina,_" hidden>
+          <label for={`${p}-t3`}>Largo del tramo 3</label>
+          <span class="con-unidad" data-unidad="cm"><input id={`${p}-t3`} name="tramo3" data-tramo="3" inputmode="decimal" autocomplete="off" placeholder="180" /></span>
+          <p class="error" data-error="datos.tramos_cm.2" hidden></p>
+        </div>
+        <div class="campo" data-si="forma=isla;uso=cocina,_" hidden>
+          <label for={`${p}-isla`}>Largo de la isla</label>
+          <span class="con-unidad" data-unidad="cm"><input id={`${p}-isla`} name="tramo_isla" data-tramo="isla" inputmode="decimal" autocomplete="off" placeholder="160" /></span>
+        </div>
+        <div class="campo">
+          <label for={`${p}-fondo`}>Fondo</label>
+          <span class="con-unidad" data-unidad="cm"><input id={`${p}-fondo`} name="fondo" inputmode="decimal" autocomplete="off" placeholder="62" aria-describedby={`${p}-fondo-ayuda ${p}-fondo-error`} /></span>
+          <p class="ayuda" id={`${p}-fondo-ayuda`}>De la pared al borde de delante. Si no lo sabes, déjalo.</p>
+          <p class="error" id={`${p}-fondo-error`} data-error="datos.fondo_cm" hidden></p>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <Adjuntos p={p} legend="Foto o boceto" accept="image/*,.heic,.heif,.pdf" ayuda="Una foto del hueco o un dibujo a mano con las medidas. Hasta 5 archivos." />
+
+  <Opciones idPrefijo={p} name="grosor" legend="Grosor" marcado="aconsejadme" opciones={[{ v: 'aconsejadme', t: 'El que me aconsejéis', confirmar: 'grosores que trabajáis en cada material' }]} />
+  <Opciones idPrefijo={p} name="huecos" tipo="checkbox" legend="¿Lleva huecos?" si="uso=cocina,bano,_" marcado="no_lo_se" exclusivas={['ninguno', 'no_lo_se']}
+    ayuda="Si tienes la ficha de la placa o del fregadero, añádela con las fotos: ahí viene la medida del hueco."
+    opciones={[{ v: 'placa', t: 'Placa', confirmar: 'si hacéis los huecos de placa y fregadero' }, { v: 'fregadero', t: 'Fregadero' }, { v: 'ninguno', t: 'Ninguno' }, { v: 'no_lo_se', t: 'No lo sé' }]} />
+  <Opciones idPrefijo={p} name="entrega" legend="¿Cómo la quieres?" marcado="no_lo_se" opciones={[
+    { v: 'recoger', t: 'La recojo en Mendívil 24' }, { v: 'llevar', t: 'Que me la llevéis', confirmar: 'si entregáis y en qué zona' },
+    { v: 'instalada', t: 'Instalada', confirmar: 'si instaláis encimeras y en qué zona' }, { v: 'no_lo_se', t: 'Aún no lo sé' },
+  ]} />
+
+  <Contacto p={p} cpSi="entrega=llevar,instalada" />
+  <div class="trampa" aria-hidden="true"><label>Web de tu empresa <input type="text" name="web_empresa" tabindex="-1" autocomplete="off" /></label></div>
+  <Enviar />
+</form>
+<Recibido p={p} />

@@ -1,0 +1,45 @@
+---
+// Campos de contacto comunes a todos los formularios (comun.md §4.1).
+interface Props {
+  p: string
+  /** Mostrar el código postal cuando se cumple esta condición (data-si). */
+  cpSi?: string
+  profesional?: boolean
+}
+const { p, cpSi, profesional = true } = Astro.props
+---
+<div class="campos">
+  <div class="campo">
+    <label for={`${p}-nombre`}>Tu nombre</label>
+    <input type="text" id={`${p}-nombre`} name="nombre" autocomplete="given-name" placeholder="Laura" required enterkeyhint="next" aria-describedby={`${p}-nombre-error`} />
+    <p class="error" id={`${p}-nombre-error`} data-error="contacto.nombre" hidden></p>
+  </div>
+  <div class="campo">
+    <label for={`${p}-contacto`}>Teléfono o email</label>
+    <input type="text" id={`${p}-contacto`} name="contacto" autocomplete="tel" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="600 000 000 o tu@email.com" aria-describedby={`${p}-contacto-ayuda ${p}-contacto-error`} />
+    <p class="ayuda" id={`${p}-contacto-ayuda`}>Solo si lo mandas por la web. Por WhatsApp ya vemos tu número.</p>
+    <p class="error" id={`${p}-contacto-error`} data-error="contacto.telefono contacto.email" hidden></p>
+  </div>
+</div>
+{cpSi && (
+  <div class="campo" data-si={cpSi}>
+    <label for={`${p}-cp`}>Código postal</label>
+    <input type="text" id={`${p}-cp`} name="codigo_postal" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="28038" aria-describedby={`${p}-cp-ayuda ${p}-cp-error`} />
+    <p class="ayuda" id={`${p}-cp-ayuda`}>Para saber si llegamos hasta tu casa.</p>
+    <p class="error" id={`${p}-cp-error`} data-error="contacto.codigo_postal" hidden></p>
+  </div>
+)}
+<div class="campo">
+  <label for={`${p}-mas`}>¿Algo más?</label>
+  <textarea id={`${p}-mas`} name="comentario" placeholder="Lo que quieras contarnos: para cuándo lo necesitas, dudas, cómo es el sitio."></textarea>
+  <p class="error" data-error="comentario" hidden></p>
+</div>
+{profesional && (
+  <>
+    <label class="casilla"><input type="checkbox" name="profesional" /> Soy profesional (carpintero, montador, reformista…)</label>
+    <div class="campo" data-si="profesional=on">
+      <label for={`${p}-empresa`}>Empresa <span class="nota">(opcional)</span></label>
+      <input type="text" id={`${p}-empresa`} name="empresa" autocomplete="organization" />
+    </div>
+  </>
+)}

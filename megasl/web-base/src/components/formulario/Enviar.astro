@@ -1,0 +1,25 @@
+---
+// Botones de envío, línea de privacidad, borrador y pantalla «Recibido» (comun.md §4.3–§4.7).
+import Confirmar from '../Confirmar.astro'
+interface Props {
+  /** Solo «Que me llaméis» (formulario de llamada de /contacto/). */
+  llamada?: boolean
+}
+const { llamada = false } = Astro.props
+---
+<div class="enviar">
+  <p class="mensaje-envio" role="alert" hidden></p>
+  <div class="acciones">
+    {llamada ? (
+      <button class="boton" type="submit" data-canal="web">Que me llaméis</button>
+    ) : (
+      <>
+        <button class="boton" type="submit" data-canal="whatsapp"><svg class="ico ico-wa" aria-hidden="true"><use href="#i-wa" /></svg>Enviar por WhatsApp</button>
+        <button class="boton boton--hueco" type="submit" data-canal="web">Enviar por la web</button>
+      </>
+    )}
+  </div>
+  {!llamada && <p class="nota"><button class="boton-texto" type="button" data-copiar>Copiar el texto</button> <span data-copiado role="status"></span></p>}
+  <p class="nota"><Confirmar nota="texto legal definitivo y si hace falta casilla (revisión legal)">Usamos estos datos solo para contestarte a este presupuesto. Los trata Maderas Eugenio García SL.</Confirmar> Más en Privacidad.</p>
+  <p class="nota">Lo que llevas escrito se queda guardado en este navegador, por si sales a WhatsApp y vuelves. <button class="boton-texto" type="button" data-borrar>Borrar y empezar de nuevo</button></p>
+</div>

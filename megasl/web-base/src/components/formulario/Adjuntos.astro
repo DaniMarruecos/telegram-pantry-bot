@@ -1,0 +1,23 @@
+---
+// Fotos y archivos (comun.md §4.2). La lista y los límites los lleva src/scripts/formularios.ts.
+interface Props {
+  p: string
+  legend: string
+  boton?: string
+  ayuda?: string
+  accept: string
+  si?: string
+}
+const { p, legend, boton = 'Añadir foto', ayuda = 'Hasta 5 archivos. Desde el móvil se abre la cámara.', accept, si } = Astro.props
+---
+<fieldset data-si={si} data-adjuntos>
+  <legend>{legend}</legend>
+  <p class="ayuda" id={`${p}-adj-ayuda`}><slot name="ayuda">{ayuda}</slot></p>
+  <label class="adjuntar">
+    <svg class="ico" aria-hidden="true"><use href="#i-camara" /></svg>
+    <span>{boton}</span>
+    <input type="file" name="adjuntos" accept={accept} multiple aria-describedby={`${p}-adj-ayuda ${p}-adj-error`} />
+  </label>
+  <ul class="lista-adjuntos" aria-live="polite"></ul>
+  <p class="error" id={`${p}-adj-error`} data-error="adjuntos" hidden></p>
+</fieldset>

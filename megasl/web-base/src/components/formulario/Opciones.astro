@@ -1,0 +1,43 @@
+---
+// Grupo de opciones como fichas grandes (radio o casillas), con su pregunta en <legend>.
+import Confirmar from '../Confirmar.astro'
+
+export interface Opcion {
+  v: string
+  t: string
+  /** Si la opción depende del negocio: nota para «Ver lo pendiente de confirmar». */
+  confirmar?: string
+}
+interface Props {
+  name: string
+  legend: string
+  opciones: Opcion[]
+  tipo?: 'radio' | 'checkbox'
+  marcado?: string | string[]
+  ayuda?: string
+  /** Condición de visibilidad (ver src/scripts/formularios.ts, «data-si»). */
+  si?: string
+  /** Ruta del campo para los errores del esquema (p. ej. «datos.tablero»). */
+  campo?: string
+  /** Valores que desmarcan a los demás (casillas como «Ninguno» o «No lo sé»). */
+  exclusivas?: string[]
+  idPrefijo: string
+}
+const { name, legend, opciones, tipo = 'radio', marcado, ayuda, si, campo, exclusivas = [], idPrefijo } = Astro.props
+const marcados = Array.isArray(marcado) ? marcado : marcado ? [marcado] : []
+const idAyuda = ayuda ? `${idPrefijo}-${name}-ayuda` : undefined
+const idError = campo ? `${idPrefijo}-${name}-error` : undefined
+---
+<fieldset data-si={si} aria-describedby={idAyuda}>
+  <legend>{legend}</legend>
+  {ayuda && <p class="ayuda" id={idAyuda}>{ayuda}</p>}
+  <div class="opciones">
+    {opciones.map((o) => (
+      <label class="opcion">
+        <input type={tipo} name={name} value={o.v} checked={marcados.includes(o.v)} data-exclusiva={exclusivas.includes(o.v) ? '' : undefined} />
+        <span>{o.confirmar ? <Confirmar nota={o.confirmar}>{o.t}</Confirmar> : o.t}</span>
+      </label>
+    ))}
+  </div>
+  {campo && <p class="error" id={idError} data-error={campo} hidden></p>}
+</fieldset>

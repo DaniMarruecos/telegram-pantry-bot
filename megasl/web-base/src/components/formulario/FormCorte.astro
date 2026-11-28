@@ -1,0 +1,102 @@
+---
+// Formulario de corte y canteado (corte-de-tableros.md §10, recorridos.md §3).
+// Mínimo: nombre + (un archivo, una pieza o una foto). Cuenta tableros con guillotine-packer (public/js/).
+import Opciones from './Opciones.astro'
+import Contacto from './Contacto.astro'
+import Adjuntos from './Adjuntos.astro'
+import Enviar from './Enviar.astro'
+import Recibido from './Recibido.astro'
+import Confirmar from '../Confirmar.astro'
+import { negocio, melamina, tableroEntero, taller } from '../../data/negocio'
+
+interface Props {
+  titulo?: string
+  hidden?: boolean
+  /** Precios de melamina blanca por grueso y del canto PVC (colecciones del back), para el orientativo. */
+  precios: { blanca: Record<string, number>; cantoMetro: number; fecha: string }
+}
+const { titulo = 'pide-corte', hidden = false, precios } = Astro.props
+const p = 'cor'
+const tableroConfig = { ...tableroEntero, ...taller, precios }
+---
+<form class="hoja" id={`${p}-form`} data-pedido="corte" data-p={p} data-origen={`${negocio.sitio}/corte-de-tableros/`} data-tablero={JSON.stringify(tableroConfig)} aria-labelledby={titulo} novalidate hidden={hidden}>
+  <Opciones idPrefijo={p} name="entrada" legend="¿Cómo tienes el despiece?" campo="datos.entrada" opciones={[
+    { v: 'archivo', t: 'En un archivo' }, { v: 'piezas', t: 'Lo apunto aquí' }, { v: 'idea', t: 'Tengo una idea, no un despiece' },
+  ]} ayuda="En un archivo: Excel, CSV, PDF o foto de la hoja. Lo apunto aquí: para pocas piezas. Una idea: un dibujo y una frase bastan." />
+
+  <fieldset data-si="entrada=piezas" hidden>
+    <legend>Piezas</legend>
+    <p class="ayuda">Primero el largo y luego el ancho, en milímetros.</p>
+    <div class="piezas" data-piezas></div>
+    <template data-plantilla-pieza>
+      <div class="pieza" role="group">
+        <div class="campo"><label>Uds.</label><input name="uds" inputmode="numeric" value="1" autocomplete="off" /></div>
+        <div class="campo"><label>Largo (mm)</label><input name="largo" inputmode="decimal" placeholder="720" autocomplete="off" /></div>
+        <div class="campo"><label>Ancho (mm)</label><input name="ancho" inputmode="decimal" placeholder="560" autocomplete="off" /></div>
+        <div class="campo campo-canto"><label>Canto</label>
+          <select name="canto"><option value="ninguno">Sin canto</option><option value="1_largo">Un largo</option><option value="2_largos">Dos largos</option><option value="todo">Todo alrededor</option><option value="otro">Otro</option></select>
+        </div>
+        <div class="campo campo-veta"><label>Veta</label>
+          <select name="veta"><option value="">Da igual</option><option value="largo">A lo largo</option></select>
+        </div>
+        <button class="boton boton--hueco quitar" type="button" data-quitar-pieza>Quitar</button>
+        <p class="error" data-error-pieza hidden></p>
+        <p class="aviso-suave" data-aviso-pieza hidden></p>
+      </div>
+    </template>
+    <div class="acciones"><button class="boton boton--hueco" type="button" data-anadir-pieza>Añadir pieza</button></div>
+    <p class="cuenta" data-cuenta aria-live="polite"></p>
+    <p class="nota" data-muchas hidden>Llevas más de 25 piezas. Si te es más cómodo, descárgalas en Excel y mándalas como archivo.</p>
+    <p class="solo-pendiente" data-orientativo>Precio orientativo (solo si confirmáis la vigencia de la tarifa y el corte gratis): <span data-orientativo-texto>apunta piezas de melamina blanca para calcularlo.</span></p>
+    <p class="error" data-error="datos.piezas datos.tablero" hidden></p>
+  </fieldset>
+
+  <div class="campo" data-si="entrada=idea" hidden>
+    <label for={`${p}-idea`}>¿Qué quieres hacer?</label>
+    <textarea id={`${p}-idea`} name="idea" placeholder="Estantería de 180 × 80 con cinco baldas" aria-describedby={`${p}-idea-error`}></textarea>
+    <p class="error" id={`${p}-idea-error`} data-error="datos.idea" hidden></p>
+  </div>
+
+  <Adjuntos p={p} legend="Sube el despiece, una foto o un dibujo" si="entrada=archivo,idea" boton="Añadir archivo o foto"
+    accept="image/*,.heic,.heif,.pdf,.xlsx,.xls,.csv,.txt,application/pdf,text/csv,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    <Fragment slot="ayuda">Excel, CSV, PDF o foto. Un dibujo a mano con las medidas vale. Hasta 5 archivos. <a href="/plantilla-despiece.xlsx" download>Descargar la plantilla</a></Fragment>
+  </Adjuntos>
+
+  <Opciones idPrefijo={p} name="tablero" legend="¿Qué tablero?" campo="datos.tablero" opciones={[
+    { v: 'melamina', t: 'Melamina' }, { v: 'compacto', t: 'Compacto' }, { v: 'mdf', t: 'MDF' }, { v: 'aglomerado', t: 'Aglomerado' },
+    { v: 'contrachapado', t: 'Contrachapado' }, { v: 'otro', t: 'Otro' }, { v: 'en_archivo', t: 'Viene en el archivo' },
+  ]} />
+  <Opciones idPrefijo={p} name="grosor" legend="Grosor" opciones={[
+    { v: '10', t: '10 mm' }, { v: '16', t: '16 mm' }, { v: '19', t: '19 mm' }, { v: 'otro', t: 'Otro' }, { v: 'en_archivo', t: 'Viene en el archivo' },
+  ]} />
+  <div class="campo" data-si="tablero=melamina" hidden>
+    <label for={`${p}-decorado`}>Color o decorado</label>
+    <input type="text" id={`${p}-decorado`} name="decorado" list={`${p}-decorados`} placeholder="Blanco Soft" autocomplete="off" aria-describedby={`${p}-decorado-ayuda`} />
+    <datalist id={`${p}-decorados`}>{melamina.map((d) => <option value={d.n} />)}</datalist>
+    <p class="ayuda" id={`${p}-decorado-ayuda`}>Las muestras están en la exposición: en pantalla, el color engaña.</p>
+  </div>
+  <Opciones idPrefijo={p} name="canto" legend="Canto" opciones={[
+    { v: 'sin', t: 'Sin canto' }, { v: 'pvc', t: 'PVC' }, { v: 'abs', t: 'ABS' }, { v: 'macizo', t: 'Madera maciza' }, { v: 'otro', t: 'Otro' }, { v: 'en_archivo', t: 'Viene en el archivo' },
+  ]} />
+  <Opciones idPrefijo={p} name="mecanizado" tipo="checkbox" legend="¿Lleva mecanizado?" opciones={[
+    { v: 'bisagras', t: 'Bisagras' }, { v: 'canales', t: 'Canales' }, { v: 'ingletes', t: 'Ingletes' }, { v: 'formas', t: 'Formas o curvas' }, { v: 'otro', t: 'Otro' },
+  ]} />
+  <div class="campo" data-si="mecanizado=otro" hidden>
+    <label for={`${p}-mec-otro`}>¿Qué mecanizado?</label>
+    <input type="text" id={`${p}-mec-otro`} name="mecanizado_otro" placeholder="bisagras en las 2 puertas" autocomplete="off" />
+  </div>
+  <Opciones idPrefijo={p} name="para_cuando" legend="¿Para cuándo lo necesitas?" marcado="sin_prisa" opciones={[{ v: 'sin_prisa', t: 'Sin prisa' }, { v: 'fecha', t: 'Para una fecha' }]} />
+  <div class="campo" data-si="para_cuando=fecha" hidden>
+    <label for={`${p}-fecha`}>Fecha</label>
+    <input type="date" id={`${p}-fecha`} name="fecha" aria-describedby={`${p}-fecha-ayuda`} />
+    <p class="ayuda" id={`${p}-fecha-ayuda`}><Confirmar nota="plazo habitual de un despiece cortado y canteado">Te decimos el plazo con el precio.</Confirmar></p>
+  </div>
+  <Opciones idPrefijo={p} name="entrega" legend="¿Cómo te lo llevas?" marcado="recoger" opciones={[
+    { v: 'recoger', t: 'Lo recojo en Mendívil 24' }, { v: 'llevar', t: 'Que me lo llevéis', confirmar: 'si lleváis pedidos a casa o a obra, zona y precio' },
+  ]} />
+
+  <Contacto p={p} cpSi="entrega=llevar" />
+  <div class="trampa" aria-hidden="true"><label>Web de tu empresa <input type="text" name="web_empresa" tabindex="-1" autocomplete="off" /></label></div>
+  <Enviar />
+</form>
+<Recibido p={p} />

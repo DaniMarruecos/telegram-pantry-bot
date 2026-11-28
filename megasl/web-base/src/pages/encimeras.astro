@@ -152,9 +152,7 @@ const foto = (clave: string) => muestras[`../assets/fotos/compacto/${clave}.jpg`
       <p><a href="/corte-de-tableros/">Si solo necesitas el tablero cortado</a> · <a href="/contacto/">Cómo llegar y horario</a></p>
     </div>
   </section>
-</DefaultLayout>
 <script>
-  import '../scripts/formularios'
   // Los usos llevan al formulario ya marcado sin recargar la página.
   document.querySelectorAll<HTMLAnchorElement>('a[data-uso]').forEach((a) =>
     a.addEventListener('click', (e) => {
@@ -168,3 +166,4 @@ const foto = (clave: string) => muestras[`../assets/fotos/compacto/${clave}.jpg`
     }),
   )
 </script>
+</DefaultLayout>

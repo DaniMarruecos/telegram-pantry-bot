@@ -95,6 +95,9 @@ const numeroDemo = () => {
 const evento = (nombre: string, datos: Record<string, unknown>) =>
   window.dispatchEvent(new CustomEvent('mega:evento', { detail: { nombre, ...datos } }))
 
+/** Parámetros de la página. En el HTML de un solo fichero (demo) los pone su enrutador en window.__megaQuery. */
+export const consultaActual = () => (window as unknown as { __megaQuery?: string }).__megaQuery ?? location.search
+
 // --- Servidor y antispam ------------------------------------------------------------------------
 // Se comprueba al primer toque en un formulario (no al cargar: así una web sin servidor no deja errores).
 
@@ -432,7 +435,7 @@ function iniciar(form: HTMLFormElement) {
   }
   if (cajaPiezas && !cajaPiezas.children.length) anadirPieza()
   // Llega sabiendo de dónde vienes: ?uso=lavadora&material=compacto (recorridos.md §1.2).
-  const q = new URLSearchParams(location.search)
+  const q = new URLSearchParams(consultaActual())
   const delEnlace: Record<string, string> = {}
   q.forEach((v, k) => {
     if (k !== 'producto' && form.querySelector(`[name="${CSS.escape(k)}"]`)) delEnlace[k] = v

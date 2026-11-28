@@ -52,9 +52,9 @@ const tarjetas = [
     </div>
   </section>
   <script is:inline src="/js/guillotine-packer.js" defer></script>
-</DefaultLayout>
 <script>
-  import '../scripts/formularios'
+  // Igual que consultaActual() de src/scripts/formularios.ts (la demo de un solo fichero pone __megaQuery).
+  const consultaActual = () => (window as unknown as { __megaQuery?: string }).__megaQuery ?? location.search
 
   const botones = [...document.querySelectorAll<HTMLButtonElement>('[data-elegir]')]
   const titulo = document.querySelector<HTMLElement>('[data-titulo-form]')!
@@ -82,16 +82,21 @@ const tarjetas = [
     titulo.textContent = titulos[clave]
     sinElegir.hidden = true
     cambiar.hidden = false
-    const url = new URL(location.href)
-    url.searchParams.set('producto', clave)
-    history.replaceState(null, '', url)
+    try {
+      const url = new URL(location.href)
+      url.searchParams.set('producto', clave)
+      if (url.protocol.startsWith('http')) history.replaceState(null, '', url)
+    } catch {
+      /* demo de un solo fichero: la dirección no se toca */
+    }
     if (mover) titulo.focus()
   }
   botones.forEach((b) => b.addEventListener('click', () => elegir(b.dataset.elegir!, true)))
   document.querySelector('[data-cambiar-boton]')?.addEventListener('click', () => {
     botones.find((b) => b.getAttribute('aria-pressed') === 'true')?.focus()
   })
-  const pedido = new URLSearchParams(location.search).get('producto')
+  const pedido = new URLSearchParams(consultaActual()).get('producto')
   const alias: Record<string, string> = { general: 'otra', cubre: 'cubrerradiador' }
   if (pedido) elegir(alias[pedido] ?? pedido, false)
 </script>
+</DefaultLayout>

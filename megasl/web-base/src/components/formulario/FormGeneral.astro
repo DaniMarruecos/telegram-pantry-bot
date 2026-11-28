@@ -4,6 +4,7 @@ import Opciones from './Opciones.astro'
 import Adjuntos from './Adjuntos.astro'
 import Enviar from './Enviar.astro'
 import Recibido from './Recibido.astro'
+import ScriptFormularios from './ScriptFormularios.astro'
 import { negocio } from '../../data/negocio'
 
 interface Props {
@@ -65,3 +66,4 @@ const llamada = variante === 'llamada'
   <Enviar llamada={llamada} />
 </form>
 <Recibido p={p} />
+<ScriptFormularios />

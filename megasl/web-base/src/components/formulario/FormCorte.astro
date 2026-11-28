@@ -6,6 +6,7 @@ import Contacto from './Contacto.astro'
 import Adjuntos from './Adjuntos.astro'
 import Enviar from './Enviar.astro'
 import Recibido from './Recibido.astro'
+import ScriptFormularios from './ScriptFormularios.astro'
 import Confirmar from '../Confirmar.astro'
 import { negocio, melamina, tableroEntero, taller } from '../../data/negocio'
 
@@ -100,3 +101,4 @@ const tableroConfig = { ...tableroEntero, ...taller, precios }
   <Enviar />
 </form>
 <Recibido p={p} />
+<ScriptFormularios />

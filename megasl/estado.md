@@ -3,11 +3,15 @@
 Última actualización: 28-11-2026.
 
 ## Dónde estamos
-**Portada hecha directamente por el jefe (vuelta 1), publicada en privado:** https://claude.ai/artifact/QVADTdRnnvP91ytTtcs94m
-Fuente en `diseno/portada-v1/`. Estructura: entrada (titular + foto vertical), lo que hacemos en fotos (dos grupos),
-herramienta «Apunta tus piezas» con plano de corte en vivo y colores del compacto, trabajos reales de MEGA, el
-almacén y pie. Daniel pidió dejar la cadena larga de agentes para el diseño: el jefe diseña y enseña cada vuelta.
-Plan general en `plan.md` (12 pasos). Siguiente: correcciones de Daniel sobre esta vuelta.
+**28-11-2026, noche: Daniel cierra la sesión muy descontento.** Su juicio sobre la portada vuelta 1
+(https://claude.ai/artifact/QVADTdRnnvP91ytTtcs94m, fuente `diseno/portada-v1/`): "la calidad de la web es paupérrima;
+la cosa no es arreglarlo". No es una lista de fallos: es el nivel.
+Lo aprovechable: negocio, búsquedas, clientes, mapa de la web, recorridos, back (presupuesto, emails, antispam, CMS),
+estructura Astro en `web-base/`, plan de 12 pasos (`plan.md`), mundo visual con método Impeccable
+(`diseno/mundo-visual.md`), gusto de Daniel (`diseno/gusto-daniel.md`), herramienta de corte en vivo.
+**Al volver:** no enseñar nada que no esté al nivel de sus referencias (Huguet, Union, Nakagawa, Cumella). Empezar
+por preguntarle qué ha visto que le parezca increíble y partir de ahí; una sola pantalla, hecha con calma, verificada
+en el visor antes de enseñarla.
 
 ## Bucle de mejora
 Montado: `proceso.md` (fases y capas), `bitacora.md` (registro), `investigacion/pendiente.md`
@@ -38,6 +42,12 @@ Montado: `proceso.md` (fases y capas), `bitacora.md` (registro), `investigacion/
   resultado; el diseñador se puso su propia nota; las skills se instalaron por cantidad (14) y se aplicaron
   leídas, sin su método de crítica; las referencias fueron webs del sector y faltó el listón de Daniel.
 - Cambios: puerta de diseño con crítica en frío y nota mínima; normas 10 y 11; Daniel da 2-3 webs de listón.
+
+## Aprendizajes de la sesión del 28-11 (para no repetirlos)
+- Demasiada cadena de agentes y demasiadas fases: el gusto se pierde entre manos.
+- Se diseñó antes de tener wireframes y sin aplicar de verdad las skills; luego se parcheó según cada frase de Daniel.
+- Se enseñaron cosas sin verificarlas en el visor donde Daniel las abre.
+- El listón de Daniel es alto y visual: lo correcto técnicamente no basta.
 
 ## Decisiones
 - 28-11: proceso de diseño nuevo (`oficina/proceso-diseno.md`); Taste completa instalada (sin hook); sorteo de

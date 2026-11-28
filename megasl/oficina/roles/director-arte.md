@@ -20,3 +20,13 @@ web-design-guidelines, make-interfaces-feel-better). Léelas antes de decidir.
 Las que falten se marcan como hueco de foto `[foto pendiente: qué y dónde]`.
 
 **Entrega:** `megasl/diseno/direccion.md`, `megasl/diseno/tokens.css` y rutas de las capturas.
+
+## Método obligatorio desde el 28-11-2026 (tras la evaluación de herramientas)
+Orden: `copy-taste` (textos) → Impeccable `reference/new-work-world.md` + formato de plan de `frontend-design`
+→ `reference/craft-floor.md` al construir → crítica con `reference/critique.md` en un subagente que no diseñó.
+- Parte del tablero de referencias que Daniel ha marcado (me gusta / no me gusta).
+- Impeccable: 7 candidatos, fuera la lectura literal; se presentan 1 dirección + 2 retadoras con su tarjeta
+  «canon». Elige Daniel.
+- Prueba de fuego de cada dirección: si cambias MEGA por una fontanería, ¿la portada sigue valiendo? Entonces no vale.
+- Taste (plan «place»): con pocas fotos, portada de unas 3 pantallas; nada de acordeones ni acciones repetidas.
+- UI/UX Pro Max: descartada (genera la plantilla de la categoría).

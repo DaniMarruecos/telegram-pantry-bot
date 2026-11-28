@@ -723,8 +723,10 @@ function iniciar(form: HTMLFormElement) {
       ventana.location.href = enlace
       return
     }
-    const w = window.open(enlace, '_blank', 'noopener')
-    if (!w) location.href = enlace
+    // Sin «noopener» en las opciones: con él, window.open devuelve null aunque abra la pestaña.
+    const w = window.open(enlace, '_blank')
+    if (w) w.opener = null
+    else location.href = enlace
   }
 
   const avisoEnvio = (texto: string) => {

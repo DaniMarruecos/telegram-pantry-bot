@@ -6,20 +6,109 @@ Aquí el foco es qué busca la gente, qué le sale arriba y qué tiene que tener
 
 ## Cómo se ha hecho y qué límites tiene
 
-- **Google Suggest (autocompletado): bloqueado.** `suggestqueries.google.com` devuelve 403 desde el proxy de la
-  sesión (log en el scratchpad, `00-google-suggest-bloqueado.txt`). No hay autocompletado real.
+- **Google Suggest (autocompletado): conseguido en una segunda vuelta.** Primero el proxy lo bloqueaba (403); el
+  mismo día se abrió el acceso y se sacaron 409 consultas reales (`hl=es`, `gl=es`). Están en §0. Crudos:
+  `04-google-suggest-crudo.json` y `05-google-suggest-marca-y-extra.txt` en el scratchpad.
 - **WebSearch** solo funciona desde EE. UU.: para "encimera a medida Madrid" mezcla resultados de Houzz de Massachusetts.
   Lo he usado poco.
 - **Parallel Search** (búsqueda + lectura de páginas) ha sido la herramienta principal. Devuelve las páginas más
   relevantes para cada consulta. **Es una aproximación a la primera página de Google, no el ranking real.**
 - **Sin volúmenes de búsqueda** (no hay Keyword Planner ni Search Console). Las intenciones y las prioridades son
   inferencias.
+- El autocompletado dice **qué se escribe**, no cuánto. Si para una combinación no sale ninguna sugerencia (por
+  ejemplo "encimera vallecas"), lo más probable es que la busque poca gente [I].
 - **"Otras preguntas de los usuarios"**: sin acceso a la página de resultados de Google, las he sacado de las FAQ de las
   páginas que salen arriba, de foros (Forocoches, Sólo Arquitectura, Foromadera) y de reseñas de Google Maps.
 - Crudos con los resultados de cada búsqueda: `/tmp/claude-0/-home-user-telegram-pantry-bot/4cb1a656-fbcb-52c7-b8ab-a23c9aae1301/scratchpad/oficina/busquedas/`.
 
 Leyenda: **[V]** lo dice la fuente citada (leída el 28-11-2026). **[I]** inferencia mía. **[confirmar]** hay que
 preguntarlo al negocio antes de publicarlo.
+
+---
+
+## 0. Autocompletado real de Google (28-11-2026)
+
+Fuente: `suggestqueries.google.com` (`client=firefox`, `hl=es`, `gl=es`), consultado el 28-11-2026 [V].
+Para cada línea: la semilla sola, + "madrid", + "vallecas", + "a medida" y + "precio". Para encimeras y corte de
+tablero, además, el truco del abecedario (semilla + " a", " b"… hasta la "ñ") con 7 semillas: "encimera a medida",
+"encimeras", "encimera madera", "corte de tableros", "cortar tablero", "tablero a medida" y "corte tablero".
+Abajo, las sugerencias agrupadas por intención. La agrupación es mía [I]; las búsquedas son literales [V].
+No sale ninguna sugerencia → lo marco como "(nada)".
+
+### 0.1 Lo que cambia respecto a la primera vuelta
+
+1. **"corte de tableros en vallecas" existe como búsqueda** [V]. "maderas vallecas" sugiere "maderas muñoz vallecas",
+   "maderas cuenca vallecas" (los dos son el vecino Tableros Muñoz Cuenca), "tienda maderas vallecas", "corte maderas
+   vallecas" y "maderas villa vallecas" [V]. **MEGA no aparece en esas sugerencias de barrio** [V].
+2. **La marca de MEGA existe**: "maderas eugenio garcía madrid" [V]. "megasl", "mega maderas" y "maderas mendivil" no
+   llevan a MEGA [V]. La gente busca el nombre, no la sigla [I].
+3. **Encimera + barrio no existe**: "encimera vallecas", "encimera madera madrid", "encimera laminada madrid" y
+   "encimera compacta madrid" no sugieren nada [V]. Sí existen "encimera a medida madrid" y "encimeras a medida
+   madrid" [V]. La página tiene que apuntar a **"encimera a medida" + material**, con Madrid de apoyo, no al barrio [I].
+4. **Hay búsquedas de encimera hecha por un taller**: "encimera madera corte a medida", "encimera madera al corte",
+   "encimera cortada a medida", "encargar encimera a medida", "encimera madera maciza a medida", "tablero encimera a
+   medida", "encimera hpl a medida", "encimera fenolica a medida", "encimera formica a medida", "encimera melamina a
+   medida" [V]. Es el hueco de §1.3, ahora con las palabras exactas.
+5. **Mucha gente pregunta a las cadenas por algo que no hacen**: "obramat tiene corte de tableros", "obramat servicio
+   de corte de tableros", "corte de tableros a medida bricomart", "se puede cortar tablero ikea", "cortar encimera ikea",
+   "corte minimo tableros leroy merlin", "horario corte de tableros leroy merlin" [V]. Obramat no corta tableros
+   [V, su FAQ]; Leroy tiene pieza mínima de 23 × 23 cm [V]. Una página de MEGA puede responder a esas dudas sin
+   nombrar a nadie [I].
+6. **Encimera fuera de la cocina**: "encimera madera lavadora", "encimera madera lavadora y secadora", "encimera
+   escritorio a medida", "encimera lavabo a medida", "encimera de baño a medida", "encimera madera para lavabo" [V].
+   Son piezas sencillas de taller, sin huecos de placa [I].
+7. **El particular duda del material**: "encimera madera maciza o laminada", "encimera de madera si o no",
+   "encimera de madera pros y contras", "encimera madera resistente al agua", "encimera madera tratamiento",
+   "unir encimeras", "junta encimera madera" [V]. Entran como preguntas frecuentes (§10).
+8. **Compacto: nadie lo busca con Madrid** ("compacto hpl madrid", "tablero compacto madrid": nada). Sí se busca
+   para encimera: "compacto hpl para encimera", "tablero compacto para encimera de cocina", "compacto fenolico
+   encimera", y "compacto fenolico donde comprar", "compacto fenólico precio m2" [V].
+
+### 0.2 Encimeras, por intención
+
+| Intención | Búsquedas reales [V] |
+|---|---|
+| Cadena concreta | encimera a medida leroy merlin · encimera a medida ikea · encimera a medida bricodepot · encimera a medida bauhaus · encimeras obramat · encimera madera obramat · encimeras bricomart · encimera madera maciza haya 360 x 63 x 3 8 cm (es la ficha de Obramat) |
+| Material de taller (madera, laminado, compacto) | encimera a medida madera · encimera madera maciza a medida · encimera madera alistonada · encimera roble a medida · encimera nogal a medida · encimera madera haya · encimera madera iroko · encimera laminada a medida · encimera laminada compacta · encimera laminada hidrófuga · encimera compacta hpl · encimera hpl a medida · encimera fenolica a medida · encimera formica a medida · encimera melamina a medida · encimera aglomerado a medida |
+| Hecha por un taller, cortada | encimera madera corte a medida · encimera madera al corte · encimera cortada a medida · encargar encimera a medida · hacer encimera a medida · tablero encimera a medida · comprar encimera a medida |
+| Cortar o adaptar la que ya tiene | cortar encimera ikea · cortar encimera ikea ekbacken · cortar encimera madera ikea · cortar encimera laminada · cortar encimera para fregadero · cortar encimera con sierra de calar |
+| Forma o uso | encimera a medida en l · encimera isla cocina a medida · encimera a medida para isla · encimera madera lavadora (y secadora) · encimera escritorio a medida · encimera a medida baño · encimera lavabo a medida · encimera exterior a medida |
+| Precio | encimera a medida precio · cuanto cuesta una encimera a medida · encimera a medida barata · encimeras a medida baratas · encimera madera maciza precio · encimera cocina madera precio · encimera laminada compacta precio · encimera cocina precio metro · cambiar encimera de cocina precio |
+| Dudas | encimera madera maciza o laminada · encimera de madera si o no · encimera de madera pros y contras · encimera madera resistente al agua · encimera madera tratamiento · unir encimeras · union encimeras laminadas · junta encimera madera · encimera madera opiniones · encimera laminada compacta opiniones |
+| Online | encimera a medida online · encimeras online a medida · encimera cocina a medida online |
+| Local | encimera a medida madrid · encimeras a medida madrid · encimeras madrid fuenlabrada · encimeras fuenlabrada · encimeras villalba · encimera vallecas (nada) · encimera madera madrid (nada) · encimera laminada madrid (nada) |
+| Piedra y porcelánico (fuera del foco de MEGA) | encimera a medida silestone · encimera a medida dekton · encimera a medida porcelanico · encimera a medida granito · encimera a medida marmol · encimera a medida cuarzo · encimeras neolith · encimeras krion |
+
+### 0.3 Corte de tablero, por intención
+
+| Intención | Búsquedas reales [V] |
+|---|---|
+| Servicio genérico | corte de tableros a medida · corte tablero a medida · corte de madera a medida · tableros cortados a medida · madera cortada a medida · servicio corte de tableros · venta y corte de tableros |
+| Cerca o en una zona | corte de tableros a medida cerca de mi · corte de madera cerca de mi · donde cortar madera a medida cerca de mi · corte de tableros a medida madrid · corte de tableros en madrid · donde cortar madera a medida en madrid · servicio de corte de madera madrid · **corte de tableros en vallecas** · corte maderas vallecas · tienda maderas vallecas |
+| Municipios de Madrid que salen solos | corte de tableros en fuenlabrada · en móstoles · en getafe · en parla · en coslada · en valdemoro · en colmenar viejo · en san sebastián de los reyes · corte tableros leganes · corte tableros rivas vaciamadrid · corte tableros villaviciosa de odon · corte de tableros collado villalba · corte de tableros alcala de henares |
+| Cadena concreta | corte de tableros leroy merlin · corte tableros a medida leroy merlin · corte de tableros online leroy merlin · corte minimo tableros leroy merlin · horario corte de tableros leroy merlin · precio corte tablero leroy merlin · corte de tableros bricodepot · corte de tableros bauhaus · precio corte tablero bauhaus · corte de tableros a medida bricomart · obramat tiene corte de tableros · cmb corte de tableros |
+| Tablero de IKEA | cortar tablero ikea · se puede cortar tablero ikea · cortar un tablero de ikea · cortar tablero escritorio ikea · cortar tablero mesa ikea · cortar tablero linnmon ikea · cortar tablero lagkapten ikea |
+| Material | corte de tableros de melamina · corte tablero melamina a medida · tablero melamina a medida madrid · melamina a medida madrid · tablero mdf corte a medida · tablero contrachapado corte a medida · tablero aglomerado corte a medida · cortar tablero fenolico · cortar tablero hpl · tablero alistonado a medida · tablero roble macizo a medida · tablero pino corte a medida |
+| Con extras | corte y canteado de tableros madrid · corte y canteado de tableros a medida · tablero a medida canteado · tablero melamina a medida canteado · tablero a medida con esquinas redondeadas · tablero a medida con pasacables · corte y mecanizado de tableros · corte tablero cnc |
+| Para qué | tablero a medida para escritorio · tablero a medida para mesa · tablero a medida para mesa comedor · tablero a medida exterior · tablero a medida en l |
+| Dónde (pregunta) | donde cortar un tablero de madera · donde puedo cortar un tablero · donde cortar tableros a medida · donde comprar un tablero a medida · donde cortar madera a medida |
+| Hacerlo uno mismo (no es cliente de corte, sí de material) | cortar tablero melamina sin astillar · cortar tablero aglomerado con sierra circular · cortar tablero con sierra de calar · como cortar un tablero de melamina sin astillar |
+| Herramientas de despiece | optimizador de corte de tableros online gratis · optimizador de corte de tableros excel · programa de corte de tableros gratis en español · app para corte de tableros |
+| Precio | precio corte tablero leroy merlin · coste corte tablero leroy merlin · precio canteado tableros · tablero melamina blanco 244x122x16 precio · corte de tableros precio (nada) · tablero a medida precio (nada) |
+| Online y envío | corte de tableros a medida online · corte y canteado de tableros online · tablero canteado a medida online · tablero a medida a domicilio |
+
+### 0.4 Resto de líneas, lo más útil
+
+| Línea | Búsquedas reales [V] | Lectura [I] |
+|---|---|---|
+| Melamina | melamina a medida madrid · tablero melamina a medida madrid · tablero melamina a medida canteado · tablero melamina blanco 244x122x16 precio · melamina textil · melamina roble | Va dentro de la página de corte, con el precio del tablero entero |
+| Compacto | compacto hpl para encimera · tablero compacto para encimera de cocina · compacto fenolico encimera · compacto fenolico donde comprar · compacto fenólico precio m2 · tablero compacto fenólico a medida · compacto fenolico formica · hpl compacto 12 mm · tablero compacto para exterior · madrid (nada) | Página de compacto enfocada a encimera y a "dónde comprar / a medida", con precio por m² |
+| Puertas | precio puerta lacada blanca instalada madrid · puertas lacadas blancas madrid · puertas lacadas a medida madrid · precio puertas lacadas en blanco instaladas · puertas lacadas lisas precios · puerta lacada blanca 4 rayas · puertas de interior precios con instalación madrid · fabrica de puertas de interior madrid · puertas acorazadas madrid precios | Confirma que la página de precios de MEGA responde a la búsqueda de más intención. Título con "precio" e "instalada" |
+| Cubrerradiadores | cubreradiador a medida madrid · cubre radiador a medida madrid · precio cubre radiador a medida · cubreradiadores a medida económicos · mueble cubre radiador a medida · cubreradiador con zapatero · como hacer un cubre radiador a medida | Falta el precio. "con zapatero" y "con baldas" son modelos que ya tiene MEGA [V `/productos`] |
+| Armario | frentes de armario a medida · frentes de armarios empotrados a medida · puertas armario empotrado a medida · kit puertas correderas armario empotrado a medida · cambiar puertas armario empotrado precio · interior de armarios a medida · cajonera a medida para armario · cajonera a medida madrid · cajoneras interior armario a medida · frentes de armario bricomart | "kit" y "cambiar puertas" son el hueco del kit mecanizado (§7) |
+| Escaleras | peldaños escalera madera a medida · peldaños de madera a medida · peldaños de madera para escalera de hierro · peldaños de madera generador de precios · madrid (nada) | Poca búsqueda local. Se queda como venta de almacén |
+| Canteado y mecanizado | precio canteado tableros · corte y canteado de tableros madrid · servicio de canteado de madera · cepillado y canteado de madera · cantear tablero melamina · mecanizado madera cnc · taladro bisagras cazoleta · madrid (nada en canteado y mecanizado) | Nadie busca "canteado Madrid" suelto: el canteado se vende dentro de "corte y canteado" |
+| Almacén y marca | almacen de maderas madrid · almacen tableros madera madrid · almacén de madera cerca de mí · maderas vallecas → maderas muñoz vallecas, maderas cuenca vallecas · **maderas eugenio garcía madrid** | Hay que trabajar la marca "Maderas Eugenio García" y la ficha de Google para "maderas vallecas" |
 
 ---
 
@@ -66,9 +155,9 @@ preguntarlo al negocio antes de publicarlo.
 | encimera madera maciza a medida madrid / encimera de roble a medida | Madera natural, estética | Leroy Merlin (haya 250 × 65 × 3,8 a 153 €, roble a 267 €), Obramat (haya 360 × 63 × 3,8 a 185 €), Tu Trocito (desde 74,10 €), Brico Markt (Valencia, tabla de precios), El Corte Maderero | Brico Markt: tabla con madera, grosor, medida y precio con y sin IVA; corte a medida | Alistonado macizo de MEGA (abeto, roble, haya) como encimera, con tabla de grosores y precio orientativo [confirmar]. Explicar cuidado y acabado |
 | encimera laminada a medida | Barata, sustituir la antigua | IKEA (99–189 €/metro), configurador de Leroy (lineal, L o U; copete; placa y fregadero; instalación), Evasar Fuenlabrada (formica 32,42 €/ml en tiras de 3,60 m, solo recogida) | Leroy: configurador por forma con medidas AB, BC, CD, copete y opción de instalación | Formulario por forma (recta, L, U) con medidas por tramo y huecos. Decir si MEGA hace los huecos de placa y fregadero [confirmar] |
 | encimera compacto hpl a medida / encimera compacta | Resistencia al agua; baños y cocinas | Leroy (compacta 12–13 mm en su configurador), Tu Trocito (desde 49,64 €), Casa Curino (Fundermax 12 mm), páginas de cabinas sanitarias | Casa Curino: explica qué es el compacto, cantos posibles (recto, bisel, inglete), 12 mm | Página de compacto Abet como encimera, con formatos reales. Ojo: en el catálogo de MEGA casi todos los colores son de 2100 × 1860 × 12 mm; solo el blanco viene en 3050 × 1300 [V megasl.com]. Una encimera de más de 2,1 m llevaría junta salvo en blanco [I, confirmar] |
-| cortar encimera a medida / cortar encimera madera maciza | Ya tiene la encimera; quiere el corte o el hueco | Leroy (solo laminada comprada allí, nunca maciza), Bauhaus (solo comprada allí), Tableros Huertas (corta encimeras de aglomerado aportadas por el cliente), Habitissimo (cortar encimera de madera, 100–200 €) | Huertas: lista de lo que acepta cortar y en qué condiciones | Servicio "te cortamos y hacemos los huecos de la encimera que ya tienes", si MEGA lo hace [confirmar]. Nadie de la zona lo explica bien [I] |
-| hueco placa encimera precio / cortar encimera vaciado placa | Precio del hueco | Chic & Decó y Cronoshare: 25–60 € por hueco [V] | Ninguna página local lo explica [V en lo leído] | Precio por hueco publicado y qué hace falta (la plantilla o la ficha del fabricante de la placa) [confirmar precio] |
-| encimera a medida vallecas | Cerca de casa | No sale ninguna página específica; salen marmolistas de Madrid [V] | — | La página de encimeras con la dirección, el barrio y "ven a verlas a Mendívil 24" [I] |
+| cortar encimera ikea / cortar encimera laminada / cortar encimera para fregadero (autocompletado real, §0.2) | Ya tiene la encimera; quiere el corte o el hueco | Leroy (solo laminada comprada allí, nunca maciza), Bauhaus (solo comprada allí), Tableros Huertas (corta encimeras de aglomerado aportadas por el cliente), Habitissimo (cortar encimera de madera, 100–200 €) | Huertas: lista de lo que acepta cortar y en qué condiciones | Servicio "te cortamos y hacemos los huecos de la encimera que ya tienes", si MEGA lo hace [confirmar]. Nadie de la zona lo explica bien [I] |
+| cortar encimera para fregadero / cambiar encimera de cocina precio ("hueco placa encimera" no da sugerencias) | Precio del hueco | Chic & Decó y Cronoshare: 25–60 € por hueco [V] | Ninguna página local lo explica [V en lo leído] | Precio por hueco publicado y qué hace falta (la plantilla o la ficha del fabricante de la placa) [confirmar precio] |
+| encimera a medida madrid ("encimera vallecas" y "encimera madera madrid" no dan sugerencias, §0.1) | Cerca de casa | Para "vallecas" no sale ninguna página específica; salen marmolistas de Madrid [V] | — | Apuntar a "encimera a medida" + material + Madrid. El barrio va en el texto y en la ficha de Google, no en el título [I] |
 
 ### 1.2 Cómo son las páginas que salen arriba
 
@@ -114,8 +203,8 @@ preguntarlo al negocio antes de publicarlo.
 |---|---|---|---|---|
 | corte de tablero a medida madrid | Llevarse piezas cortadas; particular o profesional | Leroy (configurador y servicio), Tableros Huertas, Bauhaus, Hipertablero, Cubomural, El Corte Maderero, **megasl.com** | Huertas: normas de corte (saneado de 5 mm por lado, merma de 4 mm por corte, veta, se paga el tablero entero), cuatro vías de pedido y tarifas | Reglas del taller, plazo, precio o tarifa, y cómo mandar el despiece (Excel, foto, PDF) |
 | cortar tablero a medida madrid precio / cuánto cuesta cortar un tablero | Precio | Huertas (recargo del 10–25 % sobre el tablero entero; especiales a 60 €/h + IVA), Brico-todo (2,50 o 3,50 € por corte en tableros ajenos), Madera Fina (€/m² al momento) | Madera Fina: "Qué entra en el precio / Aparte / El mínimo / No entra" | Decir qué es gratis (el corte a escuadra ya lo es [V megasl.com]) y desde cuántas piezas se cobra [confirmar] |
-| corte de madera a medida cerca de mí / corte tableros vallecas | Cerca y rápido | megasl.com, Tableros Muñoz Cuenca (28038), El Corte Maderero (28018), directorios | Semasa crea una página por municipio ("Corte de tableros a medida en Boadilla del Monte", Móstoles) con FAQ local | Barrio, cómo llegar (metro Puente de Vallecas, bus 141, ya en `/contacto` [V]), horario único y ficha de Google al día |
-| cortan tableros no comprados en la tienda madrid | Ya tiene el material | Brico-todo (sí, con tarifa), Cubomural ("puedes traer tus propios tableros"), Huertas (con condiciones) | Brico-todo: tarifa por corte y límites (hasta 5 cm de grosor, nada de maderas muy duras) | Decir sí o no, y en qué condiciones [confirmar]. Es un argumento fuerte frente a Leroy, Bauhaus y BricoCentro |
+| corte de tableros a medida cerca de mi / **corte de tableros en vallecas** / donde cortar madera a medida en madrid (las tres, autocompletado real) | Cerca y rápido | megasl.com, Tableros Muñoz Cuenca (28038), El Corte Maderero (28018), directorios | Semasa crea una página por municipio ("Corte de tableros a medida en Boadilla del Monte", Móstoles) con FAQ local | Barrio, cómo llegar (metro Puente de Vallecas, bus 141, ya en `/contacto` [V]), horario único y ficha de Google al día |
+| se puede cortar tablero ikea / cortar encimera ikea / obramat tiene corte de tableros (autocompletado real; la frase "tableros no comprados" no la he comprobado en el autocompletado) | Ya tiene el material o duda de la cadena | Brico-todo (sí, con tarifa), Cubomural ("puedes traer tus propios tableros"), Huertas (con condiciones) | Brico-todo: tarifa por corte y límites (hasta 5 cm de grosor, nada de maderas muy duras) | Decir sí o no, y en qué condiciones [confirmar]. Es un argumento fuerte frente a Leroy, Bauhaus y BricoCentro |
 | leroy merlin corte madera (navegacional) | Comparar con la gran superficie | Leroy: gratis si compras allí, pieza mínima 23 × 23 cm, solo cortes de lado a lado, ni vaciados ni cajeados, canteado solo en tienda | Diagrama de cómo corta la sierra mural | Una tabla honesta "qué hacemos que no hace una gran superficie": canteado de formas, macizo hasta 15 mm, bisagras, piezas pequeñas [V servicios de MEGA; confirmar pieza mínima] |
 | corte de tableros online / con precio | Pedir sin ir | Leroy, Madera Fina, Tahubrico, Maderas y Chapas, Samper | Precio al momento; plano del despiece; envío | A corto plazo, formulario con plantilla de despiece. El configurador con precio es un paso posterior (ver `competencia.md` §3.3) |
 
@@ -159,7 +248,7 @@ grosores + precio de tablero entero), sin página propia por ahora.
 
 | Búsqueda | Intención [I] | Quién sale [V] | Qué ofrece la mejor página [V] | Qué necesita MEGA |
 |---|---|---|---|---|
-| compacto hpl a medida madrid / tablero compacto fenólico corte a medida | Piezas resistentes al agua: baño, encimera, mesa, taquilla | Meka3, IT Sistemas (cabinas sanitarias), Hermanos Guillén (Alcorcón, distribuidor Formica Compact), Abet Laminati (sucursal en Alcalá), Bellum (Valencia), **megasl.com/productos/tableros/tablero-compacto/** | Hermanos Guillén: tabla de formatos por grosor. Pero "no realizamos cortes ni mecanizados a medida" [V] | Ya sale. Le falta "te lo cortamos y canteamos", usos (encimera de baño, lavabo, mesa, taquilla), precio orientativo [confirmar] y formulario |
+| compacto hpl para encimera / tablero compacto fenólico a medida / compacto fenolico donde comprar (autocompletado real; con "madrid" no sale nada) | Piezas resistentes al agua: baño, encimera, mesa, taquilla | Meka3, IT Sistemas (cabinas sanitarias), Hermanos Guillén (Alcorcón, distribuidor Formica Compact), Abet Laminati (sucursal en Alcalá), Bellum (Valencia), **megasl.com/productos/tableros/tablero-compacto/** | Hermanos Guillén: tabla de formatos por grosor. Pero "no realizamos cortes ni mecanizados a medida" [V] | Ya sale. Le falta "te lo cortamos y canteamos", usos (encimera de baño, lavabo, mesa, taquilla), precio orientativo [confirmar] y formulario |
 | abet laminati madrid | Navegacional, profesional | Abet (Alcalá de Henares), J. Martínez (marca Abet en su web) | — | Nombrar Abet en el título de la página de compacto |
 | ¿es lo mismo HPL que compacto? (pregunta) | Duda de material | Madera Fina: "No. El compacto es resina prensada en todo el grosor" | Comparativa clara | Una línea que lo explique |
 
@@ -186,7 +275,7 @@ Nota para `negocio.md` [confirmar si sigue vigente]: la página de MEGA arranca 
 
 | Búsqueda | Intención [I] | Quién sale [V] | Qué ofrece la mejor página [V] | Qué necesita MEGA |
 |---|---|---|---|---|
-| cubrerradiadores a medida madrid / cubre radiador a medida precio | Tapar el radiador, mueble a medida | **megasl.com/productos/cubreradiadores**, Portobello Street (desde 158 € con carrito), El Corte Maderero (texto), MADECO (guía de medida), Cajonerasfama, Francisco López | MEGA: cinco modelos (Serena, Veritas, Veritas con cajón, Caelum, Glass) con la regla de medida de cada uno y corte de rodapié sin coste. Portobello: precio por medida | Precio "desde" por modelo [confirmar]. Formulario con las tres medidas del radiador y una foto. Ojo: armariosmadrid.online también compite aquí; decidir qué web se queda la búsqueda [I, `competencia.md`] |
+| cubreradiador a medida madrid / precio cubre radiador a medida (autocompletado real) | Tapar el radiador, mueble a medida | **megasl.com/productos/cubreradiadores**, Portobello Street (desde 158 € con carrito), El Corte Maderero (texto), MADECO (guía de medida), Cajonerasfama, Francisco López | MEGA: cinco modelos (Serena, Veritas, Veritas con cajón, Caelum, Glass) con la regla de medida de cada uno y corte de rodapié sin coste. Portobello: precio por medida | Precio "desde" por modelo [confirmar]. Formulario con las tres medidas del radiador y una foto. Ojo: armariosmadrid.online también compite aquí; decidir qué web se queda la búsqueda [I, `competencia.md`] |
 | cómo medir un cubrerradiador (pregunta) | Informacional | MADECO (holguras 8/6/5 cm), MEGA (regla por modelo) | Guía de medida | MEGA ya la tiene. Ponerla como paso del formulario |
 
 Nota para `negocio.md`: la regla "+5 ancho, +3 alto, +5 fondo" es del modelo Serena. Veritas pide al menos +8 cm de
@@ -198,11 +287,11 @@ ancho; Veritas con cajón, +15 cm de alto; Caelum, +6 de ancho y +5 de alto; Gla
 
 | Búsqueda | Intención [I] | Quién sale [V] | Qué ofrece la mejor página [V] | Qué necesita MEGA |
 |---|---|---|---|---|
-| frentes de armario a medida madrid / puertas de armario empotrado a medida precio | Cambiar puertas del armario | Lola Mados (armario 2 m, 1.362 € con IVA), Cajonerasfama (frentes "desde" 175 € abatible a 665 €, con la regla de medida mínima), carpinteriamedidamadrid.com (1.350 €/ml melamina, mínimo 1.800 €), Ikono Henares (tres ejemplos con precio), Puertas Ginés | Precio por ejemplo concreto ("armario de 2,50 × 2 m: 1.440 €") | El armario instalado ya lo cubre armariosmadrid.online. En megasl.com tiene sentido **el frente o el interior en kit mecanizado para montar tú** [V `negocio.md`], que casi nadie ofrece con página propia [I] |
+| frentes de armario a medida / cambiar puertas armario empotrado precio / kit puertas correderas armario empotrado a medida (autocompletado real) | Cambiar puertas del armario | Lola Mados (armario 2 m, 1.362 € con IVA), Cajonerasfama (frentes "desde" 175 € abatible a 665 €, con la regla de medida mínima), carpinteriamedidamadrid.com (1.350 €/ml melamina, mínimo 1.800 €), Ikono Henares (tres ejemplos con precio), Puertas Ginés | Precio por ejemplo concreto ("armario de 2,50 × 2 m: 1.440 €") | El armario instalado ya lo cubre armariosmadrid.online. En megasl.com tiene sentido **el frente o el interior en kit mecanizado para montar tú** [V `negocio.md`], que casi nadie ofrece con página propia [I] |
 | interior de armario a medida kit montaje / cajonera a medida madrid | Montar por su cuenta | Gradenes Cuesta (tabla de cajoneras por altura y nº de cajones), Lola Mados (presupuesto online de interiores), MADECO (páginas de precios de cajoneras) | Tabla de medidas y precio por cajonera | Medidas estándar, precio del kit [confirmar] y qué llega: piezas cortadas, canteadas y taladradas |
 
-Hipótesis a comprobar con datos reales: búsquedas del tipo "frentes de armario para montar" o "interior de armario en
-kit" tienen poca oferta local. No he podido medir su volumen.
+El autocompletado confirma que se busca "kit puertas correderas armario empotrado a medida" y "cajonera a medida
+para armario" [V]. Sigue sin haber volumen medido.
 
 ---
 
@@ -245,6 +334,7 @@ Sacadas de las FAQ de las páginas que salen arriba, de foros y de reseñas [V l
 - ¿Se puede cambiar la encimera sin cambiar los muebles? (Encimeria, Kitchenmania)
 - ¿Laminada, madera o compacto? ¿Aguanta la madera junto al fregadero? (IKEA, Sólo Arquitectura)
 - ¿Es lo mismo HPL que compacto? (Madera Fina)
+- Del autocompletado real [V]: ¿madera maciza o laminada? ¿Encimera de madera sí o no? ¿Resiste el agua? ¿Cómo se trata? ¿Cómo se unen dos encimeras? ¿Se puede cortar un tablero de IKEA? ¿Obramat tiene corte de tableros? ¿Cuál es el corte mínimo?
 
 **Otros**
 - ¿Cómo mido el cubrerradiador? (MADECO, MEGA)
@@ -293,8 +383,7 @@ interiores en kit. Puertas lacadas y cubrerradiadores: mantener el contenido y a
 
 ## Bloqueos y lo que queda para otra vuelta
 
-- Google Suggest bloqueado por el proxy (403). Para tener el autocompletado real hace falta permitir
-  `suggestqueries.google.com` en el entorno o mirarlo a mano en un navegador.
+- Google Suggest: resuelto en la segunda vuelta (§0). Da qué se escribe, no cuánto.
 - Sin volúmenes de búsqueda. Con acceso a Search Console de megasl.com se vería qué búsquedas ya traen visitas
   (ver `pendiente.md` §1).
 - No he visto la página de resultados de Google real (mapa, anuncios, "otras preguntas"). Para la parte local, lo

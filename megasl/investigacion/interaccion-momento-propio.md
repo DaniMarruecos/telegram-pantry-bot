@@ -43,9 +43,12 @@ presupuesto con medidas) y sin efecto vistoso vacío.
   actual (`calidad/critica-diseno-2026-11-28.md` §4.2).
 - **Entra por el canal que ya usan.** WhatsApp es el canal principal de la demo; la imagen en el chat es el
   presupuesto pedido, sin cuentas ni carritos.
-- **El listón local existe y es bajo.** Carpintería Samper (Murcia) ya marca cantos tocando el borde y Leroy Merlin
-  tiene su configurador de corte; ninguno manda el plano dibujado como imagen al taller. Ninguno de los de Madrid
-  revisados en `competencia.md` lo hace.
+- **El listón cercano existe, y está en otro sitio.** En Madrid, Tableros Huertas (Colmenar Viejo) ya genera un PDF
+  del despiece con su aprovechamiento dentro de una tienda con carrito, y Leroy Merlin tiene su configurador de corte
+  (`competencia.md`); fuera, Carpintería Samper (Murcia) marca cantos tocando el borde. Lo que no se ha visto en
+  ninguno es el plano de encimera y de corte dibujado en vivo y enviado como imagen por WhatsApp a un taller que
+  contesta. MEGA no compite en carrito: compite en que el pedido llegue claro a dos personas que lo resuelven
+  [confirmar con una revisión de Tableros Huertas antes de presentarlo como diferencia].
 
 **Coste (medido).**
 

@@ -17,6 +17,11 @@ para presentársela al negocio y la mantendrá después, con Claude.
 
 Para iterar, usa la skill `/ciclo-megasl` (una vuelta del bucle sobre una capa).
 
+## La oficina
+Claude principal es el jefe de proyecto y reparte el trabajo entre subagentes con puesto fijo
+(`oficina/README.md`, `oficina/normas.md`, `oficina/roles/`). El jefe revisa cada entrega en la puerta de
+calidad antes de pasar de ronda, y hace los commits.
+
 ## Cómo trabajar con Daniel
 - Habla claro, directo y en positivo. Frases cortas, sin jerga y sin palabrería de IA.
 - Explica los términos técnicos la primera vez que salen.

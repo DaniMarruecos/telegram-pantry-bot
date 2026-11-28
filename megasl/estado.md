@@ -3,9 +3,12 @@
 Última actualización: 28-11-2026.
 
 ## Dónde estamos
-**Paso 1 del plan (entender el negocio), a punto de empezar.**
-Siguiente acción: ejecutar la skill `product-marketing` con lo que ya sabemos (`negocio.md`) y sacar
-el documento de contexto `megasl/.agents/product-marketing.md` + las preguntas para el negocio.
+**La oficina está trabajando (ver `oficina/README.md`).** Daniel dio vía libre el 28-11-2026:
+"tú eres el jefe y el resto tus trabajadores; haced la web".
+- Ronda 1 (entender el negocio) en marcha: analista de negocio, investigador de búsquedas e investigador
+  de diseño, en paralelo.
+- Siguiente: puerta de calidad del jefe sobre sus entregas → ronda 2 (arquitecto; después redactor y
+  director de arte).
 
 ## Bucle de mejora
 Montado: `proceso.md` (fases y capas), `bitacora.md` (registro), `investigacion/pendiente.md`

@@ -18,5 +18,6 @@ description: Retoma el proyecto de la web de MEGA (megasl.com) donde se dejó. �
    - en qué paso estamos,
    - qué se hizo la última vez,
    - qué propones hacer ahora y con qué skill.
-4. Espera su visto bueno y empieza con `/ciclo-megasl` sobre la capa que toque.
+4. Si `estado.md` dice que la oficina está trabajando, sigue la ronda que marque (`megasl/oficina/README.md`).
+   Si no, espera su visto bueno y empieza con `/ciclo-megasl` sobre la capa que toque.
 5. Mientras trabajas, actualiza `megasl/estado.md` con avances y decisiones.

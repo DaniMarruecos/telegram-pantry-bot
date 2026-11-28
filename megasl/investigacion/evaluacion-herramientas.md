@@ -151,7 +151,7 @@ dirección visual** y **(2) una crítica independiente que diga qué lo hace par
 - **Qué exige ejecutar**: `slop-lint.js` solo lee ficheros (`fs`, sin red). **Riesgo nulo**, pero **solo entiende
   inglés**: sus listas son en inglés, sobre texto en español no detecta casi nada.
 - **Prueba sobre el boceto** (presupuesto y pruebas, a mano):
-  - **Esqueleto de sección**: titular + entradilla gris + bloques iguales en 5 de las 7 secciones de las dos páginas
+  - **Esqueleto de sección**: titular + entradilla gris + bloques iguales en 5 secciones de las dos páginas
     («Lo que nos preguntáis…», «Cómo te damos precio», «Elige el material», «¿Para dónde es?», preguntas de encimeras).
   - **«Desde 1989» tres veces** en la portada (presupuesto 1), una de ellas como despedida del pie: «En Puente de
     Vallecas desde 1989» (presupuesto 0).
@@ -179,7 +179,7 @@ dirección visual** y **(2) una crítica independiente que diga qué lo hace par
 - **Qué exige ejecutar**: nada. **Riesgo nulo.**
 - **Prueba sobre el boceto**:
   - **Audacia repartida**: compiten el h1 de 76 px, el teléfono de 88 px, seis h2 de hasta 52 px y los precios de
-    39,99 €, todos en la misma slab de 720-820. No hay nada callado que haga destacar lo importante.
+    39,99 €, todos en la misma slab de peso 640-820. No hay nada callado que haga destacar lo importante.
   - **No abre con lo más característico**: abre con una frase de categoría; el tablero con cotas (lo más propio)
     está en la segunda pantalla.
   - **Paso 2-3 sin hacer**: `direccion.md` §4 describe una sola composición; no consta la comparación de maquetas ni
@@ -238,7 +238,7 @@ dirección visual** y **(2) una crítica independiente que diga qué lo hace par
 | Riesgo | Medio (sin binario: nulo) | Medio | Nulo | Nulo | Bajo (núcleo) / alto (extras) |
 | Método de dirección | **El mejor**: surco, 7 candidatos, retadoras + canon, elige el cliente | Sorteo «sin gusto»; plan por tipo de negocio | — (textos) | Plan corto con maquetas comparadas | Generador por categoría |
 | Crítica anti-plantilla | **Sí**: juicio de especificidad aislado + rúbrica + 65 reglas | Lista «Nunca en un place», plan por fotos | Esqueleto de sección, presupuesto, cambio de nombre | Lista de 5 tics (no basta sola) | No |
-| Qué detectó en el boceto | Mundo como pegatina, apertura sin prueba propia, h1 enorme, columnas iguales, foto blanda, una sola dirección | Página 2,5 veces más larga de lo que dan las fotos, acordeones, botón relleno + contorno, acciones repetidas | 5/7 secciones con el mismo esqueleto, «desde 1989» ×3, ritmo de tres | Audacia repartida, no abre con lo propio, sin comparar maquetas | Casi nada; avala el boceto |
+| Qué detectó en el boceto | Mundo como pegatina, apertura sin prueba propia, h1 enorme, columnas iguales, foto blanda, una sola dirección | Página 2,5 veces más larga de lo que dan las fotos, acordeones, botón relleno + contorno, acciones repetidas | 5 secciones con el mismo esqueleto, «desde 1989» ×3, ritmo de tres | Audacia repartida, no abre con lo propio, sin comparar maquetas | Casi nada; avala el boceto |
 | Choques con nuestras normas | Ninguno sin binario | Regla 9, fotos de banco, quitar «confirmar», sorteo | Ninguno | Ninguno | Claves en `.env`, fotos de banco |
 | Veredicto | **USAR** | **CONSULTAR** | **USAR** (método) | **USAR** (formato del plan) | **DESCARTAR** |
 

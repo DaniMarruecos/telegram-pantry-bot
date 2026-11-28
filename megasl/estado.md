@@ -3,10 +3,11 @@
 Última actualización: 28-11-2026.
 
 ## Dónde estamos
-**Plan rehecho paso a paso en `plan.md` (28-11-2026, tras la pregunta de Daniel "¿sabes cómo se desarrolla una web paso a
-paso?").** Pasos 1-3 hechos. **Siguiente: paso 4, wireframes en gris de todas las páginas**, empezando por la portada
-y encimeras. Lo hecho en diseño hasta ahora (direcciones A/B/C, portada A2 y panel de críticos, en `diseno/salto/` y
-`calidad/`) cuenta como pruebas de dirección visual del paso 6, no como páginas diseñadas.
+**Portada hecha directamente por el jefe (vuelta 1), publicada en privado:** https://claude.ai/artifact/QVADTdRnnvP91ytTtcs94m
+Fuente en `diseno/portada-v1/`. Estructura: entrada (titular + foto vertical), lo que hacemos en fotos (dos grupos),
+herramienta «Apunta tus piezas» con plano de corte en vivo y colores del compacto, trabajos reales de MEGA, el
+almacén y pie. Daniel pidió dejar la cadena larga de agentes para el diseño: el jefe diseña y enseña cada vuelta.
+Plan general en `plan.md` (12 pasos). Siguiente: correcciones de Daniel sobre esta vuelta.
 
 ## Bucle de mejora
 Montado: `proceso.md` (fases y capas), `bitacora.md` (registro), `investigacion/pendiente.md`

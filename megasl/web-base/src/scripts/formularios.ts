@@ -169,7 +169,8 @@ async function enviarAlServidor(entrada: unknown, archivos: File[], trampa: stri
 // data-si="campo=v1,v2;otro=v3": se ve si TODAS las condiciones se cumplen. «_» = nada elegido.
 
 function valores(form: HTMLFormElement, nombre: string): string[] {
-  const els = [...form.querySelectorAll<HTMLInputElement>(`[name="${nombre}"]`)]
+  // Los campos de cada pieza (canto, veta…) se leen aparte, en piezas().
+  const els = [...form.querySelectorAll<HTMLInputElement>(`[name="${nombre}"]`)].filter((el) => !el.closest('.pieza'))
   return els
     .filter((el) => ((el.type === 'radio' || el.type === 'checkbox') ? el.checked : el.value.trim() !== '') && visible(el))
     .map((el) => (el.type === 'checkbox' && el.value === 'on' ? 'on' : el.value))
@@ -332,8 +333,8 @@ function mostrarErrores(form: HTMLFormElement, campos: ErroresCampo) {
       primero ??= campo
       continue
     }
-    const destino = contenedores.find((c) => visible(c) && c.dataset.error!.split(' ').includes(ruta))
-      ?? contenedores.find((c) => visible(c) && c.dataset.error!.split(' ').some((r) => ruta.startsWith(r + '.')))
+    const destino = contenedores.find((c) => visible(c.parentElement!) && c.dataset.error!.split(' ').includes(ruta))
+      ?? contenedores.find((c) => visible(c.parentElement!) && c.dataset.error!.split(' ').some((r) => ruta.startsWith(r + '.')))
     if (!destino || !destino.hidden) continue
     destino.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-aviso"/></svg>'
     destino.append(document.createTextNode(textoError(ruta, mensaje)))

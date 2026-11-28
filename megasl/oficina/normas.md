@@ -25,3 +25,8 @@
     web, después de leerlo por dentro, y se comprueba sobre nuestro trabajo que aporta. Se instala lo mínimo;
     lo que no se usa, fuera. Instalar o ejecutar binarios y scripts de terceros lo decide Daniel.
 11. **Autocrítica, nunca:** quien hace una pieza no se pone la nota. La crítica la hace otro puesto.
+12. **Fuera lo típico (Daniel, 28-11-2026):** "no quiero típica web con típica tipografía". Prohibidas por defecto
+    las tipografías de mil webs (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Raleway, Nunito, DM Sans,
+    Manrope, Space Grotesk, Plus Jakarta Sans, Outfit, Sora, Playfair Display, Cormorant, Lora, Merriweather,
+    Fraunces, Instrument Serif, EB Garamond, Hepta Slab, Atkinson Hyperlegible, Archivo) y las composiciones de
+    plantilla (portada + rejilla de 3 + pasos 1-2-3 + quiénes somos + pie con llamada).

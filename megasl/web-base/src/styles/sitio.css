@@ -97,12 +97,13 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* ---------- Marcas de la demo: dato por confirmar ---------- */
 /* Por defecto no se ven: la demo se presenta como la web final. «Ver lo pendiente de confirmar» las enciende. */
-.confirmar-marca, .confirmar-nota, .solo-pendiente { display: none; }
+.confirmar-marca, .confirmar-nota, .solo-pendiente, .foto-nota { display: none; }
 .ver-pendiente .confirmar { text-decoration: underline dashed var(--c-marca) 1.5px; text-underline-offset: 0.25em; text-decoration-skip-ink: none; }
 .ver-pendiente .confirmar-marca { display: inline-block; margin-left: 0.35em; padding: 1px 4px; border: 1px solid var(--c-marca); border-radius: 2px; color: var(--c-marca); background: var(--c-fondo); font: 600 0.6875rem/1.2 var(--f-texto); vertical-align: 0.15em; text-decoration: none; }
 .ver-pendiente .confirmar-nota { display: block; margin: 0.25rem 0 0.5rem; padding-left: 0.5rem; border-left: 2px solid var(--c-marca); color: var(--c-marca); background: var(--c-fondo); font-size: var(--t-s); font-weight: 500; text-decoration: none; }
 .ver-pendiente .bloque-pendiente { outline: 2px dashed var(--c-marca); outline-offset: 6px; }
 .ver-pendiente .bloque-pendiente::before { content: attr(data-nota); display: block; margin-bottom: 0.5rem; color: var(--c-marca); font-size: var(--t-s); font-weight: 600; }
+.ver-pendiente .foto-nota { display: block; padding: 0.375rem 0.5rem; font-size: var(--t-s); color: var(--c-marca); background: var(--c-fondo); border-top: 2px dashed var(--c-marca); }
 .ver-pendiente .solo-pendiente { display: block; outline: 2px dashed var(--c-marca); outline-offset: 4px; }
 .pie .confirmar-marca, .pie .confirmar-nota { background: transparent; color: #f6b8b1; border-color: #f6b8b1; }
 

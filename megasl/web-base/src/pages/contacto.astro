@@ -1,7 +1,7 @@
 ---
 // Contacto y cómo llegar. Textos: contenido/textos/contacto.md. «Te llamamos nosotros»: recorridos.md §7.
-import { Image } from 'astro:assets'
 import DefaultLayout from '../layouts/DefaultLayout.astro'
+import Foto from '../components/Foto.astro'
 import Migas from '../components/Migas.astro'
 import Confirmar from '../components/Confirmar.astro'
 import Hueco from '../components/Hueco.astro'
@@ -85,7 +85,7 @@ import exposicion from '../assets/fotos/exposicion.jpg'
         <p>En el local tienes las muestras de melamina y modelos de puertas de paso y de entrada, armarios, tarimas, rodapiés y molduras, para verlos en la mano antes de elegir. <Confirmar nota="si es la misma exposición que cuenta armariosmadrid.online: «40 modelos de puertas, 26 frentes de armario, 4 interiores y un vestidor montado»" /></p>
         <p class="nota">{negocio.razonSocial} · CIF {negocio.cif} · {negocio.direccion}.</p>
       </div>
-      <figure class="foto" style="max-width: 24rem"><Image src={exposicion} widths={[300, 444]} sizes="(max-width: 56rem) 100vw, 24rem" alt="La exposición: frentes de armario correderos en madera oscura y blanco" /></figure>
+      <Foto style="max-width: 24rem" src={exposicion} nota="Aquí iría una foto vuestra de la exposición, con las muestras de melamina y compacto" widths={[300, 444]} sizes="(max-width: 56rem) 100vw, 24rem" alt="La exposición: frentes de armario correderos en madera oscura y blanco" />
     </div>
   </section>
 </DefaultLayout>

@@ -1,0 +1,22 @@
+---
+// Foto optimizada con astro:assets. `nota` (p. ej. «Aquí iría una foto vuestra de la seccionadora») dice qué foto real del negocio iría aquí: en la demo las fotos son de
+// ejemplo (o provisionales) y la nota solo se ve con «Ver lo pendiente de confirmar» encendido.
+import { Image } from 'astro:assets'
+import type { ImageMetadata } from 'astro'
+
+interface Props {
+  src: ImageMetadata
+  alt: string
+  nota?: string
+  widths?: number[]
+  sizes?: string
+  /** true para la foto principal de la página (sin lazy y con prioridad alta). */
+  principal?: boolean
+  style?: string
+}
+const { src, alt, nota, widths, sizes, principal = false, style } = Astro.props
+---
+<figure class="foto" style={style}>
+  <Image src={src} alt={alt} widths={widths} sizes={sizes} loading={principal ? 'eager' : 'lazy'} fetchpriority={principal ? 'high' : undefined} />
+  {nota && <figcaption class="foto-nota">{nota}</figcaption>}
+</figure>

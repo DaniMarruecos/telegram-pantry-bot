@@ -2,6 +2,7 @@
 // Encimeras a medida. Textos: contenido/textos/encimeras.md. Formulario: estrategia/recorridos.md §2.
 import { Image } from 'astro:assets'
 import DefaultLayout from '../layouts/DefaultLayout.astro'
+import Foto from '../components/Foto.astro'
 import Migas from '../components/Migas.astro'
 import Confirmar from '../components/Confirmar.astro'
 import Hueco from '../components/Hueco.astro'
@@ -30,7 +31,7 @@ const foto = (clave: string) => muestras[`../assets/fotos/compacto/${clave}.jpg`
           <div class="acciones"><a class="boton" href="#pide-precio">Pide precio de tu encimera</a></div>
           <p class="nota">Con el largo de un tramo o una foto del hueco ya podemos empezar.</p>
         </div>
-        <figure class="foto"><Image src={corte} widths={[400, 700]} sizes="(max-width: 56rem) 100vw, 40vw" loading="eager" fetchpriority="high" alt="Cantos de tableros recién cortados y canteados, apilados: laminado blanco, nogal, azul y roble" /></figure>
+        <Foto src={corte} nota="Aquí iría una foto vuestra de una encimera hecha por vosotros, en su sitio" widths={[400, 700]} sizes="(max-width: 56rem) 100vw, 40vw" principal alt="Cantos de tableros recién cortados y canteados, apilados: laminado blanco, nogal, azul y roble" />
       </div>
     </div>
   </section>

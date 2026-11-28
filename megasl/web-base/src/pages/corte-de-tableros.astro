@@ -1,7 +1,7 @@
 ---
 // Corte y canteado de tablero. Textos: contenido/textos/corte-de-tableros.md. Formulario: recorridos.md §3.
-import { Image } from 'astro:assets'
 import DefaultLayout from '../layouts/DefaultLayout.astro'
+import Foto from '../components/Foto.astro'
 import Migas from '../components/Migas.astro'
 import Confirmar from '../components/Confirmar.astro'
 import Hueco from '../components/Hueco.astro'
@@ -32,7 +32,7 @@ const vigencia = 'vigencia y fecha de la tarifa (leída el 28-11-2026)'
           <div class="acciones"><a class="boton" href="#pide-precio">Mándanos tu despiece</a></div>
           <p class="nota">El corte recto a escuadra no se cobra para un <Confirmar nota="«…hasta {X} piezas»">número limitado de piezas</Confirmar>.</p>
         </div>
-        <figure class="foto"><Image src={corte} widths={[400, 700]} sizes="(max-width: 56rem) 100vw, 40vw" loading="eager" fetchpriority="high" alt="Cantos de varios tableros apilados: melamina blanca, contrachapado, nogal y azul, recién cortados y canteados" /></figure>
+        <Foto src={corte} nota="Aquí iría una foto vuestra de la seccionadora cortando un tablero" widths={[400, 700]} sizes="(max-width: 56rem) 100vw, 40vw" principal alt="Cantos de varios tableros apilados: melamina blanca, contrachapado, nogal y azul, recién cortados y canteados" />
       </div>
     </div>
   </section>

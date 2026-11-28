@@ -1,7 +1,7 @@
 ---
 // Portada. Textos: contenido/textos/portada.md. Estructura: estrategia/mapa-web.md §4.1.
-import { Image } from 'astro:assets'
 import DefaultLayout from '../layouts/DefaultLayout.astro'
+import Foto from '../components/Foto.astro'
 import Confirmar from '../components/Confirmar.astro'
 import Hueco from '../components/Hueco.astro'
 import { negocio, horario, enlaceWhatsAppNegocio } from '../data/negocio'
@@ -37,10 +37,8 @@ const vigencia = 'que siguen vigentes los precios de megasl.com/ofertas, leídos
         <p><a class="telefono-grande" href={`tel:${negocio.telefonoE164}`} aria-label={`Llamar al ${negocio.telefono}`}>{negocio.telefono}</a></p>
         <p class="nota">Una foto o un boceto a mano nos valen para empezar.</p>
       </div>
-      <figure class="foto">
-        <Image src={taller} widths={[400, 800]} sizes="(max-width: 56rem) 100vw, 40vw" loading="eager" fetchpriority="high"
+      <Foto src={taller} nota="Aquí iría una foto vuestra del taller, con alguien trabajando en la seccionadora o la canteadora" widths={[400, 800]} sizes="(max-width: 56rem) 100vw, 40vw" principal
           alt="El taller de Maderas Eugenio García: la canteadora Holz-Her a la derecha, la escuadradora al fondo y los listones apoyados en la pared verde" />
-      </figure>
     </div>
   </section>
 
@@ -81,7 +79,7 @@ const vigencia = 'que siguen vigentes los precios de megasl.com/ofertas, leídos
       <h2 id="caminos">Lo montas tú o te lo hacemos</h2>
       <div class="rejilla">
         <div>
-          <figure class="foto"><Image src={corte} widths={[400, 700]} sizes="(max-width: 56rem) 100vw, 45vw" alt="Cantos de varios tableros apilados: melamina blanca, contrachapado, nogal y azul, recién cortados y canteados" /></figure>
+          <Foto src={corte} nota="Aquí iría una foto vuestra de tableros recién cortados y canteados en vuestro taller" widths={[400, 700]} sizes="(max-width: 56rem) 100vw, 45vw" alt="Cantos de varios tableros apilados: melamina blanca, contrachapado, nogal y azul, recién cortados y canteados" />
           <h3>Lo montas tú</h3>
           <p>Para carpinteros, montadores y para quien se hace sus muebles en casa.</p>
           <ul class="lista-filas">
@@ -91,7 +89,7 @@ const vigencia = 'que siguen vigentes los precios de megasl.com/ofertas, leídos
           </ul>
         </div>
         <div>
-          <figure class="foto"><Image src={bajoEscalera} widths={[400, 700]} sizes="(max-width: 56rem) 100vw, 45vw" alt="Armario blanco hecho a medida bajo una escalera de haya, con las puertas siguiendo la inclinación de los peldaños" /></figure>
+          <Foto src={bajoEscalera} nota="Aquí iría una foto vuestra de un trabajo terminado vuestro (el original sin marca de agua)" widths={[400, 700]} sizes="(max-width: 56rem) 100vw, 45vw" alt="Armario blanco hecho a medida bajo una escalera de haya, con las puertas siguiendo la inclinación de los peldaños" />
           <h3>Te lo hacemos</h3>
           <p>A la medida de tu casa, para recoger en el almacén o instalado.</p>
           <ul class="lista-filas">
@@ -135,7 +133,7 @@ const vigencia = 'que siguen vigentes los precios de megasl.com/ofertas, leídos
       <div>
         <h2 id="atiende">Quién te atiende</h2>
         <p>Maderas Eugenio García es un almacén pequeño. El almacén, el taller y la exposición están en el mismo local de la calle Mendívil 24, <Confirmar nota="que es así; si no, se quita la segunda mitad de la frase. Y «Somos dos, Santiago y Eugenio», con foto y una frase suya (pregunta 15)">y quien te atiende en el mostrador es quien después corta tu tablero</Confirmar>.</p>
-        <figure class="foto" style="max-width: 16rem"><Image src={exposicion} widths={[300, 444]} sizes="16rem" alt="La exposición: frentes de armario correderos en madera oscura y blanco" /></figure>
+        <Foto style="max-width: 16rem" src={exposicion} nota="Aquí iría una foto vuestra de la exposición de Mendívil 24" widths={[300, 444]} sizes="16rem" alt="La exposición: frentes de armario correderos en madera oscura y blanco" />
       </div>
       <div class="rejilla">
         <Hueco texto="Santiago en el mostrador, de frente, con luz de día" />

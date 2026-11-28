@@ -19,6 +19,8 @@ Se amplía tras cada ronda. El crítico de diseño lo lee antes de puntuar.
 - Sobre las tres primeras pantallas (28-11): elige la A con la mezcla propuesta, pero "tienes que seguir revisando
   y revisando porque no está bien puesta la información; creo que el número no va en esa parte principal".
   → El teléfono sale de la portada principal; la jerarquía de la información se revisa en bucle.
+- "No tiene sentido cada cosa de un tamaño en la 1. Quiero que des vueltas y auto mejores sin parar."
+  → Máximo 3 tamaños de letra con papel fijo, retícula común; bucle diseñador ↔ crítico en frío hasta el listón.
 
 ## Suspensos (reglas que salen de ellos)
 1. **Primer diseño, 1/10:** frío, técnico, de usted, letra condensada, cajas y tablas, aspecto de formulario.

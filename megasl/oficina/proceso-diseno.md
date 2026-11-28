@@ -13,6 +13,7 @@ Manda sobre cualquier otro método de diseño de la oficina.
 5. **Daniel elige y remezcla** en una página privada. Lo que diga va a `gusto-daniel.md`.
 6. **Contrato y `DESIGN.md`** con el papel de cada color y letra.
 7. **Una sola pantalla en Astro.**
-8. **Bucle:** capturas a 1440/768/390 + crítico aislado con rúbrica de Impeccable, máximo 3 vueltas. Pulido final
+8. **Bucle (sin límite fijo, Daniel 28-11):** el diseñador da mínimo 5 vueltas propias con registro en `work/vueltas.md`;
+   después rondas con un crítico en frío nuevo cada vez hasta 34/40 en la rúbrica y 8,5/10 de listón. Antes: capturas a 1440/768/390 + crítico aislado con rúbrica de Impeccable, máximo 3 vueltas. Pulido final
    con Emil, Jakub y Vercel.
 9. **Puerta del jefe** con las webs de listón al lado. Después, el resto de páginas.

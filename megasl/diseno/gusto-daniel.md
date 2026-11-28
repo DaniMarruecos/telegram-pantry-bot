@@ -16,6 +16,10 @@ Se amplía tras cada ronda. El crítico de diseño lo lee antes de puntuar.
 - "No quiero algo complicado: es una web sencilla pero muy atractiva. Que todo esté muy cargado o herramientas
   complicadas muchas veces no es mejor."
 
+- Sobre las tres primeras pantallas (28-11): elige la A con la mezcla propuesta, pero "tienes que seguir revisando
+  y revisando porque no está bien puesta la información; creo que el número no va en esa parte principal".
+  → El teléfono sale de la portada principal; la jerarquía de la información se revisa en bucle.
+
 ## Suspensos (reglas que salen de ellos)
 1. **Primer diseño, 1/10:** frío, técnico, de usted, letra condensada, cajas y tablas, aspecto de formulario.
    → Nada de estética industrial fría ni de formulario como protagonista.

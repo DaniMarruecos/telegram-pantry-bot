@@ -17,7 +17,9 @@
 - **28-11, tarde:** Daniel ve el boceto feo → crítica en frío (26/40), evaluación de herramientas y método de webs
   con IA → nuevo `oficina/proceso-diseno.md`. En marcha: 4 investigadores de referencias (vanguardia, comercio
   local, interacción, identidad; capturas en scratchpad `oficina/moodboard/A-D/`) y el dev front (solo estructura).
-  Siguiente: tablero privado de ~20 referencias para que Daniel marque "me gusta / no me gusta" →
+  **Tablero publicado:** https://claude.ai/artifact/37LUTASzfhKT6Yc5GG4tpM (23 referencias; las marcas de Daniel
+  se leen con ArtifactData, colección `votos`; fuente en `diseno/tablero/`).
+  Siguiente: Daniel marca en el tablero "me gusta / no me gusta" →
   `diseno/gusto-daniel.md` → direcciones por sorteo (paso 4 del proceso).
 - Lo que más frena la calidad: las fotos (pocas, pequeñas, con marca de agua). 10 huecos de foto en
   `diseno/direccion.md` §6.3.

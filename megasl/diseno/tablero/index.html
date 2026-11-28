@@ -1,0 +1,195 @@
+<title>Tablero de referencias MEGA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fragment+Mono&display=swap">
+<style>
+/* Hoja de pedido de taller: una columna de fichas numeradas, cotas en rojo lápiz, el voto como sello. */
+:root{
+  --papel:#f6f6f3; --tinta:#1b1d1c; --gris:#5d625f; --filete:#d6d8d3; --ficha:#ffffff;
+  --lapiz:#c2352b; --si:#1f6b45; --si-fondo:#e3f1e8; --no-fondo:#f8e4e1;
+  --mono:"Fragment Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --texto:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --papel:#151716; --tinta:#ecedea; --gris:#a3a8a4; --filete:#2e322f; --ficha:#1d201e;
+  --lapiz:#ef6a5e; --si:#6fd09a; --si-fondo:#173323; --no-fondo:#3a1d1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --papel:#151716; --tinta:#ecedea; --gris:#a3a8a4; --filete:#2e322f; --ficha:#1d201e;
+  --lapiz:#ef6a5e; --si:#6fd09a; --si-fondo:#173323; --no-fondo:#3a1d1a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--papel);color:var(--tinta);font:16px/1.5 var(--texto)}
+.envoltura{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 96px}
+header h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 12px;text-wrap:balance;letter-spacing:-.01em}
+header p{max-width:62ch;margin:0 0 8px;color:var(--gris)}
+.cota{font-family:var(--mono);font-size:13px;color:var(--lapiz);letter-spacing:.02em}
+.barra{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--papel);border-bottom:1px solid var(--filete);display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 0;margin:24px 0 8px;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--papel)}
+.cuenta{font-family:var(--mono);font-size:14px}
+.cuenta b{color:var(--lapiz);font-weight:400}
+.estado{font-family:var(--mono);font-size:12px;color:var(--gris)}
+nav.grupos{display:flex;gap:8px;flex-wrap:wrap}
+nav.grupos a{font-family:var(--mono);font-size:13px;color:var(--tinta);text-decoration:none;border:1px solid var(--filete);padding:4px 10px;border-radius:2px}
+nav.grupos a:hover,nav.grupos a:focus-visible{border-color:var(--tinta)}
+section{margin-top:48px}
+section>h2{font-size:22px;margin:0 0 4px}
+section>p{margin:0 0 20px;color:var(--gris);max-width:62ch}
+.ficha{background:var(--ficha);border:1px solid var(--filete);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);margin-bottom:20px}
+.ficha.si{border-color:var(--si)} .ficha.no{opacity:.72}
+.visor{position:relative;background:var(--filete);min-width:0}
+.visor img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;object-position:top}
+.visor.movil{display:flex;justify-content:center;padding:16px;background:var(--filete)}
+.visor.movil img{width:auto;max-width:100%;max-height:560px;border:1px solid var(--tinta)}
+.vistas{position:absolute;left:12px;bottom:12px;display:flex;gap:4px}
+.vistas button{font:13px var(--mono);background:var(--ficha);color:var(--tinta);border:1px solid var(--tinta);padding:3px 8px;cursor:pointer}
+.vistas button[aria-pressed="true"]{background:var(--tinta);color:var(--ficha)}
+.datos{padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.datos h3{margin:0;font-size:20px;line-height:1.2}
+.datos h3 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+.donde{font-size:14px;color:var(--gris);margin:-6px 0 0}
+dl{margin:0;display:grid;gap:10px}
+dt{font-family:var(--mono);font-size:12px;color:var(--lapiz)}
+dd{margin:2px 0 0;font-size:15px}
+.voto{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+.voto button{flex:1;font:15px var(--texto);font-weight:600;padding:10px;border:1px solid var(--tinta);background:transparent;color:var(--tinta);cursor:pointer;border-radius:2px}
+.voto button.si[aria-pressed="true"]{background:var(--si-fondo);border-color:var(--si);color:var(--si)}
+.voto button.no[aria-pressed="true"]{background:var(--no-fondo);border-color:var(--lapiz);color:var(--lapiz)}
+.voto button:disabled{opacity:.5;cursor:default}
+label.nota{font-family:var(--mono);font-size:12px;color:var(--gris);display:grid;gap:4px}
+textarea{font:15px/1.4 var(--texto);color:var(--tinta);background:var(--papel);border:1px solid var(--filete);padding:8px;resize:vertical;min-height:56px;width:100%}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--lapiz);outline-offset:2px}
+.aviso{font-family:var(--mono);font-size:13px;color:var(--lapiz);margin-top:8px}
+@media (max-width:760px){.ficha{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.ficha{transition:border-color .15s,opacity .15s}}
+</style>
+
+<div class="envoltura">
+  <header>
+    <p class="cota">MEGA · Calle Mendívil 24 · tablero de referencias · 28-11-2026</p>
+    <h1>Lo mejor que se hace hoy, para que elijas qué va con MEGA</h1>
+    <p>23 referencias elegidas entre más de 300 webs y láminas que ha revisado la oficina. Cada ficha dice qué tiene y qué podría tomar MEGA de ella, no para copiarla.</p>
+    <p>Marca <strong>Me gusta</strong> o <strong>No me gusta</strong> y, si quieres, escribe por qué. Se guarda solo y yo lo leo directamente.</p>
+  </header>
+
+  <div class="barra">
+    <span class="cuenta" id="cuenta">Cargando…</span>
+    <nav class="grupos" aria-label="Grupos">
+      <a href="#webs">Webs</a><a href="#momento">Momento propio</a><a href="#letra">Letra</a><a href="#material">Color y foto</a>
+    </nav>
+    <span class="estado" id="estado" aria-live="polite"></span>
+  </div>
+
+  <section id="webs"><h2>Webs enteras</h2><p>Negocios físicos y de oficio con webs de primer nivel. Fíjate en cómo se sienten, no en el sector.</p><div class="lista" data-grupo="web"></div></section>
+  <section id="momento"><h2>El momento propio</h2><p>Interacciones que podrían ser lo que solo tiene la web de MEGA. Las dos primeras ya funcionan como prototipo.</p><div class="lista" data-grupo="momento"></div></section>
+  <section id="letra"><h2>Letra con raíz</h2><p>Pruebas de letra con datos reales de MEGA. Ninguna es de las de siempre.</p><div class="lista" data-grupo="letra"></div></section>
+  <section id="material"><h2>Color y foto</h2><p>De dónde puede salir el color y cómo resolver las fotos con pocos medios.</p><div class="lista" data-grupo="material"></div></section>
+  <p class="aviso" id="aviso" hidden></p>
+</div>
+
+<script>
+(function(){
+  const votos = {};           // id -> {voto, nota}
+  let refs = [], db = null, col = null;
+  const $ = (s, r=document) => r.querySelector(s);
+
+  function el(tag, attrs={}, text){
+    const e = document.createElement(tag);
+    for (const [k,v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function contar(){
+    const total = refs.length;
+    const hechos = refs.filter(r => votos[r.id] && votos[r.id].voto).length;
+    const si = refs.filter(r => votos[r.id] && votos[r.id].voto === 'si').length;
+    const c = $('#cuenta'); c.textContent = '';
+    const b = el('b', {}, hechos + ' de ' + total); c.append(b, document.createTextNode(' marcadas · ' + si + ' te gustan'));
+  }
+
+  function pintarVoto(ficha, id){
+    const v = (votos[id] && votos[id].voto) || '';
+    ficha.classList.toggle('si', v === 'si'); ficha.classList.toggle('no', v === 'no');
+    ficha.querySelectorAll('.voto button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    const ta = ficha.querySelector('textarea');
+    if (document.activeElement !== ta) ta.value = (votos[id] && votos[id].nota) || '';
+  }
+
+  async function guardar(id, cambio){
+    votos[id] = Object.assign({voto:'', nota:''}, votos[id], cambio);
+    contar();
+    const ficha = document.getElementById('f-' + id); if (ficha) pintarVoto(ficha, id);
+    if (!col) return;
+    const est = $('#estado'); est.textContent = 'Guardando…';
+    try { await col.doc(id).set({voto: votos[id].voto, nota: votos[id].nota, cuando: new Date().toISOString()}); est.textContent = 'Guardado'; }
+    catch(e){ est.textContent = 'No se ha podido guardar. Vuelve a marcarlo en un momento.'; }
+  }
+
+  function ficha(r, n){
+    const f = el('article', {class:'ficha', id:'f-' + r.id});
+    const visor = el('div', {class:'visor'});
+    const img = el('img', {src:r.img.d, alt:'Captura de ' + r.nombre + ' en escritorio', loading: n < 2 ? 'eager' : 'lazy', decoding:'async'});
+    visor.append(img);
+    if (r.img.m){
+      const vistas = el('div', {class:'vistas', role:'group', 'aria-label':'Vista'});
+      const bd = el('button', {type:'button', 'aria-pressed':'true'}, 'Escritorio');
+      const bm = el('button', {type:'button', 'aria-pressed':'false'}, 'Móvil');
+      bd.onclick = () => { img.src = r.img.d; img.alt = 'Captura de ' + r.nombre + ' en escritorio'; visor.classList.remove('movil'); bd.setAttribute('aria-pressed','true'); bm.setAttribute('aria-pressed','false'); };
+      bm.onclick = () => { img.src = r.img.m; img.alt = 'Captura de ' + r.nombre + ' en móvil'; visor.classList.add('movil'); bm.setAttribute('aria-pressed','true'); bd.setAttribute('aria-pressed','false'); };
+      vistas.append(bd, bm); visor.append(vistas);
+    }
+    const d = el('div', {class:'datos'});
+    const h = el('h3');
+    if (r.url && /^https:\/\//.test(r.url)) { const a = el('a', {href:r.url, target:'_blank', rel:'noopener'}, r.nombre); h.append(a); } else h.textContent = r.nombre;
+    d.append(el('p', {class:'cota'}, String(n + 1).padStart(2, '0')), h);
+    if (r.donde) d.append(el('p', {class:'donde'}, r.donde));
+    const dl = el('dl');
+    [['Qué tiene', r.tiene], ['Qué podría tomar MEGA', r.mega], ['Riesgo', r.riesgo]].forEach(([t, v]) => { if (v){ dl.append(el('dt', {}, t), el('dd', {}, v)); } });
+    d.append(dl);
+    const voto = el('div', {class:'voto'});
+    const si = el('button', {type:'button', class:'si', 'data-v':'si', 'aria-pressed':'false'}, 'Me gusta');
+    const no = el('button', {type:'button', class:'no', 'data-v':'no', 'aria-pressed':'false'}, 'No me gusta');
+    [si, no].forEach(b => b.onclick = () => {
+      const actual = (votos[r.id] && votos[r.id].voto) || '';
+      guardar(r.id, {voto: actual === b.dataset.v ? '' : b.dataset.v});
+    });
+    voto.append(si, no);
+    const lab = el('label', {class:'nota', for:'nota-' + r.id}, '¿Por qué? (opcional)');
+    const ta = el('textarea', {id:'nota-' + r.id, rows:'2', placeholder:'Me gusta la letra, el color me sobra…'});
+    let t; ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => guardar(r.id, {nota: ta.value.slice(0, 1000)}), 900); });
+    lab.append(ta);
+    d.append(voto, lab);
+    f.append(visor, d);
+    return f;
+  }
+
+  function render(){
+    let n = 0;
+    document.querySelectorAll('.lista').forEach(l => {
+      l.textContent = '';
+      refs.filter(r => r.grupo === l.dataset.grupo).forEach(r => { l.append(ficha(r, n++)); pintarVoto(document.getElementById('f-' + r.id) || l.lastChild, r.id); });
+    });
+    contar();
+  }
+
+  async function conectar(){
+    try { db = await window.claude?.use?.('db'); } catch(e){ db = null; }
+    if (!db){
+      const a = $('#aviso'); a.hidden = false;
+      a.textContent = 'Este navegador no puede guardar las marcas. Ábrelo desde claude.ai con tu cuenta para que queden guardadas.';
+      document.querySelectorAll('.voto button').forEach(b => b.disabled = true);
+      return;
+    }
+    col = db.collection('votos');
+    const timer = setTimeout(() => { $('#estado').textContent = 'Tarda en cargar tus marcas…'; }, 10000);
+    col.onSnapshot(snap => {
+      clearTimeout(timer);
+      snap.docs.forEach(doc => { const v = doc.data() || {}; votos[doc.id] = {voto: v.voto === 'si' || v.voto === 'no' ? v.voto : '', nota: typeof v.nota === 'string' ? v.nota : ''}; });
+      refs.forEach(r => { const f = document.getElementById('f-' + r.id); if (f) pintarVoto(f, r.id); });
+      contar();
+    }, () => { clearTimeout(timer); $('#estado').textContent = 'No se han podido cargar tus marcas.'; });
+  }
+
+  fetch('refs.json').then(r => r.json()).then(data => { refs = data; render(); conectar(); })
+    .catch(() => { $('#cuenta').textContent = 'No se han podido cargar las referencias.'; });
+})();
+</script>

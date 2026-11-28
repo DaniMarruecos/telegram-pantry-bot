@@ -7,6 +7,10 @@
 Siguiente acción: ejecutar la skill `product-marketing` con lo que ya sabemos (`negocio.md`) y sacar
 el documento de contexto `megasl/.agents/product-marketing.md` + las preguntas para el negocio.
 
+## Bucle de mejora
+Montado: `proceso.md` (fases y capas), `bitacora.md` (registro), `investigacion/pendiente.md`
+(preguntas abiertas) y la skill `/ciclo-megasl`.
+
 ## Pendiente de instalar
 - Plugin **Website Copywriting & Positioning** (catálogo de plugins de claude.ai, autor Sergey Skripko).
   Se activa desde claude.ai; su código está solo en el catálogo.

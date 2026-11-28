@@ -10,9 +10,12 @@ para presentársela al negocio y la mantendrá después, con Claude.
 
 ## Cómo arrancar una sesión
 1. Lee `estado.md` (dónde estamos y siguiente paso).
-2. Lee `plan.md` (orden de trabajo y skill de cada paso).
+2. Lee `plan.md` (orden de trabajo y skill de cada paso) y `proceso.md` (el bucle de mejora).
 3. Si el paso toca el negocio, lee `negocio.md`.
-4. Antes de construir nada, confirma el paso con Daniel.
+4. Lee la última entrada de `bitacora.md`.
+5. Antes de construir, confirma el paso con Daniel.
+
+Para iterar, usa la skill `/ciclo-megasl` (una vuelta del bucle sobre una capa).
 
 ## Cómo trabajar con Daniel
 - Habla claro, directo y en positivo. Frases cortas, sin jerga y sin palabrería de IA.
@@ -26,6 +29,8 @@ para presentársela al negocio y la mantendrá después, con Claude.
 - Humana, cercana y seria. Que transmita oficio y gente detrás.
 - Con personalidad propia: fuera el aspecto genérico de plantilla o de web hecha por IA.
 - Sencilla cuando sencillo sea mejor.
+- Completa en todas las capas: estrategia de contenido, textos, UX, UI, front, back, SEO, rendimiento,
+  seguridad, legal y analítica (ver `proceso.md`).
 - Pensada para lo que busca el cliente: cada producto con su camino hasta pedir presupuesto.
 
 ## Reglas de contenido
@@ -40,6 +45,8 @@ para presentársela al negocio y la mantendrá después, con Claude.
 
 ## Dónde guardar
 - Avances y decisiones: `estado.md`, mientras trabajas.
+- Cada vuelta del bucle: entrada en `bitacora.md`.
+- Preguntas de investigación abiertas: `investigacion/pendiente.md`.
 - Documento de contexto del negocio de la skill `product-marketing`: `.agents/product-marketing.md`
   dentro de `megasl/`.
 - Commits en la rama de trabajo de la sesión; nunca a `main` sin permiso.

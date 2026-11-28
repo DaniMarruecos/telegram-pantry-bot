@@ -1,6 +1,7 @@
 # Plan de trabajo — web de MEGA
 
 Orden fijo: negocio → estrategia → herramientas → construcción → revisión.
+Dentro de cada paso se itera con el bucle de `proceso.md` (skill `/ciclo-megasl`).
 Cada paso termina con un entregable que Daniel valida antes de pasar al siguiente.
 
 ## Paso 1. Entender el negocio
@@ -28,7 +29,9 @@ Better UI / make-interfaces-feel-better (Jakub Krehel), Refero, Modern Web Guida
 - **Entregable:** dirección visual elegida por Daniel con referencias reales.
 
 ## Paso 4. Construir
-Astro sobre la base de `web-base/`. Primero la portada y un producto completo (encimeras, por ejemplo).
+Astro sobre la base de `web-base/`. Primero la portada y un producto completo (encimeras, por ejemplo),
+con todas las capas: contenido, UX, UI, front y back (pedido de presupuesto de punta a punta, panel de
+edición, emails, antispam), SEO local, analítica y textos legales.
 - **Entregable:** demo en enlace privado para presentar.
 
 ## Paso 5. Revisar

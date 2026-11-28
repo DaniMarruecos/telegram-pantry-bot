@@ -9,6 +9,8 @@ description: Retoma el proyecto de la web de MEGA (megasl.com) donde se dejó. �
    - `megasl/CLAUDE.md` — reglas de trabajo y criterios de Daniel.
    - `megasl/estado.md` — dónde estamos y siguiente acción.
    - `megasl/plan.md` — pasos y skill de cada paso.
+   - `megasl/proceso.md` — el bucle de mejora por capas.
+   - La última entrada de `megasl/bitacora.md`.
    - `megasl/negocio.md` — datos verificados del negocio (cuando el paso lo necesite).
 2. Comprueba qué skills de `megasl/.claude/skills/` están disponibles (product-marketing,
    customer-research, competitors, site-architecture, copywriting, copy-editing, cro, schema, seo-audit).
@@ -16,5 +18,5 @@ description: Retoma el proyecto de la web de MEGA (megasl.com) donde se dejó. �
    - en qué paso estamos,
    - qué se hizo la última vez,
    - qué propones hacer ahora y con qué skill.
-4. Espera su visto bueno y empieza.
+4. Espera su visto bueno y empieza con `/ciclo-megasl` sobre la capa que toque.
 5. Mientras trabajas, actualiza `megasl/estado.md` con avances y decisiones.

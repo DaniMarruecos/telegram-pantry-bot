@@ -1,4 +1,4 @@
-// GET /api/altcha — reto ALTCHA para el widget del formulario (atributo challenge del widget).
+// GET /api/altcha — reto ALTCHA para el widget del formulario (`<altcha-widget challenge="/api/altcha">`, altcha 3.x).
 import type { APIRoute } from 'astro'
 import { crearReto } from '../../lib/servidor/antispam'
 import { config } from '../../lib/servidor/entorno'

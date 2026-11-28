@@ -3,11 +3,23 @@
 Proyecto Astro 7 montado sobre **Accessible Astro Starter** (incluud/accessible-astro-starter, MIT):
 menú accesible con teclado y versión móvil, enlace para saltar al contenido y SEO.
 
-## Qué se conserva y qué se rehace
-- **Se conserva:** la base técnica, `src/data/negocio.ts` (datos del negocio en un solo fichero), la
-  herramienta de presupuesto de corte (`src/components/Taller.astro`, usa tyschroed/guillotine-packer)
-  y la calculadora de cubrerradiador.
-- **Se rehace:** todo el diseño y los textos (descartados por Daniel). Se definen en los pasos 2 y 3 del plan.
+## Front (28-11-2026)
+
+Estructura sin diseño final: el aspecto visual está entero en **`src/styles/sitio.css`** (variables en `:root`); para
+cambiar el diseño se sustituye ese fichero. Páginas: `/`, `/encimeras/`, `/corte-de-tableros/`, `/cubrerradiadores/`,
+`/presupuesto/` y `/pendiente/` (las dos últimas, `noindex`), `/contacto/`, 404.
+
+| Pieza | Dónde |
+|---|---|
+| Datos del negocio | `src/data/negocio.ts` (precios y reglas de medida: colecciones del back, `src/data/precios.ts`) |
+| Preguntas para el negocio | `src/data/pendiente.ts` (copiadas de `negocio.md`) → `/pendiente/` |
+| Dato por confirmar | `<Confirmar nota="…">` · oculto por defecto; se ve con «Ver lo pendiente de confirmar» (barra de la demo) |
+| Fotos | `<Foto src alt nota="Aquí iría una foto vuestra de…">` (astro:assets; la nota solo en modo demo) y `<Hueco>` |
+| Formularios | `src/components/formulario/` + `src/scripts/formularios.ts`: validan y escriben con `src/lib/pedido`; con servidor, `POST /api/presupuesto` (reto ALTCHA resuelto en el navegador); sin servidor, WhatsApp o email con el texto listo |
+| Demo | `DemoBar.astro` (interruptor, enlace a /pendiente/) y `DemoExtras.astro` (WhatsApp de la demo en localStorage) |
+| Corte | cuenta de tableros con `public/js/guillotine-packer.js`; plantilla `public/plantilla-despiece.xlsx` |
+
+Demo en un solo fichero: `python3 scripts/inline.py dist/client salida.html` (todas las páginas, enrutado por `#/ruta/`).
 
 ## Medición (Lighthouse móvil, 28-11-2026)
 98 velocidad · 100 accesibilidad · 100 buenas prácticas · 100 SEO · LCP 1,8 s · 317 KB.

@@ -48,10 +48,11 @@
     "@astrojs/mdx": "^7.0.5",
     "@eslint/js": "^9.39.2",
     "@iconify-json/lucide": "^1.2.105",
+    "@types/nodemailer": "^8.0.2",
     "@types/sanitize-html": "^2.16.1",
     "@typescript-eslint/eslint-plugin": "^8.59.1",
     "@typescript-eslint/parser": "^8.59.1",
-    "astro": "^7.2.2",
+    "astro": "^7.4.13",
     "astro-compress": "^2.4.3",
     "astro-icon": "^1.1.5",
     "eslint": "^9.39.2",
@@ -64,14 +65,18 @@
     "prettier-plugin-tailwindcss": "^0.8.0",
     "sanitize-html": "^2.17.3",
     "sass": "^1.99.0",
-    "tailwindcss": "^4.2.4"
+    "tailwindcss": "^4.2.4",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@astrojs/node": "^11.1.14",
     "@astrojs/sitemap": "^3.7.3",
     "@tailwindcss/vite": "^4.2.4",
     "accessible-astro-components": "^5.9.0",
     "accessible-astro-launcher": "^2.0.1",
-    "astro-seo": "^1.1.0"
+    "altcha-lib": "^2.10.0",
+    "astro-seo": "^1.1.0",
+    "nodemailer": "^10.6.1"
   },
   "engines": {
     "node": ">=24.19.0",

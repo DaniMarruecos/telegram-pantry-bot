@@ -1,0 +1,120 @@
+/*
+  tokens.css — Maderas Eugenio García (MEGA), megasl.com
+  Director de arte · 28-11-2026 · Dirección: «El taller de Mendívil» (ver diseno/direccion.md)
+
+  De dónde sale cada color (muestreado con Pillow de las fotos del propio negocio, assets_raw/):
+  - pared y zócalo: las paredes del taller (taller.jpg): verde claro arriba, zócalo verde oscuro abajo.
+    El verde es además el color que MEGA ya usa en su web y en su logo: se conserva lo reconocible.
+  - lápiz: el lápiz rojo de carpintero, el de apuntar la medida en el tablero. Mismo rojo que las vigas
+    del taller (taller.jpg) y que el compacto «rojo» de su muestrario (sw01, #942C39), avivado para
+    que se lea en pantalla.
+  - blanco: la melamina blanca, el tablero que más venden (oferta 29,99 / 34,99 / 39,99 €).
+  - canto: la madera de los cantos (corte.jpg, canteado.jpg). Solo en dibujos, nunca de fondo.
+
+  Fuentes (las dos con licencia SIL Open Font License 1.1, autoalojadas, desde fontsource):
+  - Hepta Slab (Mjrsk / Mike LaGattuta), variable 100–900: titulares, teléfono, precios.
+    https://fontsource.org/fonts/hepta-slab
+  - Atkinson Hyperlegible Next (Braille Institute, 2025), variable 200–800: todo el texto y los formularios.
+    https://fontsource.org/fonts/atkinson-hyperlegible-next
+  Ficheros: subconjunto latin (cubre á é í ó ú ñ ü ¿ ¡ € ×), woff2. Rutas relativas a este fichero:
+  en Astro van en public/fonts/ y se precarga solo Atkinson (el texto) y Hepta (el h1).
+*/
+
+@font-face {
+  font-family: "Hepta Slab";
+  src: url("fonts/hepta-slab-latin-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/atkinson-next-latin-wght.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* ---------- Color: el material ---------- */
+  --pared:        #DCE9E0; /* verde claro de la pared del taller: cabecera de cada página, bloques tintados */
+  --pared-hondo:  #C3D8CA; /* bordes y separaciones sobre pared */
+  --zocalo:       #1E3B30; /* zócalo verde oscuro: pie de cada página, botón principal */
+  --zocalo-claro: #2C5243; /* hover del botón principal */
+  --blanco:       #FBFCFA; /* melamina blanca: fondo de lectura */
+  --grafito:      #1A201E; /* texto: mina de lápiz, con un punto de verde */
+  --gris:         #4F5A55; /* texto secundario sobre blanco y pared (7:1 y 5,7:1) */
+  --linea:        #D5DDD8; /* filetes sobre blanco */
+  --lapiz:        #B8322A; /* lápiz rojo de carpintero: cotas, marca «por confirmar», errores (5,8:1 sobre blanco, 4,8:1 sobre pared) */
+  --lapiz-fondo:  #FBEDEA; /* fondo de un campo con error */
+  --canto:        #C99E6B; /* canto de madera: solo en dibujos de tablero */
+  --sobre-zocalo: #E6EFE9; /* texto sobre zócalo (10,4:1) */
+  --sobre-zocalo-2: #A9C2B4; /* texto secundario sobre zócalo (6,4:1) */
+
+  /* WhatsApp: se reconoce por su icono, no por su verde. Su color oficial solo en el icono pequeño. */
+  --whatsapp: #25D366;
+
+  /* ---------- Tipografía ---------- */
+  --letra-rotulo: "Hepta Slab", "Rockwell", "Roboto Slab", Georgia, serif;
+  --letra-texto:  "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Escala: razón 1,25 en móvil, crece con la pantalla (clamp entre 390 y 1440 px) */
+  --t-xs:   0.875rem;                                  /* 14 — avisos legales, notas de campo */
+  --t-s:    1rem;                                      /* 16 — etiquetas de campo, pie */
+  --t-m:    1.125rem;                                  /* 18 — texto de lectura */
+  --t-l:    clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);   /* 20–24 — entradilla, preguntas pequeñas */
+  --t-xl:   clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem);   /* 24–34 — h3, preguntas del mostrador */
+  --t-2xl:  clamp(2rem, 1.6rem + 1.7vw, 3.25rem);      /* 32–52 — h2 */
+  --t-3xl:  clamp(2.5rem, 1.75rem + 3.2vw, 4.75rem);   /* 40–76 — h1 */
+  --t-tel:  clamp(2.75rem, 1.9rem + 3.6vw, 5.5rem);    /* 44–88 — el teléfono como rótulo */
+
+  --peso-texto: 400;
+  --peso-fuerte: 650;
+  --peso-rotulo: 720;   /* Hepta Slab en titulares */
+  --peso-tel: 820;      /* Hepta Slab en el teléfono y los precios */
+
+  --interlinea-texto: 1.55;
+  --interlinea-titulo: 1.04;
+  --tracking-titulo: -0.018em;
+  --medida-texto: 64ch;
+
+  /* ---------- Espacio (base 4 px) ---------- */
+  --e-1: 0.25rem;  /*  4 */
+  --e-2: 0.5rem;   /*  8 */
+  --e-3: 0.75rem;  /* 12 */
+  --e-4: 1rem;     /* 16 — margen lateral en móvil */
+  --e-5: 1.5rem;   /* 24 */
+  --e-6: 2rem;     /* 32 */
+  --e-7: 3rem;     /* 48 */
+  --e-8: 4rem;     /* 64 */
+  --e-9: 6rem;     /* 96 */
+  --e-10: 8rem;    /* 128 */
+  --seccion: clamp(3.5rem, 2rem + 6vw, 7.5rem); /* aire entre secciones: 56–120 */
+  --ancho: 76rem;        /* 1216 px de contenido máximo */
+  --margen: clamp(1rem, 0.4rem + 2.6vw, 3rem); /* 16–48 */
+
+  /* ---------- Radios: tres, según tamaño (nunca el mismo para todo) ---------- */
+  --r-s: 3px;   /* campos, botones, fichas de opción */
+  --r-m: 6px;   /* fotos, bloques de formulario */
+  --r-l: 12px;  /* el panel del formulario entero */
+
+  /* ---------- Sombras: casi ninguna. El taller no flota. ---------- */
+  --sombra-barra: 0 -1px 0 rgb(26 32 30 / 0.08), 0 -8px 24px -12px rgb(26 32 30 / 0.25); /* barra fija del móvil */
+  --contorno-foto: inset 0 0 0 1px oklch(0 0 0 / 0.1); /* filete de 1 px dentro de cada foto */
+
+  /* ---------- Movimiento: poco, y solo cuando responde a algo ---------- */
+  --sal: cubic-bezier(0.23, 1, 0.32, 1);      /* ease-out fuerte: aparecer, responder */
+  --mueve: cubic-bezier(0.77, 0, 0.175, 1);   /* ease-in-out: el dibujo de la encimera cambiando de forma */
+  --t-rapido: 140ms;  /* pulsar, hover */
+  --t-medio: 220ms;   /* desplegar una pregunta, cambiar de forma */
+  --t-trazo: 520ms;   /* la cota que se dibuja al enfocar un campo de medida (el único momento) */
+
+  /* ---------- Toque ---------- */
+  --toque: 48px;   /* altura mínima de botón, campo y opción (por encima de los 44 px) */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-rapido: 0ms; --t-medio: 0ms; --t-trazo: 0ms; }
+}

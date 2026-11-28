@@ -7,6 +7,7 @@ const { chromium } = require('/tmp/claude-0/-home-user-telegram-pantry-bot/4cb1a
   const p = await ctx.newPage()
   p.on('console', m => console.log('console:', m.text()))
   await p.goto((file.startsWith('http') ? '' : 'file://') + file, { waitUntil: 'networkidle' })
+  if (full === '1') { await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } window.scrollTo(0, 0); }); }
   await p.waitForTimeout(2200)
   const sw = await p.evaluate(() => document.documentElement.scrollWidth)
   if (sw > +w) console.log('OVERFLOW', sw)

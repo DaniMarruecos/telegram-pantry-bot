@@ -1,0 +1,10 @@
+const { chromium } = require('/tmp/claude-0/-home-user-telegram-pantry-bot/4cb1a656-fbcb-52c7-b8ab-a23c9aae1301/scratchpad/mega-web/node_modules/playwright')
+;(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' })
+  const p = await (await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })).newPage()
+  await p.goto('http://127.0.0.1:4472/index.html', { waitUntil: 'networkidle' })
+  for (let i = 0; i < 3; i++) await p.keyboard.press('Tab')
+  console.log('foco en:', await p.evaluate(() => document.activeElement.textContent.trim()), await p.evaluate(() => getComputedStyle(document.activeElement).outlineStyle))
+  await p.screenshot({ path: 'foco-1440.png', clip: { x: 0, y: 0, width: 1440, height: 90 } })
+  await b.close()
+})()

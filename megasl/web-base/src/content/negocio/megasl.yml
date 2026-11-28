@@ -1,0 +1,45 @@
+# Datos del negocio. Fuente: megasl/negocio.md (megasl.com, armariosmadrid.online, Yelp, Páginas Amarillas,
+# Empresite; noviembre de 2026). Lo que lleva *_confirmado: false está pendiente de validar con MEGA.
+nombre: Maderas Eugenio García
+marca: MEGA
+razon_social: Maderas Eugenio García SL
+cif: B79302261
+desde: 1989
+direccion: Calle Mendívil 24
+codigo_postal: '28038'
+ciudad: Madrid
+barrio: Puente de Vallecas
+telefono: 915 510 262
+email: megasl@megasl.com
+# Aparece en armariosmadrid.online y Páginas Amarillas. No se publica hasta confirmarlo (recorridos.md §11).
+whatsapp: 660 079 491
+whatsapp_confirmado: false
+mapa: https://www.google.com/maps/search/?api=1&query=Calle+Mendivil+24+28038+Madrid
+# Coordenadas sin confirmar (mapa-web.md §8).
+geo: null
+# Horario de Yelp. Hay tres versiones y Google Maps dice que los lunes cierran: confirmar.
+horario:
+  - dia: lunes
+    tramos:
+      - { abre: '09:00', cierra: '13:00' }
+      - { abre: '16:00', cierra: '19:00' }
+  - dia: martes
+    tramos:
+      - { abre: '09:00', cierra: '13:00' }
+      - { abre: '16:00', cierra: '19:00' }
+  - dia: miercoles
+    tramos:
+      - { abre: '09:00', cierra: '13:00' }
+      - { abre: '16:00', cierra: '19:00' }
+  - dia: jueves
+    tramos:
+      - { abre: '09:00', cierra: '13:00' }
+      - { abre: '16:00', cierra: '19:00' }
+  - dia: viernes
+    tramos:
+      - { abre: '09:00', cierra: '13:00' }
+      - { abre: '16:00', cierra: '17:00' }
+horario_confirmado: false
+horario_nota: Pendiente de confirmar con MEGA (Yelp, Páginas Amarillas y armariosmadrid.online no coinciden).
+otras_webs:
+  - https://www.armariosmadrid.online/

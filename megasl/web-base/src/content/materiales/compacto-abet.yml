@@ -1,0 +1,22 @@
+nombre: Compacto HPL Abet Laminati
+familia: compacto
+formatos:
+  - { largo_mm: 2440, ancho_mm: 1220, grosor_mm: 3 }
+  - { largo_mm: 2100, ancho_mm: 1860, grosor_mm: 12 }
+  - { largo_mm: 3050, ancho_mm: 1300, grosor_mm: 12 }
+decorados:
+  - { nombre: Bianco Ghiaccio, color: '#fdfefe' }
+  - { nombre: Grigio Chiaro, color: '#bdbcaf' }
+  - { nombre: Sabbia, color: '#dbcabc' }
+  - { nombre: Grigio Grafite, color: '#39353d' }
+  - { nombre: Nero, color: '#0b1118' }
+  - { nombre: Verde Erbetta, color: '#84b75d' }
+  - { nombre: Azzurro Polvere, color: '#aec2c3' }
+  - { nombre: Azul Ducados, color: '#006aa9' }
+  - { nombre: Blu Faenza, color: '#002758' }
+  - { nombre: Giallo Piper, color: '#e9aa32' }
+  - { nombre: Rosso, color: '#942a38' }
+orden: 4
+fuente: https://www.megasl.com/
+fecha_dato: 2026-11-28
+confirmado: false

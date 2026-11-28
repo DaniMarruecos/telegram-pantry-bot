@@ -21,7 +21,10 @@
     "lint": "eslint .",
     "check": "astro check",
     "test:deps": "node packages/qa/scripts/check-unused-deps.mjs .",
-    "test:a11y": "node packages/qa/scripts/a11y-scan.mjs dist"
+    "test:a11y": "node packages/qa/scripts/a11y-scan.mjs dist/client",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "serve": "node ./dist/server/entry.mjs"
   },
   "keywords": [
     "astro",
@@ -66,7 +69,8 @@
     "sanitize-html": "^2.17.3",
     "sass": "^1.99.0",
     "tailwindcss": "^4.2.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.14",

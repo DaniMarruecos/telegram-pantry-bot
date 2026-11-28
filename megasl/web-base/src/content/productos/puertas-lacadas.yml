@@ -1,0 +1,20 @@
+titulo: Puertas lacadas en blanco
+ruta: /puertas-lacadas/
+precios:
+  - concepto: En block (modelo Liso)
+    importe: 182
+    iva_incluido: false
+    desde: true
+    nota: Mínimo 5 puertas, transporte incluido
+  - concepto: Instalada (modelo Liso)
+    importe: 243
+    iva_incluido: false
+    desde: true
+    nota: Instalación en Madrid capital
+plazo: Instalación en 2 días en la mayoría de casos
+zona: Madrid capital
+orden: 4
+publicado: false
+fuente: https://www.megasl.com/ofertas/puertas-lacadas-en-blanco
+fecha_dato: 2026-11-28
+confirmado: false

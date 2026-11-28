@@ -10,8 +10,12 @@
   14 skills de diseño instaladas en `.claude/skills/` (solo texto). Rematando: capturas de 10 referencias y
   autocompletado real de Google.
 - Ronda 2: arquitecto **hecho y revisado** (`estrategia/mapa-web.md`, `estrategia/recorridos.md`). Demo: portada,
-  encimeras, corte, cubrerradiadores (opcional), presupuesto y contacto. En marcha: redactor, director de arte y
-  dev back (en paralelo; el back ya tiene el esquema de pedido). Después: dev front, y control de calidad.
+  encimeras, corte, cubrerradiadores (opcional), presupuesto y contacto. Redactor (`contenido/`) y director de arte
+  (`diseno/`: verde de la pared del taller, Hepta Slab + Atkinson Hyperlegible, teléfono grande, medidas sobre el
+  dibujo) **hechos y revisados**; bocetos enseñados a Daniel. Ronda 3 en marcha: dev front y dev back.
+  Después: control de calidad.
+- Lo que más frena la calidad: las fotos (pocas, pequeñas, con marca de agua). 10 huecos de foto en
+  `diseno/direccion.md` §6.3.
 - Hallazgos clave: el hueco es una página de **encimeras de madera, laminado y compacto**; la página de **corte**
   necesita reglas, plazo, precio y subida de archivo; armariosmadrid.online es suya (mismo CIF).
 

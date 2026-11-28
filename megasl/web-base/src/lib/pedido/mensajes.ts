@@ -149,8 +149,8 @@ function tamano(bytes: number): string {
 // --- Líneas del pedido, producto a producto ----------------------------------------------------
 
 function piezaTexto(pz: Pieza): string {
-  let s = `- ${pz.uds} x ${num(pz.largo_mm)} x ${num(pz.ancho_mm)}, ${CANTOS_PIEZA[pz.canto].texto}`
-  if (pz.canto_otro) s += ` (${pz.canto_otro})`
+  const canto = pz.canto === 'otro' && pz.canto_otro ? `canto ${pz.canto_otro}` : CANTOS_PIEZA[pz.canto].texto
+  let s = `- ${pz.uds} x ${num(pz.largo_mm)} x ${num(pz.ancho_mm)}, ${canto}`
   if (pz.veta) s += `, veta a lo ${pz.veta === 'largo' ? 'largo' : 'ancho'}`
   return s
 }
@@ -169,7 +169,7 @@ function lineasEncimera(p: Extract<DatosPedido, { producto: 'encimera' }>): stri
   if (d.uso) l.push(`- Para: ${USOS[d.uso]}`)
   l.push(`- Material: ${material}`)
   if (esCocina) {
-    const partes = [FORMAS[d.forma].texto]
+    const partes: string[] = [FORMAS[d.forma].texto]
     if (tramos.length === 1) partes.push(`Largo: ${num(tramos[0])} cm`)
     else tramos.forEach((t, i) => partes.push(`Tramo ${i + 1}: ${num(t)} cm`))
     if (tramos.length === 0) partes.push('Medidas: en la foto')
@@ -213,10 +213,10 @@ function lineasCorte(p: Extract<DatosPedido, { producto: 'corte' }>): string[] {
     for (const pz of d.piezas) l.push(piezaTexto(pz))
   }
   if (d.mecanizado.length || d.mecanizado_otro) {
-    const m = d.mecanizado.filter((x) => x !== 'otro').map((x) => MECANIZADOS[x])
-    if (d.mecanizado_otro) m.push(d.mecanizado_otro)
-    else if (d.mecanizado.includes('otro')) m.push('otro, os lo explico')
-    l.push(`Mecanizado: ${lista(m)}`)
+    const m: string[] = d.mecanizado.filter((x) => x !== 'otro').map((x) => MECANIZADOS[x])
+    if (!d.mecanizado_otro && d.mecanizado.includes('otro')) m.push('otro, os lo explico')
+    // El detalle va pegado a la lista: «bisagras en las 2 puertas».
+    l.push(`Mecanizado: ${[lista(m), d.mecanizado_otro].filter(Boolean).join(' ')}`)
   }
   if (d.tablero_propio) l.push('El tablero lo traigo yo.')
   const cp = d.entrega === 'llevar' && p.contacto.codigo_postal ? ` (${p.contacto.codigo_postal})` : ''
@@ -483,7 +483,7 @@ export function csvPiezas(p: DatosPedido): string | null {
   const grosor = d.grosor && /^\d+$/.test(d.grosor) ? d.grosor : ''
   const canto = d.canto && d.canto !== 'sin' && d.canto !== 'en_archivo' ? CANTOS_CORTE[d.canto] : 'Sí'
   const filas = d.piezas.map((pz, i) => {
-    const lados = CANTOS_PIEZA[pz.canto].lados
+    const lados: readonly string[] = CANTOS_PIEZA[pz.canto].lados
     const obs = [pz.canto === 'otro' ? `Canto: ${pz.canto_otro ?? 'especial'}` : ''].filter(Boolean).join('. ')
     return [
       String(i + 1),

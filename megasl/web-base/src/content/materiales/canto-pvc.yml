@@ -1,0 +1,7 @@
+nombre: Canteado PVC
+familia: canto
+precio: { importe: 1.95, unidad: metro, iva_incluido: true, nota: Hasta 19 mm }
+orden: 10
+fuente: https://www.megasl.com/ofertas
+fecha_dato: 2026-11-28
+confirmado: false

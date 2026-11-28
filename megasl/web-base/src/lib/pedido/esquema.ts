@@ -164,7 +164,7 @@ export const esquemaMedidas = z.object({
 
 export const esquemaCubrerradiador = z.object({
   modelo: opcion(MODELOS_CUBRE).default('aconsejadme'),
-  radiador_cm: esquemaMedidas.default({}),
+  radiador_cm: esquemaMedidas.prefault({}),
   // Lo calcula el front con la regla del modelo; el servidor lo vuelve a calcular si tiene la regla.
   mueble_cm: esquemaMedidas.nullish(),
   acabado: opcion(ACABADOS_CUBRE).default('aconsejadme'),
@@ -194,8 +194,8 @@ export const esquemaPedido = z.discriminatedUnion(
   [
     z.object({ producto: z.literal('encimera'), ...base, datos: esquemaEncimera }),
     z.object({ producto: z.literal('corte'), ...base, datos: esquemaCorte }),
-    z.object({ producto: z.literal('cubrerradiador'), ...base, datos: esquemaCubrerradiador.default({}) }),
-    z.object({ producto: z.literal('general'), ...base, datos: esquemaGeneral.default({}) }),
+    z.object({ producto: z.literal('cubrerradiador'), ...base, datos: esquemaCubrerradiador.prefault({}) }),
+    z.object({ producto: z.literal('general'), ...base, datos: esquemaGeneral.prefault({}) }),
   ],
   { error: 'Elige qué producto quieres' },
 )
@@ -216,7 +216,7 @@ export interface Adjunto {
 }
 
 /** Pedido tal como lo guarda y lo cuenta el servidor (recorridos.md §8). */
-export interface Pedido extends DatosPedido {
+export type Pedido = DatosPedido & {
   ref: string
   fecha: string
   adjuntos: Adjunto[]
@@ -289,7 +289,7 @@ export function validarPedido(entrada: unknown, opciones: { adjuntos?: number } 
     for (const issue of r.error.issues) {
       const ruta = issue.path.map(String).join('.') || 'pedido'
       if (campos[ruta]) continue
-      const propio = Object.values(ERRORES).includes(issue.message as never) || issue.message.startsWith('Son muchas') || issue.message.startsWith('Elige qué')
+      const propio = (Object.values(ERRORES) as string[]).includes(issue.message) || issue.message.startsWith('Son muchas') || issue.message.startsWith('Elige qué')
       campos[ruta] = propio ? issue.message : issue.code === 'invalid_value' ? ERRORES.opcion : ERRORES.generico
     }
     return { ok: false, campos }

@@ -1,0 +1,8 @@
+# Regla de medida: centímetros que se suman al radiador. null = sin regla publicada (confirmar).
+nombre: Veritas con cajón
+clave: veritas_cajon
+suma_cm: { ancho: null, alto: 15, fondo: null }
+orden: 3
+fuente: https://www.megasl.com/productos/cubreradiadores
+fecha_dato: 2026-11-28
+confirmado: false

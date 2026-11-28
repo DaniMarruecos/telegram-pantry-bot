@@ -1,0 +1,19 @@
+titulo: Cubrerradiadores a medida
+ruta: /cubrerradiadores/
+precios:
+  - concepto: Lacado
+    importe: 202
+    desde: true
+  - concepto: Madera
+    importe: 164
+    desde: true
+  - concepto: Instalación
+    importe: 85
+    desde: true
+plazo: Unos 30 días según modelo; la instalación se hace en el día
+# megasl.com dice Madrid capital; armariosmadrid.online, la Comunidad: confirmar.
+zona: Madrid capital
+orden: 3
+fuente: https://www.armariosmadrid.online/ (precios y plazo) y megasl.com/productos/cubreradiadores (zona)
+fecha_dato: 2026-11-28
+confirmado: false

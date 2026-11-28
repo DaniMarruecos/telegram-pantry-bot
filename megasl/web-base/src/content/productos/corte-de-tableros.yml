@@ -1,0 +1,12 @@
+titulo: Corte y canteado de tablero
+ruta: /corte-de-tableros/
+resumen: Corte gratis a escuadra para un número limitado de piezas (cuántas, confirmar).
+precios:
+  - concepto: Canteado PVC hasta 19 mm
+    importe: 1.95
+    unidad: metro
+    iva_incluido: true
+orden: 2
+fuente: https://www.megasl.com/ofertas
+fecha_dato: 2026-11-28
+confirmado: false

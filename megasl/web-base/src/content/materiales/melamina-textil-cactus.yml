@@ -1,0 +1,10 @@
+nombre: Melamina textil Cactus
+familia: melamina
+formatos:
+  - { largo_mm: 2440, ancho_mm: 1220, grosor_mm: 10, precio: { importe: 34.99, unidad: tablero, iva_incluido: true } }
+  - { largo_mm: 2440, ancho_mm: 1220, grosor_mm: 16, precio: { importe: 40.99, unidad: tablero, iva_incluido: true } }
+  - { largo_mm: 2440, ancho_mm: 1220, grosor_mm: 19, precio: { importe: 45.99, unidad: tablero, iva_incluido: true } }
+orden: 2
+fuente: https://www.megasl.com/ofertas
+fecha_dato: 2026-11-28
+confirmado: false

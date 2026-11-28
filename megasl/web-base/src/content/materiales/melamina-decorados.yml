@@ -1,0 +1,23 @@
+# Carta de decorados. Colores muestreados de las fotos de megasl.com (src/data/negocio.ts).
+nombre: Melamina (unicolores, textiles y colección Terra)
+familia: melamina
+formatos:
+  - { largo_mm: 2440, ancho_mm: 1220, grosor_mm: 4 }
+  - { largo_mm: 2440, ancho_mm: 1220, grosor_mm: 10 }
+  - { largo_mm: 2440, ancho_mm: 1220, grosor_mm: 16 }
+  - { largo_mm: 2440, ancho_mm: 1220, grosor_mm: 19 }
+decorados:
+  - { nombre: Blanco Soft, color: '#f3f5f2' }
+  - { nombre: Gris Inglés Supermate, color: '#b9b9af' }
+  - { nombre: Gris Azulado Soft, color: '#afb1a7' }
+  - { nombre: Aluminio Soft, color: '#8d948f' }
+  - { nombre: Gris GU Soft, color: '#444441' }
+  - { nombre: Negro Soft, color: '#121215' }
+  - { nombre: Textil Coral, color: '#cfc9c1' }
+  - { nombre: Lino Habana, color: '#7c756b', veta: true }
+  - { nombre: Albar Arena, color: '#c0b6a5', veta: true }
+  - { nombre: Rojo Mallado, color: '#a83533' }
+orden: 3
+fuente: https://www.megasl.com/
+fecha_dato: 2026-11-28
+confirmado: false

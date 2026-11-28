@@ -1,0 +1,8 @@
+# Regla de medida: centímetros que se suman al radiador. null = sin regla publicada (confirmar).
+nombre: Serena
+clave: serena
+suma_cm: { ancho: 5, alto: 3, fondo: 5 }
+orden: 1
+fuente: https://www.megasl.com/productos/cubreradiadores
+fecha_dato: 2026-11-28
+confirmado: true

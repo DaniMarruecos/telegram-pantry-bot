@@ -1,0 +1,8 @@
+# Regla de medida: centímetros que se suman al radiador. null = sin regla publicada (confirmar).
+nombre: Veritas
+clave: veritas
+suma_cm: { ancho: 8, alto: null, fondo: null }
+orden: 2
+fuente: https://www.megasl.com/productos/cubreradiadores
+fecha_dato: 2026-11-28
+confirmado: false

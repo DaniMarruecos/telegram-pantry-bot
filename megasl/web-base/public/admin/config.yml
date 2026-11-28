@@ -1,0 +1,210 @@
+# Panel de contenidos de megasl.com (Sveltia CMS). Refleja los esquemas de src/lib/contenido-esquemas.ts:
+# si cambias un campo aquí, cámbialo allí (y al revés). Lo comprueba tests/contenido.test.ts.
+# Cada «Guardar» es un commit en GitHub; el alojamiento reconstruye la web en 1–2 minutos.
+backend:
+  name: github
+  repo: PROPIETARIO/megasl-web # [confirmar] repositorio de la web; las rutas suponen que web-base/ es su raíz
+  branch: main
+  base_url: https://www.megasl.com # inicio de sesión con GitHub servido por /api/cms/auth
+  auth_endpoint: api/cms/auth
+  commit_messages:
+    create: 'contenido: crea {{collection}} «{{slug}}»'
+    update: 'contenido: cambia {{collection}} «{{slug}}»'
+    delete: 'contenido: borra {{collection}} «{{slug}}»'
+
+media_folder: public/img/subidas
+public_folder: /img/subidas
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: ajustes
+    label: Datos del negocio y textos
+    files:
+      - name: negocio
+        label: Datos del negocio (horario, teléfono, WhatsApp)
+        file: src/content/negocio/megasl.yml
+        format: yml
+        fields:
+          - { name: nombre, label: Nombre, widget: string }
+          - { name: marca, label: Marca, widget: string }
+          - { name: razon_social, label: Razón social, widget: string }
+          - { name: cif, label: CIF, widget: string }
+          - { name: desde, label: Año de apertura, widget: number, value_type: int }
+          - { name: direccion, label: Dirección, widget: string }
+          - { name: codigo_postal, label: Código postal, widget: string }
+          - { name: ciudad, label: Ciudad, widget: string }
+          - { name: barrio, label: Barrio, widget: string }
+          - { name: telefono, label: Teléfono, widget: string }
+          - { name: email, label: Email, widget: string }
+          - { name: whatsapp, label: WhatsApp, widget: string, required: false }
+          - { name: whatsapp_confirmado, label: El WhatsApp está confirmado y se puede publicar, widget: boolean, default: false }
+          - { name: mapa, label: Enlace a Google Maps, widget: string }
+          - name: geo
+            label: Coordenadas (para Google)
+            widget: object
+            required: false
+            fields:
+              - { name: lat, label: Latitud, widget: number, value_type: float }
+              - { name: lng, label: Longitud, widget: number, value_type: float }
+          - name: horario
+            label: Horario
+            label_singular: día
+            widget: list
+            summary: '{{fields.dia}}'
+            fields:
+              - name: dia
+                label: Día
+                widget: select
+                options:
+                  - { label: Lunes, value: lunes }
+                  - { label: Martes, value: martes }
+                  - { label: Miércoles, value: miercoles }
+                  - { label: Jueves, value: jueves }
+                  - { label: Viernes, value: viernes }
+                  - { label: Sábado, value: sabado }
+                  - { label: Domingo, value: domingo }
+              - name: tramos
+                label: Horas (deja la lista vacía si ese día está cerrado)
+                label_singular: tramo
+                widget: list
+                summary: '{{fields.abre}}–{{fields.cierra}}'
+                fields:
+                  - { name: abre, label: Abre (09:00), widget: string, pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Escribe la hora como 09:00'] }
+                  - { name: cierra, label: Cierra (13:00), widget: string, pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Escribe la hora como 13:00'] }
+          - { name: horario_confirmado, label: El horario está confirmado (sale en Google), widget: boolean, default: false }
+          - { name: horario_nota, label: Nota del horario, widget: string, required: false }
+          - { name: cita_previa, label: Cita previa, widget: string, required: false }
+          - { name: plazo_respuesta, label: 'Plazo de respuesta a un presupuesto (p. ej. «en 24 horas laborables»)', widget: string, required: false }
+          - { name: otras_webs, label: Otras webs del negocio, widget: list, required: false }
+      - name: textos
+        label: Textos clave
+        file: src/content/textos/clave.yml
+        format: yml
+        fields:
+          - { name: aviso, label: 'Aviso arriba en toda la web (vacaciones, cierre). Vacío = no sale', widget: string, required: false }
+          - { name: formulario_intro, label: Frase al principio del formulario, widget: text, required: false }
+          - { name: formulario_privacidad, label: Línea de protección de datos bajo el botón, widget: text, required: false }
+          - { name: recibido_titulo, label: Título de «pedido recibido», widget: string, required: false }
+          - { name: recibido_texto, label: Texto de «pedido recibido», widget: text, required: false }
+
+  - name: productos
+    label: Productos y precios
+    label_singular: producto
+    folder: src/content/productos
+    extension: yml
+    format: yml
+    create: true
+    identifier_field: titulo
+    sortable_fields: [orden, titulo]
+    summary: '{{titulo}}'
+    fields:
+      - { name: titulo, label: Título, widget: string }
+      - { name: ruta, label: 'Dirección de la página (/encimeras/)', widget: string, pattern: ['^/[a-z0-9/-]*/$', 'Empieza y acaba con /'] }
+      - { name: resumen, label: Resumen, widget: text, required: false }
+      - name: precios
+        label: Precios publicados
+        label_singular: precio
+        widget: list
+        required: false
+        summary: '{{fields.concepto}}: {{fields.importe}} €'
+        fields:
+          - { name: concepto, label: Concepto, widget: string }
+          - { name: importe, label: Importe en euros, widget: number, value_type: float, min: 0 }
+          - { name: unidad, label: 'Unidad (unidad, metro, tablero…)', widget: string, default: unidad }
+          - { name: iva_incluido, label: IVA incluido, widget: boolean, required: false }
+          - { name: desde, label: Es un precio «desde», widget: boolean, default: false }
+          - { name: nota, label: Nota, widget: string, required: false }
+      - { name: plazo, label: Plazo, widget: string, required: false }
+      - { name: zona, label: Zona de instalación o entrega, widget: string, required: false }
+      - { name: orden, label: Orden, widget: number, value_type: int, default: 0 }
+      - { name: publicado, label: Publicado, widget: boolean, default: true }
+      - { name: fuente, label: De dónde sale el dato, widget: string, required: false }
+      - { name: fecha_dato, label: Fecha del dato, widget: datetime, time_format: false, date_format: YYYY-MM-DD, format: YYYY-MM-DD, required: false }
+      - { name: confirmado, label: Confirmado por MEGA (se puede publicar como firme), widget: boolean, default: false }
+
+  - name: materiales
+    label: Materiales y tarifas
+    label_singular: material
+    folder: src/content/materiales
+    extension: yml
+    format: yml
+    create: true
+    identifier_field: nombre
+    sortable_fields: [orden, nombre]
+    fields:
+      - { name: nombre, label: Nombre, widget: string }
+      - name: familia
+        label: Familia
+        widget: select
+        options: [melamina, compacto, mdf, aglomerado, rechapado, contrachapado, osb, alistonado, canto, otro]
+      - name: formatos
+        label: Formatos
+        label_singular: formato
+        widget: list
+        required: false
+        summary: '{{fields.largo_mm}} × {{fields.ancho_mm}} × {{fields.grosor_mm}} mm'
+        fields:
+          - { name: largo_mm, label: Largo (mm), widget: number, value_type: int }
+          - { name: ancho_mm, label: Ancho (mm), widget: number, value_type: int }
+          - { name: grosor_mm, label: Grosor (mm), widget: number, value_type: float }
+          - name: precio
+            label: Precio
+            widget: object
+            required: false
+            fields:
+              - { name: importe, label: Importe en euros, widget: number, value_type: float, min: 0 }
+              - { name: unidad, label: Unidad, widget: string, default: tablero }
+              - { name: iva_incluido, label: IVA incluido, widget: boolean, required: false }
+      - name: decorados
+        label: Decorados
+        label_singular: decorado
+        widget: list
+        required: false
+        summary: '{{fields.nombre}}'
+        fields:
+          - { name: nombre, label: Nombre, widget: string }
+          - { name: color, label: Color, widget: color, required: false }
+          - { name: veta, label: Tiene veta, widget: boolean, default: false }
+      - name: precio
+        label: Precio (si no va por formato, p. ej. el canto por metro)
+        widget: object
+        required: false
+        fields:
+          - { name: importe, label: Importe en euros, widget: number, value_type: float, min: 0 }
+          - { name: unidad, label: Unidad, widget: string, default: metro }
+          - { name: iva_incluido, label: IVA incluido, widget: boolean, required: false }
+          - { name: nota, label: Nota, widget: string, required: false }
+      - { name: notas, label: Notas, widget: text, required: false }
+      - { name: orden, label: Orden, widget: number, value_type: int, default: 0 }
+      - { name: fuente, label: De dónde sale el dato, widget: string, required: false }
+      - { name: fecha_dato, label: Fecha del dato, widget: datetime, time_format: false, date_format: YYYY-MM-DD, format: YYYY-MM-DD, required: false }
+      - { name: confirmado, label: Confirmado por MEGA, widget: boolean, default: false }
+
+  - name: cubrerradiadores
+    label: Modelos de cubrerradiador
+    label_singular: modelo
+    folder: src/content/cubrerradiadores
+    extension: yml
+    format: yml
+    create: false
+    delete: false
+    identifier_field: nombre
+    sortable_fields: [orden, nombre]
+    fields:
+      - { name: nombre, label: Nombre, widget: string }
+      - name: clave
+        label: Clave (no cambiar)
+        widget: select
+        options: [serena, veritas, veritas_cajon, caelum, glass, gades, hispalis, toletum, olas, mallorca]
+      - name: suma_cm
+        label: Regla de medida (cm que se suman al radiador; vacío = sin regla)
+        widget: object
+        fields:
+          - { name: ancho, label: Ancho, widget: number, value_type: float, required: false }
+          - { name: alto, label: Alto, widget: number, value_type: float, required: false }
+          - { name: fondo, label: Fondo, widget: number, value_type: float, required: false }
+      - { name: orden, label: Orden, widget: number, value_type: int, default: 0 }
+      - { name: fuente, label: De dónde sale el dato, widget: string, required: false }
+      - { name: fecha_dato, label: Fecha del dato, widget: datetime, time_format: false, date_format: YYYY-MM-DD, format: YYYY-MM-DD, required: false }
+      - { name: confirmado, label: Regla confirmada (el servidor la usa para calcular el mueble), widget: boolean, default: false }

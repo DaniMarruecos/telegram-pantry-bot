@@ -1,0 +1,8 @@
+# Textos clave que el negocio puede cambiar sin tocar código. Los redacta el redactor; mientras, vacíos.
+# aviso: franja que sale arriba en toda la web (vacaciones, cierre). Vacío = no sale.
+aviso: ''
+formulario_intro: ''
+# Línea de protección de datos bajo el botón: la cierra la revisión legal (recorridos.md §1.9).
+formulario_privacidad: ''
+recibido_titulo: ''
+recibido_texto: ''

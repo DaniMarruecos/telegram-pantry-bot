@@ -12,7 +12,7 @@ Daniel es el cliente interno: valida la dirección y la entrega final.
 | Investigador de diseño | `roles/investigador-diseno.md` | `investigacion/referencias-diseno.md`, skills de diseño instaladas |
 | Arquitecto de la web | `roles/arquitecto.md` | `estrategia/mapa-web.md`, `estrategia/recorridos.md` |
 | Redactor | `roles/redactor.md` | `contenido/voz.md`, `contenido/textos/*.md` |
-| Director de arte | `roles/director-arte.md` | `diseno/direccion.md`, `diseno/tokens.css` |
+| Director de arte (sigue `proceso-diseno.md`) | `roles/director-arte.md` | `diseno/direccion.md`, `diseno/tokens.css` |
 | Desarrollador front | `roles/dev-front.md` | páginas en `web-base/` |
 | Desarrollador back | `roles/dev-back.md` | presupuestos, emails, antispam, panel de edición en `web-base/` |
 | Control de calidad | `roles/calidad.md` | `calidad/informe-AAAA-MM-DD.md` |

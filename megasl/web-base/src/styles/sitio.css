@@ -73,7 +73,7 @@ a:hover { text-decoration-thickness: 2px; }
 .ico-wa { fill: currentColor; stroke: none; }
 
 /* ---------- Botones ---------- */
-.boton { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: var(--toque); padding: 0.5rem 1.25rem; border: 2px solid var(--c-accion); border-radius: var(--radio); background: var(--c-accion); color: var(--c-sobre-accion); font: 600 1rem/1.2 var(--f-texto); text-decoration: none; cursor: pointer; touch-action: manipulation; transition: background-color var(--t-rapido), transform var(--t-rapido); }
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: var(--toque); padding: 0.5rem 1.25rem; border: 2px solid var(--c-accion); border-radius: var(--radio); background: var(--c-accion); color: var(--c-sobre-accion); font: 600 1rem/1.2 var(--f-texto); text-decoration: none; white-space: nowrap; cursor: pointer; touch-action: manipulation; transition: background-color var(--t-rapido), transform var(--t-rapido); }
 .boton:hover { background: var(--c-accion-hover); border-color: var(--c-accion-hover); }
 .boton:active { transform: scale(0.97); }
 .boton--hueco { background: transparent; color: var(--c-accion); }
@@ -112,7 +112,7 @@ a:hover { text-decoration-thickness: 2px; }
 .marca { margin-right: auto; text-decoration: none; display: grid; line-height: 1.15; }
 .marca b { font-family: var(--f-titulo); font-size: 1.125rem; }
 .marca span { font-size: var(--t-s); color: var(--c-texto-2); }
-.menu { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; list-style: none; margin: 0; padding: 0; }
+.menu { display: flex; flex-wrap: nowrap; gap: 0.25rem 0.875rem; white-space: nowrap; list-style: none; margin: 0; padding: 0; }
 .menu a { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 44px; text-decoration: none; }
 .menu a:hover, .menu a[aria-current="page"] { text-decoration: underline; }
 .cab-movil { display: none; gap: 0.5rem; }
@@ -121,7 +121,7 @@ a:hover { text-decoration-thickness: 2px; }
 .menu-movil { border-top: 1px solid var(--c-linea); padding-block: 1rem; }
 .menu-movil ul { list-style: none; padding: 0; margin: 0 0 1rem; }
 .menu-movil li a { display: flex; align-items: center; min-height: 48px; font-size: var(--t-l); }
-@media (max-width: 70rem) {
+@media (max-width: 80rem) {
   .cabecera nav.principal, .cabecera .cab-pide { display: none; }
   .cab-movil { display: flex; }
 }
@@ -184,7 +184,7 @@ a:hover { text-decoration-thickness: 2px; }
 .opcion:hover > span { border-color: var(--c-borde-campo); }
 .campo { display: grid; gap: 0.25rem; }
 .campo > label, .campo .etiqueta { font-weight: 600; }
-.campos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.campos { display: grid; gap: 1rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 .hoja input[type="text"], .hoja input[type="tel"], .hoja input[type="email"], .hoja input[type="date"], .hoja input[inputmode], .hoja select, .hoja textarea {
   width: 100%; min-height: var(--toque); padding: 0.5rem 0.75rem; border: 1.5px solid var(--c-borde-campo); border-radius: var(--radio); background: var(--c-fondo); color: inherit; font: inherit; font-size: max(1rem, 1em);
 }
@@ -192,7 +192,7 @@ a:hover { text-decoration-thickness: 2px; }
 .hoja input:focus, .hoja select:focus, .hoja textarea:focus { outline: 3px solid color-mix(in srgb, var(--c-accion) 30%, transparent); outline-offset: 0; border-color: var(--c-accion); }
 .hoja [aria-invalid="true"] { border-color: var(--c-marca); background: var(--c-marca-fondo); }
 .con-unidad { position: relative; display: block; }
-.con-unidad input { padding-right: 2.75rem !important; text-align: right; font-variant-numeric: tabular-nums; }
+.con-unidad input { display: block; padding-right: 2.75rem !important; text-align: right; font-variant-numeric: tabular-nums; }
 .con-unidad::after { content: attr(data-unidad); position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--c-texto-2); pointer-events: none; }
 .casilla { display: inline-flex; align-items: center; gap: 0.75rem; min-height: var(--toque); cursor: pointer; }
 .casilla input { width: 1.375rem; height: 1.375rem; margin: 0; accent-color: var(--c-accion); }

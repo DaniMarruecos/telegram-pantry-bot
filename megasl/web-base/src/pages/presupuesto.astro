@@ -1,0 +1,97 @@
+---
+// Pide precio: la puerta común a los formularios (presupuesto.md, mapa-web.md §4.6). noindex.
+// Con ?producto=encimera|corte|cubrerradiador|otra se abre directo en ese formulario.
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+import Migas from '../components/Migas.astro'
+import FormEncimera from '../components/formulario/FormEncimera.astro'
+import FormCorte from '../components/formulario/FormCorte.astro'
+import FormCubre from '../components/formulario/FormCubre.astro'
+import FormGeneral from '../components/formulario/FormGeneral.astro'
+import { negocio } from '../data/negocio'
+import { preciosTablero } from '../data/precios'
+
+const precios = await preciosTablero()
+const tarjetas = [
+  { clave: 'corte', t: 'Cortar tablero', s: 'Me pasáis el despiece cortado y canteado.', form: 'cor-form', titulo: 'Mándanos tu despiece' },
+  { clave: 'encimera', t: 'Una encimera', s: 'De madera, laminada o de compacto.', form: 'enc-form', titulo: 'Pide precio de tu encimera' },
+  { clave: 'cubrerradiador', t: 'Un cubrerradiador', s: 'A la medida de mi radiador.', form: 'cub-form', titulo: 'Pide precio de tu cubrerradiador' },
+  { clave: 'otra', t: 'Otra cosa', s: 'Cuéntanoslo con tus palabras.', form: 'gen-form', titulo: 'Cuéntanos qué tienes entre manos' },
+]
+---
+<DefaultLayout
+  title="Pide precio | Maderas Eugenio García"
+  description="Elige qué necesitas y mándanos las medidas o una foto. Te contestamos con el precio. Calle Mendívil 24, Vallecas."
+  ruta="/presupuesto/"
+  noindex
+  migas="Pide precio"
+>
+  <section class="cabeza" aria-labelledby="titulo">
+    <div class="wrap">
+      <Migas actual="Pide precio" />
+      <h1 id="titulo">¿Qué necesitas?</h1>
+      <p class="entrada">No hace falta que lo tengas todo decidido. Con unas medidas, una foto del hueco o un dibujo a mano podemos empezar, y lo que falte te lo preguntamos nosotros.</p>
+      <ul class="elegir" role="list" aria-label="¿Qué necesitas? Elige una opción.">
+        {tarjetas.map((c) => (
+          <li><button type="button" data-elegir={c.clave} data-form={c.form} aria-pressed="false" aria-controls={c.form}><b>{c.t}</b><span>{c.s}</span></button></li>
+        ))}
+        <li><a href={negocio.puertasLacadas}><b>Puertas lacadas</b><span>Para cambiar las puertas de casa. Modelos y precios en la web actual.</span></a></li>
+        <li><a href={negocio.armarios.presupuesto} target="_blank" rel="noopener"><b>Un armario<span class="solo-lector"> (se abre en nuestra web de armarios)</span></b><span>Empotrado o vestidor, medido e instalado. Se pide en nuestra web de armarios.</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccion" id="pide-precio" aria-labelledby="titulo-form">
+    <div class="wrap">
+      <h2 id="titulo-form" data-titulo-form tabindex="-1">Elige arriba qué necesitas</h2>
+      <p data-sin-elegir>Cuando elijas, aquí sale el formulario. <a href={`tel:${negocio.telefonoE164}`}>¿Prefieres llamarnos? {negocio.telefono}</a></p>
+      <p data-cambiar hidden><button class="boton-texto" type="button" data-cambiar-boton>Cambiar de producto</button> (lo escrito se guarda)</p>
+      <FormCorte titulo="titulo-form" precios={precios} hidden />
+      <FormEncimera titulo="titulo-form" hidden />
+      <FormCubre titulo="titulo-form" hidden />
+      <FormGeneral titulo="titulo-form" hidden />
+    </div>
+  </section>
+  <script is:inline src="/js/guillotine-packer.js" defer></script>
+</DefaultLayout>
+<script>
+  import '../scripts/formularios'
+
+  const botones = [...document.querySelectorAll<HTMLButtonElement>('[data-elegir]')]
+  const titulo = document.querySelector<HTMLElement>('[data-titulo-form]')!
+  const sinElegir = document.querySelector<HTMLElement>('[data-sin-elegir]')!
+  const cambiar = document.querySelector<HTMLElement>('[data-cambiar]')!
+  const titulos: Record<string, string> = {
+    corte: 'Mándanos tu despiece',
+    encimera: 'Pide precio de tu encimera',
+    cubrerradiador: 'Pide precio de tu cubrerradiador',
+    otra: 'Cuéntanos qué tienes entre manos',
+  }
+
+  function elegir(clave: string, mover: boolean) {
+    const boton = botones.find((b) => b.dataset.elegir === clave)
+    if (!boton) return
+    for (const b of botones) {
+      const activo = b === boton
+      b.setAttribute('aria-pressed', String(activo))
+      const form = document.getElementById(b.dataset.form!) as HTMLFormElement | null
+      const recibido = document.getElementById(b.dataset.form!.replace('-form', '-recibido'))
+      if (form) form.hidden = !activo
+      if (recibido && !activo) recibido.hidden = true
+      if (form && activo) form.dispatchEvent(new Event('change'))
+    }
+    titulo.textContent = titulos[clave]
+    sinElegir.hidden = true
+    cambiar.hidden = false
+    const url = new URL(location.href)
+    url.searchParams.set('producto', clave)
+    history.replaceState(null, '', url)
+    if (mover) titulo.focus()
+  }
+  botones.forEach((b) => b.addEventListener('click', () => elegir(b.dataset.elegir!, true)))
+  document.querySelector('[data-cambiar-boton]')?.addEventListener('click', () => {
+    botones.find((b) => b.getAttribute('aria-pressed') === 'true')?.focus()
+  })
+  const pedido = new URLSearchParams(location.search).get('producto')
+  const alias: Record<string, string> = { general: 'otra', cubre: 'cubrerradiador' }
+  if (pedido) elegir(alias[pedido] ?? pedido, false)
+</script>

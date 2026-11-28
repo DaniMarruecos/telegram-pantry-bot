@@ -1,0 +1,94 @@
+---
+// Contacto y cómo llegar. Textos: contenido/textos/contacto.md. «Te llamamos nosotros»: recorridos.md §7.
+import { Image } from 'astro:assets'
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+import Migas from '../components/Migas.astro'
+import Confirmar from '../components/Confirmar.astro'
+import Hueco from '../components/Hueco.astro'
+import FormGeneral from '../components/formulario/FormGeneral.astro'
+import { negocio, horario, enlaceWhatsAppNegocio } from '../data/negocio'
+import exposicion from '../assets/fotos/exposicion.jpg'
+---
+<DefaultLayout
+  title="Contacto y cómo llegar | Maderas Eugenio García, Vallecas"
+  description="Calle Mendívil 24, 28038 Madrid, en Puente de Vallecas. Metro Puente de Vallecas y bus 141. Teléfono 915 510 262, WhatsApp y email. Horario y cita previa."
+  ruta="/contacto/"
+  actual="contacto"
+  migas="Contacto"
+  pieTitulo="¿Tienes ya las medidas?"
+  pieTexto="Mándanoslas y te decimos el precio. Si todavía no las tienes, llámanos y lo hablamos."
+>
+  <section class="cabeza" aria-labelledby="titulo">
+    <div class="wrap">
+      <Migas actual="Contacto" />
+      <h1 id="titulo">Calle Mendívil 24, Puente de Vallecas</h1>
+      <p class="entrada">El almacén, el taller y la exposición están en el mismo local. Llámanos antes de venir y te decimos cuándo pasarte.</p>
+      <div class="acciones">
+        <a class="boton" href={`tel:${negocio.telefonoE164}`}><svg class="ico" aria-hidden="true"><use href="#i-tel" /></svg>Llamar al {negocio.telefono}</a>
+        <a class="boton boton--hueco" href={enlaceWhatsAppNegocio} data-wa target="_blank" rel="noopener"><svg class="ico ico-wa" aria-hidden="true"><use href="#i-wa" /></svg>Escríbenos por WhatsApp</a>
+        <a class="boton boton--hueco" href={negocio.mapa} target="_blank" rel="noopener">Cómo llegar<span class="solo-lector"> (abre Google Maps)</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="llegar">
+    <div class="wrap cabeza-rejilla">
+      <div>
+        <h2 id="llegar">Cómo llegar</h2>
+        <p><b>En metro:</b> estación de Puente de Vallecas (línea 1), salida a la calle Peña Prieta. <Confirmar nota="tiempo andando desde la salida, si se quiere poner" /></p>
+        <p><b>En autobús:</b> el 141 para en la misma calle Mendívil.</p>
+        <p><b>En coche:</b> al lado de la M-30. <Confirmar nota="dónde se puede parar a cargar tablero o dejar el coche un momento" /></p>
+        <p><a href={negocio.mapa} target="_blank" rel="noopener">Ver Calle Mendívil 24, 28038 Madrid en Google Maps<span class="solo-lector"> (se abre aparte)</span></a></p>
+      </div>
+      <Hueco texto="La fachada de Calle Mendívil 24 con el rótulo, de día, desde la acera de enfrente" />
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta" aria-labelledby="horario">
+    <div class="wrap rejilla">
+      <div>
+        <h2 id="horario">Horario</h2>
+        <p><Confirmar nota={`un solo horario, p. ej. «${horario.ejemplo}» Y si el lunes se abre o no (Google dice que no)`}>Llámanos antes de venir</Confirmar> al <a href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a>.</p>
+        <h3>Cita previa</h3>
+        <p><Confirmar nota="para qué hace falta cita. Si es para todo: «Atendemos con cita: llama o escribe y te damos hora». Si no hace falta para comprar tablero: «Para comprar tablero no hace falta cita»">Si vienes a ver la exposición, llama antes y te decimos a qué hora pasarte.</Confirmar></p>
+      </div>
+      <div>
+        <h2>Habla con nosotros</h2>
+        <ul>
+          <li><b>Teléfono:</b> <a href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a></li>
+          <li><b>WhatsApp:</b> <a href={enlaceWhatsAppNegocio} data-wa target="_blank" rel="noopener"><Confirmar nota="número y quién lo atiende; en la demo, el número de Daniel (Ajustes de la demo)">{negocio.whatsapp}</Confirmar></a></li>
+          <li><b>Email:</b> <a href={`mailto:${negocio.email}`}>{negocio.email}</a></li>
+        </ul>
+        <p>Para pedir precio, lo más rápido es el formulario de cada producto: ya te pregunta lo que necesitamos.</p>
+        <p><a class="boton" href="/presupuesto/">Pide precio</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" id="te-llamamos" aria-labelledby="llamemos">
+    <div class="wrap pedido">
+      <div>
+        <h2 id="llamemos">¿Prefieres que te llamemos?</h2>
+        <p>Déjanos tu nombre y tu teléfono, dinos si te viene mejor por la mañana o por la tarde, y te llamamos.</p>
+        <p class="nota"><Confirmar nota="«Te llamamos desde el 915 510 262» y en qué plazo" /></p>
+      </div>
+      <div>
+        <FormGeneral titulo="llamemos" variante="llamada" />
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta" aria-labelledby="exposicion">
+    <div class="wrap cabeza-rejilla">
+      <div>
+        <h2 id="exposicion">La exposición</h2>
+        <p>En el local tienes las muestras de melamina y modelos de puertas de paso y de entrada, armarios, tarimas, rodapiés y molduras, para verlos en la mano antes de elegir. <Confirmar nota="si es la misma exposición que cuenta armariosmadrid.online: «40 modelos de puertas, 26 frentes de armario, 4 interiores y un vestidor montado»" /></p>
+        <p class="nota">{negocio.razonSocial} · CIF {negocio.cif} · {negocio.direccion}.</p>
+      </div>
+      <figure class="foto" style="max-width: 24rem"><Image src={exposicion} widths={[300, 444]} sizes="(max-width: 56rem) 100vw, 24rem" alt="La exposición: frentes de armario correderos en madera oscura y blanco" /></figure>
+    </div>
+  </section>
+</DefaultLayout>
+<script>
+  import '../scripts/formularios'
+</script>

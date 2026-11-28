@@ -1,0 +1,183 @@
+---
+// Corte y canteado de tablero. Textos: contenido/textos/corte-de-tableros.md. Formulario: recorridos.md §3.
+import { Image } from 'astro:assets'
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+import Migas from '../components/Migas.astro'
+import Confirmar from '../components/Confirmar.astro'
+import Hueco from '../components/Hueco.astro'
+import FormCorte from '../components/formulario/FormCorte.astro'
+import { negocio } from '../data/negocio'
+import { preciosTablero, eur } from '../data/precios'
+import corte from '../assets/fotos/corte.jpg'
+
+const precios = await preciosTablero()
+const gruesos = ['10', '16', '19']
+const vigencia = 'vigencia y fecha de la tarifa (leída el 28-11-2026)'
+---
+<DefaultLayout
+  title="Corte de tableros a medida en Madrid (Vallecas) | MEGA"
+  description="Corte y canteado de tableros a medida en Vallecas: melamina, MDF, contrachapado, compacto. Mándanos el despiece en Excel o en foto. Precios a la vista."
+  ruta="/corte-de-tableros/"
+  actual="corte"
+  migas="Corte de tablero"
+  producto
+>
+  <section class="cabeza" aria-labelledby="titulo">
+    <div class="wrap">
+      <Migas actual="Corte de tablero" />
+      <div class="cabeza-rejilla">
+        <div>
+          <h1 id="titulo">Corte y canteado de tablero a medida, en Vallecas</h1>
+          <p class="entrada">Nos pasas el despiece (la lista de piezas con sus medidas) como lo tengas, en Excel, en una foto de la hoja o apuntado aquí mismo, y te lo cortamos y canteamos en el taller de la calle Mendívil 24.</p>
+          <div class="acciones"><a class="boton" href="#pide-precio">Mándanos tu despiece</a></div>
+          <p class="nota">El corte recto a escuadra no se cobra para un <Confirmar nota="«…hasta {X} piezas»">número limitado de piezas</Confirmar>.</p>
+        </div>
+        <figure class="foto"><Image src={corte} widths={[400, 700]} sizes="(max-width: 56rem) 100vw, 40vw" loading="eager" fetchpriority="high" alt="Cantos de varios tableros apilados: melamina blanca, contrachapado, nogal y azul, recién cortados y canteados" /></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" id="precios" aria-labelledby="cuesta">
+    <div class="wrap">
+      <h2 id="cuesta">Lo que cuesta</h2>
+      <div class="rejilla">
+        <div>
+          <h3>Tablero de melamina blanca, 2440 × 1220 mm</h3>
+          <ul class="precios">
+            {gruesos.map((g) => <li><span>{g} mm</span><b><Confirmar nota={vigencia}>{eur(precios.blanca[g])}</Confirmar></b></li>)}
+          </ul>
+        </div>
+        <div>
+          <h3>Tablero de melamina textil cactus, 2440 × 1220 mm</h3>
+          <ul class="precios">
+            {gruesos.map((g) => <li><span>{g} mm</span><b><Confirmar nota={vigencia}>{eur(precios.cactus[g])}</Confirmar></b></li>)}
+          </ul>
+        </div>
+      </div>
+      <ul>
+        <li><b>Canteado en PVC</b>, hasta 19 mm de grueso: <Confirmar nota={vigencia}>{eur(precios.cantoMetro)} el metro</Confirmar>.</li>
+        <li><b>Corte recto a escuadra:</b> sin coste para un <Confirmar nota="«hasta {X} piezas; a partir de ahí, {X} € por corte»">número limitado de piezas</Confirmar>.</li>
+        <li><b>Formas, canto de madera maciza y mecanizado:</b> te lo decimos en el presupuesto. <Confirmar nota="precio por metro de canto ABS y macizo, y por taladro de bisagra, si queréis publicarlo" /></li>
+      </ul>
+      <p class="nota">Precios con IVA, de nuestra tarifa publicada. <Confirmar nota="si se paga el tablero entero y el sobrante es del cliente: «Pagas el tablero entero y el sobrante te lo llevas»" /></p>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta" aria-labelledby="pasarnos">
+    <div class="wrap">
+      <h2 id="pasarnos">Cómo pasarnos el despiece</h2>
+      <div class="rejilla">
+        <div>
+          <h3>En un archivo</h3>
+          <p>Excel, CSV, PDF o una foto de la hoja donde lo tienes apuntado. Si dibujas en SketchUp, exporta la lista de piezas (con OpenCutList, por ejemplo). Aquí tienes una plantilla de Excel con las columnas que usamos.</p>
+          <p><a href="/plantilla-despiece.xlsx" download>Descargar la plantilla (.xlsx)</a></p>
+        </div>
+        <div>
+          <h3>Pieza a pieza, aquí</h3>
+          <p>Unidades, largo y ancho en milímetros, y qué lados llevan canto. La web te va contando cuántos tableros salen.</p>
+        </div>
+        <div>
+          <h3>Con una idea, sin despiece</h3>
+          <p>Cuéntanos qué quieres hacer en una frase («estantería de 180 × 80 con cinco baldas») y añade un dibujo. <Confirmar nota="que sacáis vosotros el despiece a partir de una idea, y si se cobra">Lo miramos contigo y sacamos las piezas.</Confirmar></p>
+        </div>
+        <div>
+          <h3>O en el mostrador</h3>
+          <p>Tráelo en papel a Mendívil 24.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" id="taller" aria-labelledby="sale">
+    <div class="wrap cabeza-rejilla">
+      <div>
+        <h2 id="sale">Lo que sale del taller además del corte recto</h2>
+        <p>Para las quince piezas iguales que con la sierra de calar no salen iguales, para el canto de una pieza con curvas o para las bisagras de las puertas:</p>
+        <ul>
+          <li><b>Canteado de formas.</b> Cantear es pegar una tira en el borde que se ve; la canteadora copia la curva de la pieza.</li>
+          <li><b>Canto de madera maciza</b> hasta 15 mm de grueso.</li>
+          <li><b>Cantos</b> de PVC, ABS, acrílico, chapa y madera maciza.</li>
+          <li><b>Taladros de bisagra</b>, canales, fresados, rebajes y molduras.</li>
+          <li><b>Ingletes y falseados.</b></li>
+          <li><b>Cepillado y regruesado</b> de madera maciza.</li>
+          <li><b>Optimización de corte</b> por programa, para sacar las piezas con el menor sobrante.</li>
+        </ul>
+        <p><Confirmar nota="pieza más pequeña que cortáis; si hacéis esquinas redondeadas y pasacables, que también se buscan" /></p>
+      </div>
+      <Hueco texto="Manos cortando en la máquina mural y la canteadora pegando canto, de cerca" />
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta" aria-labelledby="medir">
+    <div class="wrap rejilla">
+      <div>
+        <h2 id="medir">Antes de medir</h2>
+        <p>Apunta las medidas en milímetros, primero el largo y luego el ancho. Dinos si son con el canto puesto o sin él; si no lo sabes, lo miramos contigo antes de cortar.</p>
+        <p>Revisa el despiece antes de mandarlo: lo que cortamos sale de ahí. Si dudas de una medida, apúntalo en «¿Algo más?».</p>
+        <p><Confirmar nota="cada regla, solo cuando esté confirmada: medida final con canto, veta en decorados de madera, pieza mínima, qué pasa si el error de medida es del cliente" /></p>
+      </div>
+      <div>
+        <h2>¿Cómo me lo llevo?</h2>
+        <p>Un tablero entero mide 2,44 × 1,22 m y no entra en casi ningún coche. Cortado en piezas, casi siempre sí. Si tu despiece es grande, dínoslo y te decimos cuántos bultos salen. <Confirmar nota="si lleváis el pedido a casa o a obra, zona y precio; y dónde se puede parar a cargar en Mendívil" /></p>
+      </div>
+      <div class="bloque-pendiente" data-nota="Solo si cortáis tablero que no habéis vendido">
+        <h2>¿Ya tienes el tablero?</h2>
+        <p>Tráelo y te lo cortamos, también la mesa o el escritorio que quieres a otra medida. <Confirmar nota="si lo hacéis, qué cobráis por corte y qué tableros no (grosor máximo, maderas muy duras)" /></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="tableros">
+    <div class="wrap">
+      <h2 id="tableros">Tableros que tenemos</h2>
+      <p><b>Melamina</b> (tablero con una capa decorativa de papel y resina; mucha gente lo llama plastificado) de 2440 × 1220 mm, en <Confirmar nota="4 mm o 3,2 mm (la web dice las dos cosas)">4</Confirmar>, 10, 16 y 19 mm: blanco, unicolores (gris inglés supermate, negro soft, aluminio mallado…), textiles (cactus, coral, capuccino) y maderas de la colección Terra (Arcade, Vincen, Yukon, Etna…). Las muestras de todos están en la exposición; en pantalla, el color engaña.</p>
+      <p><b>Además:</b> MDF, aglomerado (también hidrófugo, para la humedad, e ignífugo), contrachapado, fenólico WBP de abedul, OSB 3, sándwich, rechapado en madera, alistonado de abeto, roble y haya, y compacto HPL de Abet.</p>
+      <p><a href="/encimeras/">¿Es para una encimera?</a></p>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta" id="pide-precio" aria-labelledby="pide-corte">
+    <div class="wrap pedido">
+      <div>
+        <h2 id="pide-corte">Mándanos tu despiece</h2>
+        <p>Con un archivo, una pieza apuntada o una foto del dibujo ya podemos empezar.</p>
+        <p class="nota">¿Prefieres hablarlo? <a href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a></p>
+      </div>
+      <div>
+        <FormCorte titulo="pide-corte" precios={precios} />
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="dudas">
+    <div class="wrap">
+      <h2 id="dudas">Lo que suele preguntar la gente</h2>
+      <div class="preguntas">
+        <details>
+          <summary>¿Me cortáis pocas piezas?</summary>
+          <p>Sí. El corte recto a escuadra no se cobra para un <Confirmar nota="«hasta {X} piezas»">número limitado de piezas</Confirmar>.</p>
+        </details>
+        <details>
+          <summary>¿Me lo dejáis canteado y con las bisagras hechas?</summary>
+          <p>Sí, con canto de PVC, ABS, acrílico, chapa o madera maciza, y con los taladros de bisagra hechos en el taller.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto tardáis?</summary>
+          <p><Confirmar nota="«Un despiece cortado y canteado, normalmente en {X} días»">Te decimos el plazo con el precio.</Confirmar></p>
+        </details>
+        <details class="bloque-pendiente" data-nota="Solo si etiquetáis las piezas">
+          <summary>¿Me etiquetáis las piezas?</summary>
+          <p><Confirmar nota="si lo hacéis; si no, se quita la pregunta">Cada pieza lleva su medida escrita, para que sepas cuál es cuál al montar.</Confirmar></p>
+        </details>
+        <details>
+          <summary>¿Tengo que pedir cita?</summary>
+          <p>Llámanos antes de venir al <a href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a>. <a href="/contacto/">Horario y cómo llegar</a></p>
+        </details>
+      </div>
+    </div>
+  </section>
+  <script is:inline src="/js/guillotine-packer.js" defer></script>
+</DefaultLayout>
+<script>
+  import '../scripts/formularios'
+</script>

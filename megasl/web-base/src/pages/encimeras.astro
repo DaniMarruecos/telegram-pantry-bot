@@ -1,0 +1,170 @@
+---
+// Encimeras a medida. Textos: contenido/textos/encimeras.md. Formulario: estrategia/recorridos.md §2.
+import { Image } from 'astro:assets'
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+import Migas from '../components/Migas.astro'
+import Confirmar from '../components/Confirmar.astro'
+import Hueco from '../components/Hueco.astro'
+import FormEncimera from '../components/formulario/FormEncimera.astro'
+import { negocio, compacto } from '../data/negocio'
+import corte from '../assets/fotos/corte.jpg'
+
+const muestras = import.meta.glob<{ default: ImageMetadata }>('../assets/fotos/compacto/*.jpg', { eager: true })
+const foto = (clave: string) => muestras[`../assets/fotos/compacto/${clave}.jpg`].default
+---
+<DefaultLayout
+  title="Encimeras a medida de madera, laminado y compacto | Madrid"
+  description="Encimeras a medida de madera maciza, laminadas o de compacto HPL para cocina, baño, lavadora o escritorio. Mándanos el largo y una foto. En Vallecas."
+  ruta="/encimeras/"
+  actual="encimeras"
+  migas="Encimeras"
+  producto
+>
+  <section class="cabeza" aria-labelledby="titulo">
+    <div class="wrap">
+      <Migas actual="Encimeras" />
+      <div class="cabeza-rejilla">
+        <div>
+          <h1 id="titulo">Encimeras a medida de madera, laminado y compacto</h1>
+          <p class="entrada">Para la cocina, el baño, encima de la lavadora o como mesa de escritorio. Nos dices el largo y el material, nos mandas una foto del hueco y te damos precio. <Confirmar nota="añadir «La cortamos y la canteamos en el taller de Mendívil 24», si las hacéis vosotros" /></p>
+          <div class="acciones"><a class="boton" href="#pide-precio">Pide precio de tu encimera</a></div>
+          <p class="nota">Con el largo de un tramo o una foto del hueco ya podemos empezar.</p>
+        </div>
+        <figure class="foto"><Image src={corte} widths={[400, 700]} sizes="(max-width: 56rem) 100vw, 40vw" loading="eager" fetchpriority="high" alt="Cantos de tableros recién cortados y canteados, apilados: laminado blanco, nogal, azul y roble" /></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="necesitamos">
+    <div class="wrap">
+      <h2 id="necesitamos">Qué necesitamos para darte precio</h2>
+      <p>La forma (recta, en L o en U), el largo de cada tramo, el fondo, el material y una foto. Un boceto a mano con las medidas también vale. Si algo no lo sabes, déjalo en blanco y te lo preguntamos.</p>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta" aria-labelledby="materiales">
+    <div class="wrap">
+      <h2 id="materiales">De qué la hacemos</h2>
+      <article id="madera" class="bloque-pendiente" data-nota="Solo si vendéis el alistonado como encimera">
+        <h3>Madera maciza</h3>
+        <p>Tablero alistonado de roble, haya o abeto: listones de madera maciza encolados uno al lado del otro. Es la encimera que se lija y se vuelve a aceitar cuando se marca. <Confirmar nota="que el taller da por bueno el consejo del agua, y con qué acabado la entregáis: aceite, barniz o en crudo">Junto al fregadero pide un poco más de atención, porque el agua no se puede quedar encima.</Confirmar></p>
+        <p class="nota"><Confirmar nota="grosores (p. ej. «en 30 y 40 mm») y si trabajáis nogal o iroko">Grosores: te los decimos con el precio.</Confirmar></p>
+        <Hueco texto="Canto de una encimera de roble alistonado, de cerca, con luz de ventana" />
+      </article>
+      <article id="laminada" class="bloque-pendiente" data-nota="Solo si hacéis encimera laminada">
+        <h3>Laminada</h3>
+        <p>Un tablero con una lámina decorativa encima. Es la más económica de las tres y la que menos cuidado pide. Para la cocina, mejor sobre tablero hidrófugo, que es el preparado para la humedad. Mucha gente la busca como formica o como melamina: no son exactamente lo mismo, y te decimos cuál te conviene. <Confirmar nota="sobre qué tablero, grosor y qué decorados" /></p>
+      </article>
+      <article id="compacto">
+        <h3>Compacto</h3>
+        <p>Compacto HPL de Abet Laminati: capas de papel y resina prensadas en todo el grosor, decorado por las dos caras. Aguanta el agua, así que va bien en el baño, en el lavabo y encima de la lavadora. Lo tenemos en 12 mm. <Confirmar nota="añadir «También para exterior», si lo vendéis para eso" /></p>
+        <p>Un detalle antes de elegir color: el compacto de color viene en tableros de 2100 × 1860 mm, así que una encimera de compacto de más de 2,10 m lleva una junta. <Confirmar nota="que seguís con Abet (un distribuidor dice que Formica lo sustituye), formatos y colores vigentes y la regla de la junta">El blanco viene también en 3050 × 1300 mm y llega a 3,05 m de una pieza.</Confirmar></p>
+        <h4>Los 16 colores del muestrario <Confirmar nota="colores de compacto en stock" /></h4>
+        <ul class="muestrario">
+          {compacto.map((c) => (
+            <li><Image src={foto(c.foto)} width={160} alt="" />{c.n}</li>
+          ))}
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="usos">
+    <div class="wrap">
+      <h2 id="usos">Para dónde es</h2>
+      <ul class="lista-filas">
+        <li><a href="?uso=cocina#pide-precio" data-uso="cocina">Cocina</a>. Recta, en L, en U o con isla, <Confirmar nota="si hacéis los huecos de placa y fregadero; si no: «te la damos lista para que los haga tu montador»">con los huecos de la placa y el fregadero si los lleva</Confirmar>.</li>
+        <li><a href="?uso=bano#pide-precio" data-uso="bano">Baño y lavabo</a>. Una pieza a la medida del mueble, <Confirmar nota="hueco de lavabo">con el hueco del lavabo si va encastrado</Confirmar>.</li>
+        <li><a href="?uso=lavadora#pide-precio" data-uso="lavadora">Encima de la lavadora y la secadora</a>. Una tabla recta, sin huecos: con el ancho del hueco, el fondo y el material tenemos bastante para darte precio.</li>
+        <li><a href="?uso=escritorio#pide-precio" data-uso="escritorio">Escritorio o mesa</a>. Una pieza a tu medida. <Confirmar nota="que el taller da este consejo, y el grosor que recomendáis según el largo">Si es larga y solo apoya en los extremos, conviene más grosor para que no se combe con el tiempo: te decimos cuánto.</Confirmar></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta" aria-labelledby="medir">
+    <div class="wrap">
+      <h2 id="medir">Cómo medir</h2>
+      <p>Mide cada tramo por el lado de la pared, de punta a punta. En una L o una U, mide cada tramo por su pared y apunta en el dibujo cuál es cuál. El fondo, desde la pared hasta donde quieres que acabe por delante.</p>
+      <p>Las medidas, en centímetros. <Confirmar nota="criterio del taller: si se mide por la pared, cuánto vuelo dejáis por delante">Si dudas en algún punto, pon lo que tengas y manda una foto: lo repasamos contigo.</Confirmar></p>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="precio">
+    <div class="wrap rejilla">
+      <div>
+        <h2 id="precio">Precio y plazo</h2>
+        <p><Confirmar nota="«Laminada, desde {X} € el metro. Compacto, desde {X} €. Madera maciza, desde {X} €. Cada hueco, {X} €. Con IVA.»">Te damos el precio en el presupuesto, con el material, los cantos y los huecos ya contados.</Confirmar></p>
+        <p><Confirmar nota="«Suele estar en {X} días desde que nos das el visto bueno»">Te decimos el plazo con el precio.</Confirmar></p>
+      </div>
+      <div>
+        <h2>Cómo te la llevas</h2>
+        <p><Confirmar nota="las que ofrecéis: «La recoges en Mendívil 24», «Te la llevamos» (zona), «Te la instalamos» (zona)">Dinos en el formulario cómo la quieres y te contestamos con lo que podemos hacer.</Confirmar></p>
+      </div>
+      <div class="bloque-pendiente" data-nota="Solo si cortáis encimeras que no habéis vendido">
+        <h2>¿Ya tienes la encimera?</h2>
+        <p>Si la compraste en otro sitio y solo hay que cortarla a tu medida o hacerle el hueco del fregadero, tráela. <Confirmar nota="si lo hacéis, con qué materiales (laminada, maciza) y qué cobráis" /></p>
+      </div>
+      <div>
+        <h2>Lo que no hacemos</h2>
+        <p><Confirmar nota="que no los trabajáis ni los encargáis fuera">Piedra, cuarzo y porcelánico no los trabajamos.</Confirmar> Si buscas una encimera de Silestone o de Dekton, eso es cosa de un marmolista.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta" id="pide-precio" aria-labelledby="pide-encimera">
+    <div class="wrap pedido">
+      <div>
+        <h2 id="pide-encimera">Pide precio de tu encimera</h2>
+        <p>Con el largo de un tramo o una foto del hueco ya podemos empezar. Lo que no sepas, déjalo como está.</p>
+        <p class="nota">¿Prefieres hablarlo? <a href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a></p>
+      </div>
+      <div>
+        <FormEncimera titulo="pide-encimera" />
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="dudas">
+    <div class="wrap">
+      <h2 id="dudas">Lo que suele preguntar la gente</h2>
+      <div class="preguntas">
+        <details>
+          <summary>¿Madera maciza o laminada?</summary>
+          <p>La maciza se lija y se repara; la laminada pide menos cuidado y cuesta menos. Si dudas, marca «Aconsejadme» en el formulario y te decimos cuál pondríamos en tu caso.</p>
+        </details>
+        <details>
+          <summary>¿Aguanta la madera el agua?</summary>
+          <p>Si está aceitada o barnizada y no dejas agua encima, sí. Lo que más la castiga es el agua que se queda horas junto al fregadero. <Confirmar nota="con qué acabado la entregáis y cada cuánto conviene repasarla" /></p>
+        </details>
+        <details>
+          <summary>¿Lleva junta?</summary>
+          <p>En una L o una U, sí: son piezas que se unen en la esquina. En recto, depende del largo y del material; <Confirmar nota="largo máximo de una pieza en cada material">en compacto de color, a partir de 2,10 m</Confirmar>.</p>
+        </details>
+        <details>
+          <summary>¿Tenéis que venir a medir?</summary>
+          <p>Para darte un precio, con tus medidas y una foto nos vale. <Confirmar nota="si vais a medir a casa antes de cortar una encimera de cocina, y si se cobra" /></p>
+        </details>
+        <details>
+          <summary>¿Es lo mismo HPL que compacto?</summary>
+          <p><Confirmar nota="que el taller lo explica así; megasl.com dice que tiene HPL de 1 mm en la mayoría de diseños">El compacto es un HPL grueso, prensado en todo su grosor, que se sostiene solo. El HPL fino, de 1 mm, va pegado encima de otro tablero.</Confirmar></p>
+        </details>
+      </div>
+      <p><a href="/corte-de-tableros/">Si solo necesitas el tablero cortado</a> · <a href="/contacto/">Cómo llegar y horario</a></p>
+    </div>
+  </section>
+</DefaultLayout>
+<script>
+  import '../scripts/formularios'
+  // Los usos llevan al formulario ya marcado sin recargar la página.
+  document.querySelectorAll<HTMLAnchorElement>('a[data-uso]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      const r = document.querySelector<HTMLInputElement>(`#enc-form input[name="uso"][value="${a.dataset.uso}"]`)
+      if (!r) return
+      e.preventDefault()
+      r.checked = true
+      r.dispatchEvent(new Event('change', { bubbles: true }))
+      document.getElementById('pide-precio')?.scrollIntoView()
+      r.focus({ preventScroll: true })
+    }),
+  )
+</script>

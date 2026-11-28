@@ -1,0 +1,102 @@
+---
+// Lo pendiente de confirmar: las preguntas para el negocio (negocio.md), para usarlas en la reunión.
+// noindex. Las notas y las marcas de «hecha» se guardan solo en este navegador.
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+import Migas from '../components/Migas.astro'
+import { grupos, totalPreguntas } from '../data/pendiente'
+import { horario } from '../data/negocio'
+
+const nombres: Record<string, string> = {
+  '/': 'Portada',
+  '/encimeras/': 'Encimeras',
+  '/corte-de-tableros/': 'Corte',
+  '/cubrerradiadores/': 'Cubrerradiadores',
+  '/presupuesto/': 'Pide precio',
+  '/contacto/': 'Contacto',
+}
+---
+<DefaultLayout
+  title="Pendiente de confirmar | Maderas Eugenio García"
+  description="Preguntas para el negocio antes de publicar la web: horario, precios, corte, encimeras, fotos y permisos."
+  ruta="/pendiente/"
+  noindex
+  migas="Pendiente de confirmar"
+>
+  <section class="cabeza" aria-labelledby="titulo">
+    <div class="wrap">
+      <Migas actual="Pendiente de confirmar" />
+      <h1 id="titulo">Lo que tenéis que confirmarnos</h1>
+      <p class="entrada">{totalPreguntas} preguntas para la reunión. Con cada respuesta, la web cambia la frase marcada o quita el bloque. Para verlas en las páginas, enciende «Ver lo pendiente de confirmar» en la barra de arriba.</p>
+      <p class="nota">Las notas que escribas aquí se guardan solo en este navegador. <button class="boton-texto" type="button" data-copiar-notas>Copiar todas las respuestas</button> <span data-copiado role="status"></span></p>
+    </div>
+  </section>
+
+  {grupos.map((g, i) => (
+    <section class={`seccion${i % 2 ? ' seccion--tinta' : ''}`} aria-labelledby={`g${i}`}>
+      <div class="wrap">
+        <h2 id={`g${i}`}>{g.titulo}</h2>
+        <ol class="lista-pendiente">
+          {g.preguntas.map((q) => (
+            <li data-pregunta={q.n}>
+              <p><b>{q.n}.</b> {q.texto}</p>
+              {q.n === 6 || q.n === 9 ? (
+                <ul class="nota">{horario.versiones.map((v) => <li>{v.fuente}: {v.texto}</li>)}</ul>
+              ) : null}
+              <p class="nota">Se ve en: {q.paginas.map((p, k) => <>{k > 0 && ', '}<a href={p}>{nombres[p] ?? p}</a></>)}</p>
+              <label class="casilla"><input type="checkbox" data-hecha /> Respondida</label>
+              <label class="solo-lector" for={`nota-${q.n}`}>Respuesta a la pregunta {q.n}</label>
+              <textarea id={`nota-${q.n}`} data-nota placeholder="Lo que nos digan"></textarea>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ))}
+</DefaultLayout>
+<script>
+  const CLAVE = 'mega-demo-respuestas'
+  let datos: Record<string, { hecha?: boolean; nota?: string }> = {}
+  try {
+    datos = JSON.parse(localStorage.getItem(CLAVE) ?? '{}')
+  } catch {
+    datos = {}
+  }
+  const guardar = () => {
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(datos))
+    } catch {
+      /* sin almacenamiento: las notas viven mientras la página esté abierta */
+    }
+  }
+  document.querySelectorAll<HTMLElement>('[data-pregunta]').forEach((li) => {
+    const n = li.dataset.pregunta!
+    const hecha = li.querySelector<HTMLInputElement>('[data-hecha]')!
+    const nota = li.querySelector<HTMLTextAreaElement>('[data-nota]')!
+    hecha.checked = Boolean(datos[n]?.hecha)
+    nota.value = datos[n]?.nota ?? ''
+    li.classList.toggle('hecha', hecha.checked)
+    hecha.addEventListener('change', () => {
+      datos[n] = { ...datos[n], hecha: hecha.checked }
+      li.classList.toggle('hecha', hecha.checked)
+      guardar()
+    })
+    nota.addEventListener('input', () => {
+      datos[n] = { ...datos[n], nota: nota.value }
+      guardar()
+    })
+  })
+  document.querySelector('[data-copiar-notas]')?.addEventListener('click', async () => {
+    const lineas = [...document.querySelectorAll<HTMLElement>('[data-pregunta]')].map((li) => {
+      const n = li.dataset.pregunta!
+      const pregunta = li.querySelector('p')?.textContent?.trim() ?? n
+      return `${pregunta}\n→ ${datos[n]?.nota?.trim() || '(sin respuesta)'}${datos[n]?.hecha ? ' [respondida]' : ''}`
+    })
+    const salida = document.querySelector('[data-copiado]')
+    try {
+      await navigator.clipboard.writeText(lineas.join('\n\n'))
+      if (salida) salida.textContent = 'Copiado.'
+    } catch {
+      if (salida) salida.textContent = 'No se ha podido copiar.'
+    }
+  })
+</script>

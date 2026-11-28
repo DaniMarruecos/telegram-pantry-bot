@@ -1,0 +1,133 @@
+---
+// Cubrerradiadores. Textos: contenido/textos/cubrerradiadores.md. Formulario: recorridos.md §4.
+// Reglas de medida: colección «cubrerradiadores» (el negocio las edita en el panel).
+import { getCollection } from 'astro:content'
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+import Migas from '../components/Migas.astro'
+import Confirmar from '../components/Confirmar.astro'
+import FormCubre from '../components/formulario/FormCubre.astro'
+import { negocio } from '../data/negocio'
+
+const modelos = (await getCollection('cubrerradiadores')).map((m) => m.data).sort((a, b) => a.orden - b.orden)
+const suma = (v: number | null, minimo = false) => (v == null ? null : `+ ${v} cm${minimo ? ' como mínimo' : ''}`)
+const conRegla = modelos.filter((m) => m.suma_cm.ancho != null || m.suma_cm.alto != null || m.suma_cm.fondo != null)
+const sinRegla = modelos.filter((m) => !conRegla.includes(m))
+---
+<DefaultLayout
+  title="Cubrerradiadores a medida en Madrid | 10 modelos | MEGA"
+  description="Cubrerradiadores a medida en madera o lacados: Serena, Veritas, Caelum, Glass y seis modelos más. Cómo medir tu radiador y cómo pedir precio."
+  ruta="/cubrerradiadores/"
+  actual="cubrerradiadores"
+  migas="Cubrerradiadores"
+  producto
+>
+  <section class="cabeza" aria-labelledby="titulo">
+    <div class="wrap">
+      <Migas actual="Cubrerradiadores" />
+      <h1 id="titulo">Cubrerradiadores a medida</h1>
+      <p class="entrada">Diez modelos, en madera o lacados en blanco, hechos a la medida de tu radiador. Medirlo es fácil: son tres medidas y una suma.</p>
+      <div class="acciones"><a class="boton" href="#pide-precio">Pide precio de tu cubrerradiador</a></div>
+      <p class="nota">Con las medidas del radiador o una foto con el metro puesto nos vale.</p>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="medir">
+    <div class="wrap">
+      <h2 id="medir">Cómo medir tu radiador</h2>
+      <p>Mide el radiador por fuera: lo más ancho, lo más alto y lo que sobresale de la pared. Si te lían las llaves o los tubos, haz una foto con el metro puesto y lo miramos. <Confirmar nota="si el alto se mide desde el suelo y si el fondo incluye la llave y el purgador" /></p>
+      <p>A esas tres medidas se les suman unos centímetros, y eso da la medida del mueble. Cada modelo tiene su suma:</p>
+      <table class="tabla-reglas">
+        <caption class="solo-lector">Centímetros que se suman a las medidas del radiador, por modelo</caption>
+        <thead><tr><th scope="col">Modelo</th><th scope="col">Ancho</th><th scope="col">Alto</th><th scope="col">Fondo</th></tr></thead>
+        <tbody>
+          {conRegla.map((m) => (
+            <tr>
+              <th scope="row">{m.nombre}</th>
+              {(['ancho', 'alto', 'fondo'] as const).map((k) => (
+                <td>{suma(m.suma_cm[k], m.clave === 'veritas' && k === 'ancho') ?? <Confirmar nota={`suma de ${k} del ${m.nombre}`}>—</Confirmar>}</td>
+              ))}
+            </tr>
+          ))}
+          <tr><th scope="row">{sinRegla.map((m) => m.nombre).join(', ')}</th><td colspan="3"><Confirmar nota="las sumas de estos modelos; sin ellas, el formulario pide las medidas del radiador y la suma la hacemos nosotros">Te la decimos con el precio</Confirmar></td></tr>
+        </tbody>
+      </table>
+      <p><b>Un ejemplo:</b> un radiador de 80 cm de ancho, 65 de alto y 10 de fondo pide un Serena de 85 × 68 × 15 cm.</p>
+      <p>En el formulario, al poner las medidas del radiador, te sale la del mueble según el modelo. <Confirmar nota="orden de las sumas del Glass (ancho, alto, fondo)" /></p>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta" aria-labelledby="modelos">
+    <div class="wrap rejilla">
+      <div>
+        <h2 id="modelos">Los modelos</h2>
+        <p>{modelos.map((m) => m.nombre).join(', ')}. Cada uno con su foto y su suma de medidas. <Confirmar nota="una línea por modelo, escrita con el taller (qué lleva el frente, si tiene balda o cajón), y sus fotos" /></p>
+        <p><Confirmar nota="en qué modelos">A partir de 125 cm de ancho, el mueble lleva dos puertas.</Confirmar></p>
+      </div>
+      <div>
+        <h2>Acabados</h2>
+        <p>En madera, 18 colores. Lacado, en blanco o en blanco roto. <Confirmar nota="que las muestras de cubrerradiador están en la exposición de Mendívil 24">Los colores de madera los puedes ver en la exposición.</Confirmar></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="precio">
+    <div class="wrap">
+      <h2 id="precio">Precio, plazo e instalación</h2>
+      <p><Confirmar nota="«Lacados, desde 202 €. En madera, desde 164 €. Instalación en Madrid, desde 85 €.» Son los precios de armariosmadrid.online; falta saber si siguen y si llevan IVA">Te damos el precio cerrado en el presupuesto, con el modelo, el acabado y la instalación.</Confirmar></p>
+      <p><Confirmar nota="que el plazo de armariosmadrid.online vale también aquí">Tarda unos 30 días, según el modelo. La instalación se hace en el día.</Confirmar></p>
+      <p>Si hay rodapié detrás, te lo cortamos sin coste.</p>
+      <p><Confirmar nota="zona: megasl.com dice «Solo instalamos en Madrid, Capital»; armariosmadrid.online da municipios de la Comunidad. Y si fuera de zona se puede recoger en Mendívil 24">Lo instalamos en Madrid capital.</Confirmar> Si vives fuera, dinos tu código postal y te decimos qué podemos hacer.</p>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta bloque-pendiente" data-nota="Solo con permiso (pregunta 16)" aria-labelledby="cliente">
+    <div class="wrap">
+      <h2 id="cliente">Lo que dice un cliente</h2>
+      <blockquote class="cita">
+        <p>«Mi experiencia buenísima me hicieron un cubre radiador para el recibidor y me ha quedado precioso. Les lleve una foto y me lo hicieron exacto y muy formales y serios.»</p>
+        <footer><Confirmar nota="origen y permiso">Juan M.</Confirmar></footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="seccion" id="pide-precio" aria-labelledby="pide-cubre">
+    <div class="wrap pedido">
+      <div>
+        <h2 id="pide-cubre">Pide precio de tu cubrerradiador</h2>
+        <p>Con las medidas del radiador o una foto ya podemos empezar. El resto viene marcado; cámbialo si quieres.</p>
+        <p class="nota">¿Prefieres hablarlo? <a href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a></p>
+      </div>
+      <div>
+        <FormCubre titulo="pide-cubre" />
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta" aria-labelledby="dudas">
+    <div class="wrap">
+      <h2 id="dudas">Lo que suele preguntar la gente</h2>
+      <div class="preguntas">
+        <details>
+          <summary>¿Se pierde calor?</summary>
+          <p>No. <Confirmar nota="la razón en una frase, escrita con el taller (cómo va el frente, por dónde sale el aire)" /></p>
+        </details>
+        <details class="bloque-pendiente" data-nota="Solo si hay respuesta clara del taller">
+          <summary>¿Puedo seguir purgando el radiador y tocar la llave?</summary>
+          <p><Confirmar nota="cómo se accede (puerta, tapa, frente desmontable)">Te lo contamos con el modelo que elijas.</Confirmar></p>
+        </details>
+        <details class="bloque-pendiente" data-nota="Solo si se puede recoger sin instalar">
+          <summary>¿Me lo puedo llevar yo y montarlo?</summary>
+          <p><Confirmar nota="si se puede recoger sin instalar y cómo va (montado o en piezas)">Dínoslo en el formulario y te contamos cómo va.</Confirmar></p>
+        </details>
+        <details>
+          <summary>¿Cubrerradiador, cubreradiador o cubre radiador?</summary>
+          <p>Las tres formas se usan para el mismo mueble. La RAE escribe cubrerradiador.</p>
+        </details>
+      </div>
+      <p><a href={negocio.puertasLacadas}>Puertas lacadas</a> · <a href={negocio.armarios.web} target="_blank" rel="noopener">Armarios a medida en armariosmadrid.online<span class="solo-lector"> (se abre aparte)</span></a></p>
+    </div>
+  </section>
+</DefaultLayout>
+<script>
+  import '../scripts/formularios'
+</script>

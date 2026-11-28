@@ -1,17 +1,155 @@
 ---
-import DefaultLayout from '@layouts/DefaultLayout.astro'
-import Hero from '@components/Hero.astro'
-import Taller from '@components/Taller.astro'
-import Carpinteria from '@components/Carpinteria.astro'
-import Materiales from '@components/Materiales.astro'
-import Contacto from '@components/Contacto.astro'
+// Portada. Textos: contenido/textos/portada.md. Estructura: estrategia/mapa-web.md §4.1.
+import { Image } from 'astro:assets'
+import DefaultLayout from '../layouts/DefaultLayout.astro'
+import Confirmar from '../components/Confirmar.astro'
+import Hueco from '../components/Hueco.astro'
+import { negocio, horario, enlaceWhatsAppNegocio } from '../data/negocio'
+import { preciosTablero, eur } from '../data/precios'
+import taller from '../assets/fotos/taller.jpg'
+import corte from '../assets/fotos/corte.jpg'
+import bajoEscalera from '../assets/fotos/abuhardillado.jpg'
+import exposicion from '../assets/fotos/exposicion.jpg'
+
+const precios = await preciosTablero()
+const vigencia = 'que siguen vigentes los precios de megasl.com/ofertas, leídos el 28-11-2026'
 ---
-<DefaultLayout title="Corte, canteado y carpintería a medida en Vallecas" useTitleTemplate={true}>
-  <div id="top">
-    <Hero />
-    <Taller />
-    <Carpinteria />
-    <Materiales />
-    <Contacto />
-  </div>
+<DefaultLayout
+  title="Maderas Eugenio García | Almacén de tablero en Vallecas"
+  description="Almacén de tablero y taller en Puente de Vallecas. Corte y canteado a medida, encimeras, puertas lacadas y cubrerradiadores. Calle Mendívil 24, Madrid."
+  ruta="/"
+  pieTitulo="¿Tienes ya las medidas?"
+  pieTexto="Mándanoslas y te decimos el precio. Si todavía no las tienes, llámanos y lo hablamos."
+>
+  <section class="cabeza" aria-labelledby="titulo">
+    <div class="wrap cabeza-rejilla">
+      <div>
+        <h1 id="titulo">Dinos qué necesitas y le damos forma</h1>
+        <p class="entrada">
+          Somos Maderas Eugenio García, almacén de tablero y taller de carpintería en
+          <Confirmar nota="si siempre habéis estado en Mendívil 24: «en la calle Mendívil desde 1989»">Puente de Vallecas desde 1989</Confirmar>.
+          Te cortamos, canteamos y mecanizamos el tablero para que montes tú el mueble, o te hacemos la encimera, las puertas o el cubrerradiador.
+        </p>
+        <div class="acciones">
+          <a class="boton" href="/presupuesto/">Pide precio</a>
+          <a class="boton boton--hueco" href={enlaceWhatsAppNegocio} data-wa target="_blank" rel="noopener"><svg class="ico ico-wa" aria-hidden="true"><use href="#i-wa" /></svg>Escríbenos por WhatsApp</a>
+        </div>
+        <p><a class="telefono-grande" href={`tel:${negocio.telefonoE164}`} aria-label={`Llamar al ${negocio.telefono}`}>{negocio.telefono}</a></p>
+        <p class="nota">Una foto o un boceto a mano nos valen para empezar.</p>
+      </div>
+      <figure class="foto">
+        <Image src={taller} widths={[400, 800]} sizes="(max-width: 56rem) 100vw, 40vw" loading="eager" fetchpriority="high"
+          alt="El taller de Maderas Eugenio García: la canteadora Holz-Her a la derecha, la escuadradora al fondo y los listones apoyados en la pared verde" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="antes">
+    <div class="wrap">
+      <h2 id="antes">Antes de venir</h2>
+      <div class="rejilla">
+        <div>
+          <h3>¿Me cortáis cuatro piezas?</h3>
+          <p>Sí. El corte recto, a escuadra, no se cobra para un <Confirmar nota="«El corte recto, a escuadra, no se cobra hasta {X} piezas»">número limitado de piezas</Confirmar>.</p>
+        </div>
+        <div>
+          <h3>¿Y si no sé sacar las medidas?</h3>
+          <p>Trae lo que tengas: un dibujo, una foto del hueco, unas medidas apuntadas en un papel. <Confirmar nota="que repasáis las medidas con el cliente antes de cortar">Lo miramos contigo antes de cortar.</Confirmar></p>
+        </div>
+        <div>
+          <h3>¿Me lo dejáis canteado y con los agujeros de las bisagras?</h3>
+          <p>Sí. Canteamos en PVC, ABS, acrílico, chapa o madera maciza, también piezas con curvas. En el taller hacemos los taladros de bisagra, los canales y los ingletes.</p>
+        </div>
+        <div>
+          <h3>¿Cuánto me va a costar?</h3>
+          <p>Un tablero entero de melamina blanca de 16 mm cuesta <Confirmar nota={vigencia}>{eur(precios.blanca['16'] ?? 34.99)}</Confirmar>, y el canteado en PVC, {eur(precios.cantoMetro)} el metro, con IVA. Lo demás te lo decimos en el presupuesto, antes de cortar nada.</p>
+        </div>
+        <div>
+          <h3>¿Cómo me lo llevo?</h3>
+          <p>Un tablero entero mide 2,44 × 1,22 m y no entra en casi ningún coche. Cortado en piezas, <Confirmar nota="si lleváis los pedidos a casa o a obra, y dónde se puede parar a cargar en la calle Mendívil">casi siempre sí</Confirmar>.</p>
+        </div>
+        <div>
+          <h3>¿Tengo que pedir cita?</h3>
+          <p>Llámanos antes de venir al <a href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a> y te decimos <Confirmar nota="«Para comprar tablero no hace falta cita; para ver armarios en la exposición, sí», o lo que sea">cuándo pasarte</Confirmar>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta" aria-labelledby="caminos">
+    <div class="wrap">
+      <h2 id="caminos">Lo montas tú o te lo hacemos</h2>
+      <div class="rejilla">
+        <div>
+          <figure class="foto"><Image src={corte} widths={[400, 700]} sizes="(max-width: 56rem) 100vw, 45vw" alt="Cantos de varios tableros apilados: melamina blanca, contrachapado, nogal y azul, recién cortados y canteados" /></figure>
+          <h3>Lo montas tú</h3>
+          <p>Para carpinteros, montadores y para quien se hace sus muebles en casa.</p>
+          <ul class="lista-filas">
+            <li><a href="/corte-de-tableros/">Corte y canteado de tablero</a><br />Melamina, MDF, aglomerado, contrachapado o compacto, cortado a tu medida y canteado, también con curvas.<br /><a href="/corte-de-tableros/#pide-precio">Mándanos tu despiece</a></li>
+            <li><a href="/corte-de-tableros/#taller">Mecanizado</a><br />Taladros de bisagra, canales, ingletes y falseados, hechos en el taller.<br /><a href="/corte-de-tableros/#taller">Qué hacemos además de cortar</a></li>
+            <li><a href="/corte-de-tableros/#precios">Tablero entero</a><br />Melamina blanca de 2440 × 1220 mm desde <Confirmar nota={vigencia}>{eur(precios.blanca['10'] ?? 29.99)} en 10 mm</Confirmar>, con IVA. Las muestras de los demás colores están en la exposición.<br /><a href="/corte-de-tableros/#precios">Ver precios de tablero</a></li>
+          </ul>
+        </div>
+        <div>
+          <figure class="foto"><Image src={bajoEscalera} widths={[400, 700]} sizes="(max-width: 56rem) 100vw, 45vw" alt="Armario blanco hecho a medida bajo una escalera de haya, con las puertas siguiendo la inclinación de los peldaños" /></figure>
+          <h3>Te lo hacemos</h3>
+          <p>A la medida de tu casa, para recoger en el almacén o instalado.</p>
+          <ul class="lista-filas">
+            <li><a href="/encimeras/">Encimeras a medida</a><br />De madera maciza, laminadas o de compacto, para la cocina, el baño, encima de la lavadora o como escritorio. <Confirmar nota="materiales que hacéis en encimera" /></li>
+            <li><a href={negocio.puertasLacadas}>Puertas lacadas: ver modelos y precios</a><br />23 modelos en blanco, desde <Confirmar nota="vigencia de la tarifa de megasl.com/ofertas, leída el 28-11-2026">182 € la puerta en block o 243 € instalada</Confirmar>, IVA aparte y a partir de 5 puertas.</li>
+            <li><a href="/cubrerradiadores/">Cubrerradiadores: cómo medir tu radiador</a><br />Diez modelos en madera o lacados. Nos das las medidas del radiador y le sumamos unos centímetros según el modelo.</li>
+            <li><a href={negocio.armarios.web} target="_blank" rel="noopener">Armarios a medida: ir a armariosmadrid.online<span class="solo-lector"> (se abre aparte)</span></a><br /><Confirmar nota="el reparto entre las dos webs (mapa-web.md §1)">Los armarios empotrados y los vestidores los llevamos en nuestra web de armarios.</Confirmar></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="profesionales">
+    <div class="wrap">
+      <h2 id="profesionales">¿Eres carpintero o montador?</h2>
+      <p>Mándanos el despiece en Excel, CSV o PDF, o una foto de la hoja, y lo pasamos por el programa de optimización de corte del taller. Canteamos formas y madera maciza hasta 15 mm, y te hacemos el mecanizado: bisagras, canales, ingletes y falseados.</p>
+      <p><Confirmar nota="«Un despiece cortado y canteado suele estar en {X} días» y condiciones para profesionales, si las hay">Te damos el plazo con el precio.</Confirmar></p>
+      <p><a class="boton" href="/corte-de-tableros/?profesional=1#pide-precio">Mándanos tu despiece</a></p>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta bloque-pendiente" data-nota="Solo con permiso del negocio (pregunta 16)" aria-labelledby="google">
+    <div class="wrap">
+      <h2 id="google">Lo que dicen en Google</h2>
+      <blockquote class="cita">
+        <p>«Gran precio, muy ajustado. Pero lo mejor de todo desde luego fue el montaje, hicieron un trabajo muy minucioso, en tiempo record y fueron muy limpios.»</p>
+        <footer>Reseña de Google, agosto de 2021</footer>
+      </blockquote>
+      <blockquote class="cita">
+        <p>«Estamos encantados con la puesta en marcha de los armarios de mi casa en Puente de Vallecas. Los operarios, con Santiago a la cabeza, estuvieron como grandes profesionales que demostraron ser.»</p>
+        <footer>Reseña de Google, mayo de 2026</footer>
+      </blockquote>
+      <p><Confirmar nota={`la cifra del día de publicación; leída a ${negocio.google.fecha}`}>{negocio.google.nota} sobre 5 en Google, con {negocio.google.resenas} reseñas.</Confirmar></p>
+      <p><a href={negocio.google.enlace} target="_blank" rel="noopener">Leer todas las reseñas<span class="solo-lector"> (en Google, se abre aparte)</span></a></p>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="atiende">
+    <div class="wrap cabeza-rejilla">
+      <div>
+        <h2 id="atiende">Quién te atiende</h2>
+        <p>Maderas Eugenio García es un almacén pequeño. El almacén, el taller y la exposición están en el mismo local de la calle Mendívil 24, <Confirmar nota="que es así; si no, se quita la segunda mitad de la frase. Y «Somos dos, Santiago y Eugenio», con foto y una frase suya (pregunta 15)">y quien te atiende en el mostrador es quien después corta tu tablero</Confirmar>.</p>
+        <figure class="foto" style="max-width: 16rem"><Image src={exposicion} widths={[300, 444]} sizes="16rem" alt="La exposición: frentes de armario correderos en madera oscura y blanco" /></figure>
+      </div>
+      <div class="rejilla">
+        <Hueco texto="Santiago en el mostrador, de frente, con luz de día" />
+        <Hueco texto="Eugenio en la canteadora, trabajando" />
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion--tinta" aria-labelledby="donde">
+    <div class="wrap">
+      <h2 id="donde">Calle Mendívil 24</h2>
+      <p>Puente de Vallecas, 28038 Madrid. Metro Puente de Vallecas (salida a la calle Peña Prieta), autobús 141 con parada en la misma calle Mendívil, y al lado de la M-30.</p>
+      <p><Confirmar nota={`horario único, p. ej. «${horario.ejemplo}» Hay cuatro versiones publicadas y Google dice que los lunes cerráis`}>Llámanos antes de venir</Confirmar>: <a href={`tel:${negocio.telefonoE164}`}>{negocio.telefono}</a>.</p>
+      <p><a href="/contacto/">Cómo llegar y horario</a></p>
+    </div>
+  </section>
 </DefaultLayout>

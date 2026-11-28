@@ -9,7 +9,9 @@
   `investigacion/clientes.md`, `investigacion/busquedas.md`, `investigacion/referencias-diseno.md`,
   14 skills de diseño instaladas en `.claude/skills/` (solo texto). Rematando: capturas de 10 referencias y
   autocompletado real de Google.
-- Ronda 2 en marcha: arquitecto (mapa de la web y recorridos). Después, redactor y director de arte en paralelo.
+- Ronda 2: arquitecto **hecho y revisado** (`estrategia/mapa-web.md`, `estrategia/recorridos.md`). Demo: portada,
+  encimeras, corte, cubrerradiadores (opcional), presupuesto y contacto. En marcha: redactor, director de arte y
+  dev back (en paralelo; el back ya tiene el esquema de pedido). Después: dev front, y control de calidad.
 - Hallazgos clave: el hueco es una página de **encimeras de madera, laminado y compacto**; la página de **corte**
   necesita reglas, plazo, precio y subida de archivo; armariosmadrid.online es suya (mismo CIF).
 

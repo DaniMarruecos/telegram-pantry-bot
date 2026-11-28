@@ -30,8 +30,10 @@ Público: profesionales (carpinteros, instaladores) y particulares que hacen bri
   cubrerradiadores (modelos Serena y Veritas, 18 acabados; regla de medida: +5 cm ancho, +3 cm alto,
   +5 cm fondo; dos puertas desde 125 cm), puertas (lacadas, madera, cristal, seguridad/acorazadas),
   escaleras, **encimeras** y puertas de cocina (lo dice su portada; sin página propia).
-- **Precio publicado:** puertas lacadas en blanco, 201 € en block y 271 € instalada (IVA aparte,
-  mínimo 5 puertas, transporte incluido, instalación en Madrid capital).
+- **Precio publicado:** puertas lacadas en blanco, tarifa por modelo (megasl.com/ofertas/puertas-lacadas-en-blanco,
+  leído el 28-11-2026): desde 182 € en block y 243 € instalada (modelo Liso); la mayoría de modelos, 201 € / 271 €;
+  con vidrieras, hasta 291 € / 363 € (Olas V1). IVA aparte, mínimo 5 puertas, transporte incluido, instalación
+  en Madrid capital.
 
 ### armariosmadrid.online — armarios a medida con instalación
 Público: particulares. Web moderna y trabajada, con páginas para 12 barrios y municipios.

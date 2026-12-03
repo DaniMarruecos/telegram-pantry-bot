@@ -130,3 +130,22 @@ versionado). Skills/slash commands: diferidos, sin tripwire. Detalle en `SINTESI
 - **"sobra" asume hoy:** decisión de producto pendiente (ver backlog frigo arriba).
 
 *Nota: "notas de voz" cancelado (2026-06-16, sesgado). "Añadir varios alimentos" implementado 2026-06-18 (cola secuencial).*
+
+## Juego-regalo "Luces, cámara…" (2026-12-03) — DISEÑO ACORDADO, SIN CONSTRUIR, ajeno al bot
+
+**Dani pidió no construir nada todavía** (no existe ningún fichero del juego). Plan: videojuego
+web de un solo fichero (`regalo/index.html`, sin dependencias, pixel art en canvas, pensado para
+móvil) para desvelar un regalo: billetes a Nueva York. **No toca `src/` ni el bot.**
+
+- Narrativa: ella "rueda" 4 escenas homenaje a películas ambientadas en NY; cada una da un
+  rollo de película. Final: créditos "Rodada en… ???" → adivina la ciudad → aparecen los billetes.
+- Escenas (decididas por Dani): 1) La ventana indiscreta — deducción; 2) Annie Hall — verdadero/
+  falso de cultura cinéfila; 3) Desayuno con diamantes — encuentra las diferencias; 4) West Side
+  Story — ritmo fácil (sustituye a King Kong, descartado por delatar el destino).
+- La escena 2 mezcla preguntas de cine con preguntas personales de la pareja (las tiene que
+  dar Dani; no inventarlas).
+- Dificultad fácil: sin vidas, sin tiempo, sin game over.
+- Datos personales (nombre, fechas, mensaje) = constantes `CONFIG` al inicio del fichero;
+  pendientes de que Dani los dé.
+- Para arrancar la construcción falta el visto bueno de Dani + esos datos.
+- Se publicará además como artifact de claude.ai para tener enlace jugable en móvil.

@@ -515,7 +515,7 @@ const SCENES = [
 
 /* ============================================================
    FINAL — el productor suplica, limusina, alfombra roja, la película va a empezar,
-   interrumpe el móvil y el juego salta a casa (buscar el sobre con frío/caliente).
+   interrumpe el móvil y el juego salta a casa (buscar la copia de los rollos = el sobre).
    El juego nunca dice el destino: lo desvela el sobre.
    ============================================================ */
 const seg = t => (t - lineT0) / 1000;
@@ -571,11 +571,10 @@ function drawMovil(t, n = 1) {
 }
 function drawBusca(t) {
   R(0, 0, W, H, '#151433'); stars(t, 30);
-  const k = (Math.sin(t / 700) + 1) / 2, b = Math.round(Math.sin(t / 300) * 2);
-  R(48, 44 + b, 64, 64, '#8d8aa3'); R(52, 48 + b, 56, 56, '#55526e'); R(74, 70 + b, 12, 12, '#151433');     // lata del rollo
-  [[60, 56], [88, 56], [60, 84], [88, 84]].forEach(([x, y]) => R(x, y + b, 12, 12, '#151433')); T('?', 81, 72 + b, '#ffcf4a', 8, 'center');
-  R(132, 36, 14, 96, '#f4efe1'); R(135, 39, 8, 90, '#151433'); R(135, 39 + (1 - k) * 90, 8, k * 90, k > .5 ? '#e2536b' : '#3f7fd6'); R(128, 128, 22, 16, k > .5 ? '#e2536b' : '#3f7fd6');
-  T(k > .5 ? 'CALIENTE' : 'FRIO', 90, 150, k > .5 ? '#e2536b' : '#8fd3ff', 10, 'center');
+  const b = Math.round(Math.sin(t / 300) * 3);
+  R(50, 50 + b, 80, 80, '#8d8aa3'); R(55, 55 + b, 70, 70, '#55526e'); R(83, 83 + b, 14, 14, '#151433');     // lata del rollo
+  [[64, 64], [102, 64], [64, 102], [102, 102]].forEach(([x, y]) => R(x, y + b, 14, 14, '#151433')); T('?', 91, 86 + b, '#ffcf4a', 8, 'center');
+  for (let i = 0; i < 14; i++) if (((t / 250 | 0) + i) % 3 === 0) R(20 + (i * 37) % 140, 30 + (i * 53) % 120, 2, 2, '#ffcf4a');
 }
 function finalIntro() {
   music.play('final');
@@ -594,15 +593,15 @@ function finalIntro() {
     { who: hijos, t: 'Mamá, no te enfades.', draw: t => drawMovil(t, 1), on: sfx.tap },
     { who: hijos, t: 'Te dijimos que no podíamos ir, pero nos hemos colado en el estreno para verte.', draw: t => drawMovil(t, 2), on: sfx.tap },
     { who: hijos, t: 'Y la hemos liado: hemos perdido el último rollo. Sin él la película no tiene final.', draw: t => drawMovil(t, 3), on: sfx.tap },
-    { who: hijos, t: 'Creemos que está en tu casa. En la de verdad, no en la del juego.', draw: t => drawMovil(t, 4), on: sfx.tap },
-    { who: hijos, t: 'Levántate y búscalo. Nosotros te decimos frío o caliente.', draw: t => drawMovil(t, 5), on: sfx.tap, btn: 'Voy ▶' },
+    { who: hijos, t: 'Menos mal que tú siempre estás preparada y tienes una copia de los rollos en casa.', draw: t => drawMovil(t, 4), on: sfx.tap },
+    { who: hijos, t: 'Tienes que volver a casa a por ella. Levántate y búscala.', draw: t => drawMovil(t, 5), on: sfx.tap, btn: 'Voy ▶' },
   ], busca, drawPlato, 'EL ESTRENO');
 }
 function busca() {
   music.play('final'); sfx.win();
   setScreen({ title: 'CONTINUARÁ…', draw: drawBusca,
-    html: `<h1 id="fin">BUSCA EL ÚLTIMO ROLLO</h1>
-      <p>Está escondido en casa. Tus hijos te dicen frío o caliente.</p>
+    html: `<h1 id="fin">BUSCA LA COPIA</h1>
+      <p>Está en tu casa. En la de verdad, no en la del juego.</p>
       <button class="b" data-a="r">Volver al principio</button>`,
     acts: { r: titulo } });
 }

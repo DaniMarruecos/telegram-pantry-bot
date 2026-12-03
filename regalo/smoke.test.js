@@ -83,7 +83,7 @@ const shots = process.argv[2];
   // El juego no debe nombrar el destino.
   let texto = '', paso = 0;
   while (!await page.locator('#fin').count()) { texto += await page.locator('#panel').innerText(); await page.waitForTimeout(shots ? 1700 : 50); await shot('5' + String.fromCharCode(97 + paso++) + '-final'); await btn('▶'); }
-  for (const frag of ['gracias', 'estreno', 'limusina', 'vestido rojo', 'mensaje de tus hijos', 'frío o caliente']) if (!texto.toLowerCase().includes(frag)) throw new Error('falta en el final: ' + frag);
+  for (const frag of ['gracias', 'estreno', 'limusina', 'vestido rojo', 'mensaje de tus hijos', 'copia de los rollos', 'búscala']) if (!texto.toLowerCase().includes(frag)) throw new Error('falta en el final: ' + frag);
   await page.waitForTimeout(500); await shot('5z-busca');
   if (/nueva york|new york/i.test(await page.content())) throw new Error('el juego delata el destino');
   const pistas = await page.evaluate(() => { const m = window.__g.music; return ['estudio', 'patio', 'cine', 'joyeria', 'final'].every(n => { m.play(n); return m.cur && m.cur.mel.total > 0 && m.cur.mel.total % m.cur.bass.total === 0 && m.cur.mel.notes.every(x => x.f > 60 && x.f < 2200); }); });

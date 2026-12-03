@@ -168,15 +168,14 @@ Decisiones de Dani ya tomadas:
 - **Final (decidido por Dani, todo en escenas animadas):** el productor da las gracias con
   reverencias y le suplica de rodillas que vaya al estreno → limusina llega a la alfombra
   roja → La Tetona sale con vestido rojo entre flashes → la película va a empezar (cuenta
-  atrás) → vibra el móvil con "mensajes de tus hijos" → pantalla "Busca el último rollo".
-  Fuera del juego, ella busca el sobre real por casa y los hijos dicen frío/caliente.
+  atrás) → vibra el móvil con "mensajes de tus hijos" → pantalla "Busca la copia".
+  Mensajes (validados por Dani): los hijos se colaron en el estreno y perdieron el último
+  rollo; menos mal que ella guarda una copia en casa y tiene que ir a buscarla. Fuera del
+  juego, ella busca el sobre real por casa. **Sin frío/caliente** (Dani lo quitó).
   **El juego nunca nombra Nueva York** (el test lo comprueba); todo lo del viaje va en el sobre.
-  El texto de los mensajes (los hijos se colaron en el estreno y perdieron el último rollo)
-  es propuesta mía: a Dani su borrador no le convencía y **falta que valide este**.
 - **Nombre de la directora: "La Tetona"** (elegido por Dani; broma familiar).
 
 Pendiente (preguntado a Dani, sin respuesta aún):
 - Más preguntas personales (hay 4; la 4.ª con títulos y respuesta correcta por validar; Dani las va mandando de una en una).
-- Validar el texto de los mensajes del final.
 - Que Dani oiga la música y diga si vale.
 - Publicado como artifact privado de claude.ai; cada cambio hay que republicarlo.

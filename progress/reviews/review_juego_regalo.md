@@ -27,3 +27,5 @@ ancho con modo `compact`, sprite de la protagonista y pruebas de maquetación en
 móvil añadidas al test de humo (en verde). No cambia la lógica de las escenas.
 Segunda tanda sin re-revisar: escena 1 pasa a ser un juego de parejas, protagonista de perfil
 con entrada animada, música de fondo original. Test de humo actualizado y en verde.
+Tercera tanda sin re-revisar: final sustituido por preestreno + mensajes de los hijos + sobre
+real (se elimina adivinar la ciudad y la tarjeta de embarque). Test de humo actualizado y en verde.

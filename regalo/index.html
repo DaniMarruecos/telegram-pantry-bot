@@ -69,10 +69,8 @@
    CONFIG — lo único que hay que tocar para personalizar el juego
    ============================================================ */
 const CONFIG = {
-  nombre: '',                 // nombre de la directora (vacío = "la Directora")
-  fechas: '',                 // p. ej. "12 – 18 de marzo" (vacío = no se muestra)
-  mensajeFinal: 'Nos vamos a Nueva York.',
-  firma: '',                  // p. ej. "Inma y Daniel"
+  nombre: 'La Tetona',        // nombre de la directora
+  escondite: 'debajo del cojín del sofá',   // dónde está escondido el sobre de verdad (completa "mira …")
   preguntasPersonales: [
     { q: 'Después de dos horas para ponernos de acuerdo, empezamos a ver una película. ¿Qué es lo más probable que pase?',
       opts: ['Mamá se levanta a hacerse un té a los 5 minutos',
@@ -90,6 +88,7 @@ const CONFIG = {
   ],
 };
 const DIRECTORA = CONFIG.nombre || 'la Directora';
+const sinTildes = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();   // la fuente del canvas no tiene tildes
 
 /* ---------- utilidades ---------- */
 const $ = s => document.querySelector(s);
@@ -281,7 +280,7 @@ function drawEntrada(t) {
   }
   if (k >= 1) {
     for (let i = 0; i < 30; i++) R((i * 47 + e * 9 * (1 + i % 3)) % W, (i * 31 + e * 34 * (1 + i % 2)) % 150, 2, 2, ['#ffcf4a', '#e2536b', '#6fd08c', '#8fd3ff', '#fff'][i % 5]);
-    R(0, 4, W, 18, (e * 3 | 0) % 2 ? '#ffcf4a' : '#fff6c9'); T('LA DIRECTORA', 90, 9, '#1b1930', 8, 'center');
+    R(0, 4, W, 18, (e * 3 | 0) % 2 ? '#ffcf4a' : '#fff6c9'); T(sinTildes(DIRECTORA), 90, 9, '#1b1930', 8, 'center');
   }
 }
 function titulo() {
@@ -498,56 +497,47 @@ const SCENES = [
 ];
 
 /* ============================================================
-   FINAL (PROVISIONAL — pendiente de decidir con la familia)
+   FINAL — preestreno, mensaje de los hijos y salto al sobre de verdad.
+   El juego nunca dice el destino: lo desvela el sobre.
    ============================================================ */
-const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '');
-const esNY = s => { const n = norm(s); return ['ny', 'nyc'].includes(n) || /nuevayor|newyor|granmanzana|bigapple|manhattan/.test(n); };
-window.__g.esNY = esNY;
-const PISTAS = [
-  'Las cuatro escenas son de cuatro películas: «La ventana indiscreta», «Annie Hall», «Desayuno con diamantes» y «West Side Story». ¿En qué ciudad pasan?',
-  'La llaman la ciudad que nunca duerme.',
-  'Tiene taxis amarillos y la Estatua de la Libertad.',
-];
 function drawEstreno(t) { drawSala(t, 0); R(24, 18, 132, 76, '#111'); T('RODADA', 90, 34, '#fff', 8, 'center'); T('EN...', 90, 48, '#fff', 8, 'center'); T('???', 90, 70, '#ffcf4a', 12, 'center'); }
-function drawSkyline(t) {
+function drawMovil(t, n = 1) {
+  drawEstreno(t); R(0, 0, W, H, 'rgba(5,4,12,.72)');
+  const dx = (t / 60 | 0) % 2 ? 2 : -2;
+  R(56 + dx, 30, 68, 124, '#2b2540'); R(60 + dx, 38, 60, 104, '#e9e4d0'); R(84 + dx, 146, 12, 4, '#55526e');
+  for (let i = 0; i < n; i++) { R(64 + dx, 44 + i * 22, 44, 16, '#6fd08c'); R(68 + dx, 49 + i * 22, 30, 2, '#1b1930'); R(68 + dx, 54 + i * 22, 20, 2, '#1b1930'); }
+  [[46, 60], [132, 60], [44, 100], [134, 100]].forEach(([x, y], i) => { if ((t / 120 | 0) % 2 === i % 2) R(x, y, 4, 2, '#ffcf4a'); });
+}
+function drawSobre(t) {
   R(0, 0, W, H, '#151433'); stars(t, 30);
-  for (let i = 0; i < 5; i++) { const ph = ((t / 1400) + i * .37) % 1, cx = 25 + (i * 67) % 140, cy = 28 + (i * 31) % 40, c = ['#e2536b', '#ffcf4a', '#6fd08c', '#8fd3ff', '#ff9fb0'][i]; for (let a = 0; a < 10; a++) { const r = ph * 22; R(cx + Math.cos(a * .628) * r, cy + Math.sin(a * .628) * r, 2, 2, ph < .85 ? c : '#151433'); } }
-  const hs = [50, 72, 44, 96, 60, 84, 40, 66, 52, 78, 46];
-  hs.forEach((h, i) => { const x = i * 17 - 2; R(x, H - 30 - h, 15, h + 30, '#0a0920'); for (let y = H - 26 - h; y < H - 34; y += 6) for (let k = 0; k < 3; k++) if ((i * 7 + y + k * 3) % 4) R(x + 2 + k * 4, y, 2, 3, '#ffe9a0'); });
-  R(49, H - 30 - 96 - 14, 3, 14, '#0a0920'); R(46, H - 30 - 96 - 4, 9, 4, '#0a0920');      // aguja
-  R(0, H - 30, W, 30, '#0d1b3a'); for (let i = 0; i < 12; i++) R((i * 31 + (t / 200 | 0) * 3) % W, H - 26 + (i % 4) * 6, 8, 1, '#3f7fd6');
+  const b = Math.round(Math.sin(t / 300) * 3);
+  R(40, 62 + b, 100, 66, '#f4efe1'); R(40, 62 + b, 100, 3, '#d8cfc0');
+  ctx.fillStyle = '#e4dcc8'; ctx.beginPath(); ctx.moveTo(40, 62 + b); ctx.lineTo(90, 100 + b); ctx.lineTo(140, 62 + b); ctx.fill();
+  R(82, 92 + b, 16, 16, '#e2536b'); T('?', 90, 96 + b, '#fff', 8, 'center');
+  for (let i = 0; i < 14; i++) if (((t / 250 | 0) + i) % 3 === 0) R(24 + (i * 37) % 132, 40 + (i * 53) % 110, 2, 2, '#ffcf4a');
 }
 function finalIntro() {
   music.play('final');
+  const bzz = () => { music.play(null); [0, .25, .7, .95].forEach(w => beep(90, .18, 'sawtooth', .07, w)); };
+  const hijos = '📱 Mensaje de tus hijos';
   talk([
-    { who: 'El productor', t: '¡Las cuatro! ¡Película salvada! Sabía que usted lo arreglaba.', draw: drawPlato },
-    { t: 'Noche de estreno. El cine está lleno. Termina la película y salen los créditos.', draw: t => drawSala(t, 0) },
-    { t: `«Dirigida por <b>${DIRECTORA}</b>». Todo el mundo aplaude. Y sale el último cartel:`, draw: drawEstreno, btn: 'Ver ▶' },
-  ], adivina, drawPlato, 'EL ESTRENO');
+    { who: 'El productor', t: '¡Las cuatro! ¡Película salvada! Esto va a ser un éxito.', draw: drawPlato },
+    { who: 'El productor', t: 'Está usted invitada al preestreno. En primera fila.', draw: drawPlato },
+    { t: 'Noche de preestreno. El cine está lleno. Se apagan las luces.', draw: t => drawSala(t, 0) },
+    { t: `Termina la película y todo el mundo aplaude. Salen los créditos: «Dirigida por <b>${DIRECTORA}</b>».`, draw: t => drawSala(t, 0) },
+    { t: 'Y sale el último cartel: «Rodada en…». Pero no se lee dónde.', draw: drawEstreno },
+    { t: 'Bzzz. Bzzz. Le vibra el móvil.', draw: t => drawMovil(t, 0), on: bzz },
+    { who: hijos, t: 'Mamá.', draw: t => drawMovil(t, 1), on: sfx.tap },
+    { who: hijos, t: 'Mamá, ¿quieres saber dónde está rodada la película?', draw: t => drawMovil(t, 2), on: sfx.tap },
+    { who: hijos, t: 'Pues en el cine no lo vas a ver.', draw: t => drawMovil(t, 3), on: sfx.tap },
+    { who: hijos, t: `Levántate y mira <b>${CONFIG.escondite}</b>.`, draw: t => drawMovil(t, 4), on: sfx.tap, btn: 'Voy ▶' },
+  ], sobre, drawPlato, 'EL PREESTRENO');
 }
-function adivina() {
-  let np = 0, msg = '', val = '';
-  const show = () => { setScreen({ title: 'EL ESTRENO', compact: 'top', draw: drawEstreno,
-    html: `<p>«Rodada en… <b>???</b>». Has rodado las cuatro escenas. ¿En qué ciudad pasan?</p>
-      <input class="txt" id="resp" autocomplete="off" autocapitalize="characters" placeholder="Escribe la ciudad">
-      ${msg ? `<p style="color:var(--red);margin-top:8px">${msg}</p>` : ''}
-      <button class="b go" data-a="ok">Comprobar</button>
-      ${PISTAS.slice(0, np).map(p => `<p class="small" style="margin-top:10px">💡 ${p}</p>`).join('')}
-      ${np < PISTAS.length ? '<button class="b" data-a="h">💡 Pista</button>' : '<button class="b" data-a="r">Ver la respuesta</button>'}`,
-    acts: { r: premio, ok: () => { const v = val = $('#resp').value; if (esNY(v)) return premio(); sfx.no(); msg = v.trim() ? 'No es esa. Piensa en las cuatro escenas.' : 'Escribe una ciudad.'; show(); },
-            h: () => { val = $('#resp').value; np++; msg = ''; sfx.tap(); show(); } } });
-    const inp = $('#resp'); inp.value = val; inp.addEventListener('keydown', e => { if (e.key === 'Enter') acts.ok(); }); };
-  show();
-}
-function premio() {
-  sfx.win(); setTimeout(sfx.win, 700);
-  setScreen({ title: '¡NUEVA YORK!', draw: drawSkyline,
-    html: `<h1>¡NUEVA YORK!</h1>
-      <div class="ticket"><h3>✈ TARJETA DE EMBARQUE</h3>
-        <div>Pasajera: <b>${CONFIG.nombre || 'La Directora'}</b></div>
-        <div class="dest">→ NUEVA YORK</div>
-        ${CONFIG.fechas ? `<div>Fechas: <b>${CONFIG.fechas}</b></div>` : ''}</div>
-      <p>${CONFIG.mensajeFinal}</p>${CONFIG.firma ? `<p class="small">— ${CONFIG.firma}</p>` : ''}
+function sobre() {
+  music.play('final'); sfx.win();
+  setScreen({ title: 'CONTINUARÁ…', draw: drawSobre,
+    html: `<h1 id="fin">MIRA ${CONFIG.escondite.toUpperCase()}</h1>
+      <p>El final de esta película no está en la pantalla.</p>
       <button class="b" data-a="r">Volver al principio</button>`,
     acts: { r: titulo } });
 }

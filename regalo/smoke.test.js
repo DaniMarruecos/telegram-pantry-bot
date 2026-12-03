@@ -75,22 +75,17 @@ const shots = process.argv[2];
   await btn('Plató 4'); await skip();
   await page.waitForTimeout(2500); await shot('40-callejon');
   await page.evaluate(() => new Promise(res => { const iv = setInterval(() => { const g = window.__g; if (g.rit.fin) { clearInterval(iv); res(); } else if (g.rit.due()) document.querySelector('[data-a="s"]').click(); }, 40); }));
-  await page.waitForTimeout(800); await skip();
+  await page.waitForTimeout(800); await btn('▶'); await btn('▶');   // comentario del productor + rollo; lo siguiente ya es el final
   if (await reels() !== '1111') throw new Error('escena 4 no da rollo');
 
-  // Final
-  await skip(); await shot('50-estreno');
-  await page.fill('#resp', 'París'); await btn('Comprobar');
-  if (await page.locator('.ticket').count()) throw new Error('acepta una ciudad incorrecta');
-  await page.fill('#resp', 'Roma'); await btn('pista');
-  if (await page.inputValue('#resp') !== 'Roma') throw new Error('pedir pista borra lo escrito');
-  await btn('pista'); await btn('pista');
-  if (!await page.locator('#panel button', { hasText: 'Ver la respuesta' }).count()) throw new Error('sin salida tras las 3 pistas');
-  await page.fill('#resp', 'nueva york'); await btn('Comprobar');
-  if (!(await page.locator('.ticket').innerText()).includes('NUEVA YORK')) throw new Error('no aparecen los billetes');
-  await page.waitForTimeout(600); await shot('51-premio');
-  const ny = await page.evaluate(() => ['Nueva York', 'NEW YORK', 'ny', 'N.Y.', 'Nueva-York', 'nyc', 'Nueva York, EEUU', 'la Gran Manzana'].every(window.__g.esNY) && !['Boston', '', 'York'].some(window.__g.esNY));
-  if (!ny) throw new Error('validación de la ciudad incorrecta');
+  // Final: preestreno, mensajes de los hijos y pantalla del sobre. El juego no debe nombrar el destino.
+  let texto = '';
+  while (!await page.locator('#fin').count()) { texto += await page.locator('#panel').innerText(); await btn('▶'); }
+  if (!/preestreno/i.test(texto) || !/mensaje de tus hijos/i.test(texto)) throw new Error('falta parte del final');
+  await page.waitForTimeout(500); await shot('51-sobre');
+  const esc = await page.evaluate(() => CONFIG.escondite.toUpperCase());
+  if (!(await page.locator('#fin').innerText()).includes(esc)) throw new Error('el final no dice dónde mirar');
+  if (/nueva york|new york/i.test(await page.content())) throw new Error('el juego delata el destino');
   const pistas = await page.evaluate(() => { const m = window.__g.music; return ['estudio', 'patio', 'cine', 'joyeria', 'final'].every(n => { m.play(n); return m.cur && m.cur.mel.total > 0 && m.cur.mel.total % m.cur.bass.total === 0 && m.cur.mel.notes.every(x => x.f > 60 && x.f < 2200); }); });
   if (!pistas) throw new Error('alguna pista de música está mal escrita');
   if (errors.length) throw new Error('errores JS: ' + errors.join(' | '));

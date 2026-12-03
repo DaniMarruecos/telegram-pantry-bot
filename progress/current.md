@@ -165,14 +165,15 @@ Decisiones de Dani ya tomadas:
 - **Música de fondo:** Dani pidió las BSO reales de las películas. No se pueden usar (derechos
   de autor), así que hay melodías originales de 8 bits por escena (`TRACKS`), escritas sin
   poder oírlas: pendiente de que Dani diga si suenan bien.
-- **Final:** Dani quiere que el productor prevea un éxito y la invite al preestreno, y que el
-  destino se desvele con más intriga, por narrativa y sin ser evidente. Se le han dado
-  opciones (limusina que va al aeropuerto + panel de salidas; invitación para rascar; cartel
-  de la película por piezas; mensaje de los hijos que lleva a un sobre real). **Sin decidir.**
+- **Final (decidido por Dani):** el productor dice que será un éxito y la invita al
+  preestreno; en el cine sale «Rodada en… ???», le vibra el móvil y varios "mensajes de tus
+  hijos" la mandan a mirar un escondite real (`CONFIG.escondite`), donde estará el sobre con
+  los billetes. **El juego nunca nombra Nueva York** (el test lo comprueba); fechas, mensaje y
+  firma van en el sobre, no en el juego.
+- **Nombre de la directora: "La Tetona"** (elegido por Dani; broma familiar).
 
 Pendiente (preguntado a Dani, sin respuesta aún):
-- **El final es PROVISIONAL** (estreno → créditos "Rodada en… ???" → escribe la ciudad →
-  tarjeta de embarque). Dani dijo que no lo tienen claro.
-- Nombre de la madre, fechas, mensaje final y firma (`CONFIG` está con valores neutros).
-- Más preguntas personales (hay 2; Dani dará más).
+- Más preguntas personales (hay 2; Dani dijo que las manda).
+- Dónde esconderán el sobre (`CONFIG.escondite` está con "debajo del cojín del sofá" de relleno).
+- Que Dani oiga la música y diga si vale.
 - Publicado como artifact privado de claude.ai; cada cambio hay que republicarlo.

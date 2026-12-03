@@ -31,3 +31,5 @@ Tercera tanda sin re-revisar: final sustituido por preestreno + mensajes de los 
 real (se elimina adivinar la ciudad y la tarjeta de embarque). Test de humo actualizado y en verde.
 Cuarta tanda sin re-revisar: preguntas personales 3 y 4; final rehecho en escenas animadas
 (súplica, limusina, alfombra roja, cuenta atrás, móvil, "busca el último rollo"). Test en verde.
+Quinta tanda sin re-revisar: final cambiado a la noche de los Óscar con apagón; imagen para el
+marco digital (marco.html, hacer-marco.js, marco.png). Test en verde.

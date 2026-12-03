@@ -139,6 +139,7 @@ para móvil. **No toca `src/` ni el bot.** Todo vive en `regalo/`:
 - `regalo/index.html` — el juego entero (un fichero, sin build; pixel art dibujado por código
   en un canvas 180×180, textos y botones en HTML). Personalización en el objeto `CONFIG` del
   principio (nombre, fechas, mensaje final, firma, preguntas personales).
+- `regalo/marco.html` + `regalo/hacer-marco.js` → `regalo/marco.png`: imagen final para el marco digital.
 - `regalo/smoke.test.js` — juega la partida completa en un iPhone emulado
   (`node regalo/smoke.test.js [carpeta_capturas]`; necesita Playwright, que el contenedor
   cloud trae; no forma parte de pytest).
@@ -165,14 +166,15 @@ Decisiones de Dani ya tomadas:
 - **Música de fondo:** Dani pidió las BSO reales de las películas. No se pueden usar (derechos
   de autor), así que hay melodías originales de 8 bits por escena (`TRACKS`), escritas sin
   poder oírlas: pendiente de que Dani diga si suenan bien.
-- **Final (decidido por Dani, todo en escenas animadas):** el productor da las gracias con
-  reverencias y le suplica de rodillas que vaya al estreno → limusina llega a la alfombra
-  roja → La Tetona sale con vestido rojo entre flashes → la película va a empezar (cuenta
-  atrás) → vibra el móvil con "mensajes de tus hijos" → pantalla "Busca la copia".
-  Mensajes (validados por Dani): los hijos se colaron en el estreno y perdieron el último
-  rollo; menos mal que ella guarda una copia en casa y tiene que ir a buscarla. Fuera del
-  juego, ella busca el sobre real por casa. **Sin frío/caliente** (Dani lo quitó).
-  **El juego nunca nombra Nueva York** (el test lo comprueba); todo lo del viaje va en el sobre.
+- **Final (última decisión de Dani, todo en escenas animadas):** gracias y reverencias del
+  productor → la película es un éxito y la nominan al Óscar → súplica para que vaya a la
+  gala → limusina y alfombra roja con vestido rojo → gala: «Y el Óscar a la mejor directora
+  es para…» → **apagón** (pantalla en negro, fin del juego). Versiones descartadas: adivinar
+  la ciudad, sobre escondido, mensajes de los hijos, frío/caliente.
+- **El regalo se desvela fuera del juego:** tras el apagón, la familia manda a un marco
+  digital la imagen `regalo/marco.png` (1920×1080: estatuilla + "LA TETONA" + billetes a
+  Nueva York). Se regenera con `node regalo/hacer-marco.js ["fechas"]` desde `marco.html`.
+  **El juego nunca nombra Nueva York** (el test lo comprueba).
 - **Nombre de la directora: "La Tetona"** (elegido por Dani; broma familiar).
 
 Pendiente (preguntado a Dani, sin respuesta aún):

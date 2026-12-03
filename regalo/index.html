@@ -25,6 +25,9 @@
   #stage{display:flex;justify-content:center;background:#000}
   #stage.compact canvas{width:min(100vw,520px);height:min(52vw,270px);aspect-ratio:auto;object-fit:cover;object-position:50% 100%}
   #stage.top canvas{object-position:50% 0}
+  body.apagon, body.apagon #panel, body.apagon #stage{background:#000;border-color:#000}
+  body.apagon #hud{visibility:hidden}
+  body.apagon button.b{background:#000;border-color:#1a1a1a;color:#3a3a3a;text-align:center;margin-top:40px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
   canvas{width:min(100vw,520px,calc(100dvh - 245px));height:auto;aspect-ratio:1;image-rendering:pixelated;
     image-rendering:crisp-edges;display:block}
@@ -119,7 +122,7 @@ function T(s, x, y, c = '#fff', size = 8, align = 'left') {
   ctx.textBaseline = 'top'; ctx.fillText(s, Math.round(x), Math.round(y));
 }
 function panel(html) { panelEl.innerHTML = html; panelEl.scrollTop = 0; }
-function setScreen(o) { $('#stage').classList.toggle('compact', !!o.compact); $('#stage').classList.toggle('top', o.compact === 'top'); if (o.music !== undefined) music.play(o.music); drawFn = o.draw || (() => {}); tapFn = o.tap || null; acts = o.acts || {}; if (o.html != null) panel(o.html); $('#hudT').textContent = o.title || 'SALVAR LA PELÍCULA'; hud(); }
+function setScreen(o) { document.body.classList.toggle('apagon', !!o.apagon); $('#stage').classList.toggle('compact', !!o.compact); $('#stage').classList.toggle('top', o.compact === 'top'); if (o.music !== undefined) music.play(o.music); drawFn = o.draw || (() => {}); tapFn = o.tap || null; acts = o.acts || {}; if (o.html != null) panel(o.html); $('#hudT').textContent = o.title || 'SALVAR LA PELÍCULA'; hud(); }
 function hud() { $('#reels').textContent = G.reels.map(r => r ? '●' : '○').join(''); }
 panelEl.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
@@ -514,9 +517,9 @@ const SCENES = [
 ];
 
 /* ============================================================
-   FINAL — el productor suplica, limusina, alfombra roja, la película va a empezar,
-   interrumpe el móvil y el juego salta a casa (buscar la copia de los rollos = el sobre).
-   El juego nunca dice el destino: lo desvela el sobre.
+   FINAL — éxito, nominación al Óscar, limusina, alfombra roja, gala… y justo cuando van a
+   decir el nombre se apagan las luces. El regalo se desvela fuera del juego (imagen de los
+   billetes en un marco digital: regalo/marco.png). El juego nunca dice el destino.
    ============================================================ */
 const seg = t => (t - lineT0) / 1000;
 function drawGracias(t, rodillas) {
@@ -536,7 +539,7 @@ function drawGracias(t, rodillas) {
 }
 function drawCalle(t, flashes) {
   R(0, 0, W, H, '#151433'); stars(t, 20);
-  bricks(0, 24, W, 110, '#4a3f5e', '#3b324c'); R(40, 30, 100, 24, '#e9e4d0'); T('GRAN ESTRENO', 90, 38, '#c8424f', 7, 'center');
+  bricks(0, 24, W, 110, '#4a3f5e', '#3b324c'); R(40, 30, 100, 24, '#e9e4d0'); T('LOS OSCAR', 90, 38, '#c8424f', 8, 'center');
   for (let i = 0; i < 12; i++) R(42 + i * 8.4, 26, 4, 3, ((t / 250 | 0) + i) % 2 ? '#ffcf4a' : '#a8781a');
   R(72, 74, 36, 60, '#1b1930'); R(76, 78, 28, 56, '#fff6c9');                                 // puerta
   R(0, 134, W, 14, '#6b6880'); R(0, 148, W, 32, '#2b2a38'); for (let x = 6; x < W; x += 28) R(x, 163, 14, 2, '#8d8aa3');
@@ -556,52 +559,50 @@ function drawAlfombra(t) {
   personSide(84, 150 + k * 28, CAST.gala, 1.6 + k * 2.2, 1);
   for (let i = 0; i < 26; i++) { const q = (t / 80 | 0) * 13 + i * 29; if (q % 3 === 0) { const x = (q * 37) % W, y = (q * 53) % 150; R(x, y, 3, 3, '#fff'); R(x - 2, y + 1, 7, 1, '#fff'); R(x + 1, y - 2, 1, 7, '#fff'); } }
 }
-function drawEmpieza(t) {
-  const e = seg(t), n = 3 - Math.min(2, e / 1.1 | 0);
-  drawSala(t, 0); R(24, 18, 132, 76, '#c9c4b0'); R(89, 18, 2, 76, '#8d8a7a'); R(24, 55, 132, 2, '#8d8a7a');
-  ctx.strokeStyle = '#3a3a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(90, 56, 26, 0, 7); ctx.stroke();
-  T(String(n), 91, 46, '#222', 20, 'center'); R(0, 0, W, H, `rgba(5,4,12,${Math.min(.45, e * .15)})`);
+function drawOscar(x, y, s = 1) {                       // estatuilla dorada; (x, y) = esquina superior izquierda
+  const g = '#ffcf4a', l = '#fff0a8', d = '#b8860b', P = (a, b, w, h, c) => R(x + a * s, y + b * s, w * s, h * s, c);
+  P(9, 0, 6, 7, g); P(10, 7, 4, 2, g); P(5, 9, 14, 4, g); P(7, 13, 10, 16, g); P(8, 29, 8, 8, g); P(9, 37, 6, 20, g); P(8, 57, 8, 2, g);
+  P(11, 13, 2, 30, d); P(9, 17, 6, 2, d); P(11, 37, 1, 20, d); P(15, 9, 4, 4, d); P(15, 13, 2, 16, d);
+  P(9, 0, 2, 7, l); P(5, 9, 3, 4, l); P(7, 13, 2, 16, l); P(9, 37, 1, 20, l);
+  P(4, 59, 16, 5, g); P(4, 59, 16, 1, l); P(2, 64, 20, 9, '#1a1a1a'); P(2, 67, 20, 2, g);
 }
-function drawMovil(t, n = 1) {
-  drawSala(t, 0); R(24, 18, 132, 76, '#c9c4b0'); T('1', 91, 46, '#222', 20, 'center'); R(0, 0, W, H, 'rgba(5,4,12,.75)');
-  const dx = (t / 60 | 0) % 2 ? 2 : -2;
-  R(52 + dx, 22, 76, 140, '#2b2540'); R(56 + dx, 30, 68, 120, '#e9e4d0'); R(84 + dx, 154, 12, 4, '#55526e');
-  for (let i = 0; i < n; i++) { R(60 + dx, 34 + i * 23, 50, 18, '#6fd08c'); R(64 + dx, 39 + i * 23, 36, 2, '#1b1930'); R(64 + dx, 45 + i * 23, 24, 2, '#1b1930'); }
-  [[40, 60], [136, 60], [38, 100], [138, 100]].forEach(([x, y], i) => { if ((t / 120 | 0) % 2 === i % 2) R(x, y, 4, 2, '#ffcf4a'); });
+function drawPeriodico(t) {
+  R(0, 0, W, H, '#2b2540'); const b = Math.min(1, seg(t) / .5);
+  ctx.save(); ctx.translate(90, 90); ctx.rotate((1 - b) * 3); ctx.scale(b, b); ctx.translate(-90, -90);
+  R(22, 22, 136, 136, '#e9e4d0'); R(22, 22, 136, 14, '#1b1930'); T('EL DIARIO DEL CINE', 90, 26, '#e9e4d0', 5, 'center');
+  T('EXITO TOTAL', 90, 46, '#1b1930', 10, 'center'); for (let i = 0; i < 5; i++) T('*', 56 + i * 17, 62, '#c8424f', 12, 'center');
+  R(30, 84, 52, 44, '#8d8aa3'); drawOscar(48, 88, .5); for (let i = 0; i < 6; i++) R(90, 86 + i * 7, 58 - (i % 3) * 10, 3, '#8d8aa3');
+  T('NOMINADA AL OSCAR', 90, 138, '#c8424f', 6, 'center'); ctx.restore();
 }
-function drawBusca(t) {
-  R(0, 0, W, H, '#151433'); stars(t, 30);
-  const b = Math.round(Math.sin(t / 300) * 3);
-  R(50, 50 + b, 80, 80, '#8d8aa3'); R(55, 55 + b, 70, 70, '#55526e'); R(83, 83 + b, 14, 14, '#151433');     // lata del rollo
-  [[64, 64], [102, 64], [64, 102], [102, 102]].forEach(([x, y]) => R(x, y + b, 14, 14, '#151433')); T('?', 91, 86 + b, '#ffcf4a', 8, 'center');
-  for (let i = 0; i < 14; i++) if (((t / 250 | 0) + i) % 3 === 0) R(20 + (i * 37) % 140, 30 + (i * 53) % 120, 2, 2, '#ffcf4a');
+function drawGala(t, redoble) {
+  R(0, 0, W, H, '#1a0d14'); R(18, 10, 144, 100, '#3a2a4a');
+  for (let i = 0; i < 6; i++) { R(i * 6, 0, 5, 118 - i * 3, i % 2 ? '#8a1f2f' : '#a02c3f'); R(W - 5 - i * 6, 0, 5, 118 - i * 3, i % 2 ? '#8a1f2f' : '#a02c3f'); }
+  R(0, 0, W, 12, '#8a1f2f'); R(0, 110, W, 16, '#6a4a32'); R(0, 110, W, 2, '#8a6a4a');
+  drawOscar(112, 36, 1); ctx.fillStyle = 'rgba(255,240,170,.12)'; ctx.beginPath(); ctx.moveTo(70, 0); ctx.lineTo(52, 112); ctx.lineTo(100, 112); ctx.fill();
+  person(72, 110, { skin: '#e8b48c', hair: '#222', style: 'corto', shirt: '#111', pants: '#111', tie: '#e2536b' }, 2, redoble && (t / 200 | 0) % 2 ? 'up' : '');
+  R(78, 84, 22, 26, '#4a3222'); R(76, 82, 26, 4, '#6a4a32'); R(84, 74, 10, 7, '#f4efe1'); R(88, 76, 2, 3, '#e2536b');
+  R(0, 126, W, 54, '#0d0c18'); for (let r = 0; r < 3; r++) for (let i = 0; i < 10; i++) { const x = 2 + i * 18 + (r % 2) * 9, y = 132 + r * 16; R(x, y + 6, 13, 12, '#1a1626'); R(x + 3, y, 7, 7, '#1a1626'); }
+  if (redoble) for (let i = 0; i < 3; i++) if (((t / 160 | 0) + i) % 3 === 0) T('...', 74 + i * 12, 54, '#ffcf4a', 8, 'center');
 }
 function finalIntro() {
   music.play('final');
-  const bzz = () => { music.play(null); [0, .25, .7, .95].forEach(w => beep(90, .18, 'sawtooth', .07, w)); };
   const fotos = () => { for (let i = 0; i < 18; i++) beep(1500 + (i % 4) * 300, .02, 'square', .03, i * .14); };
-  const cuenta = () => { music.play(null); [0, 1.1, 2.2].forEach(w => beep(880, .12, 'square', .05, w)); };
-  const hijos = '📱 Mensaje de tus hijos';
+  const redoble = () => { music.play(null); for (let i = 0; i < 60; i++) beep(120, .03, 'square', .04 + i * .0008, i * .05); };
   talk([
     { who: 'El productor', t: '¡Las cuatro! ¡Película salvada!', draw: drawPlato },
     { who: 'El productor', t: '¡Gracias! ¡Gracias! ¡Un millón de gracias! ¡Mil millones de gracias!', draw: t => drawGracias(t, 0) },
-    { who: 'El productor', t: 'Se lo suplico: venga al estreno. Sin usted no es lo mismo. Por favor. Por favor.', draw: t => drawGracias(t, 1) },
-    { t: 'Día del estreno. Una limusina para delante de la alfombra roja.', draw: drawLlegada, on: () => beep(70, 2.4, 'sawtooth', .03) },
+    { t: 'La película se estrena y es un éxito. Tanto, que la nominan al Óscar.', draw: drawPeriodico, on: sfx.win },
+    { who: 'El productor', t: 'Tiene que venir a la gala. Sin usted no es lo mismo. Se lo suplico. Por favor.', draw: t => drawGracias(t, 1) },
+    { t: 'Noche de los Óscar. Una limusina para delante de la alfombra roja.', draw: drawLlegada, on: () => beep(70, 2.4, 'sawtooth', .03) },
     { t: `Se abre la puerta y sale <b>${DIRECTORA}</b>, con un vestido rojo impresionante. Miles de focos.`, draw: drawAlfombra, on: fotos },
-    { t: 'Dentro, se apagan las luces. La película va a empezar…', draw: drawEmpieza, on: cuenta },
-    { t: 'Bzzz. Bzzz. Le vibra el móvil.', draw: t => drawMovil(t, 0), on: bzz },
-    { who: hijos, t: 'Mamá, no te enfades.', draw: t => drawMovil(t, 1), on: sfx.tap },
-    { who: hijos, t: 'Te dijimos que no podíamos ir, pero nos hemos colado en el estreno para verte.', draw: t => drawMovil(t, 2), on: sfx.tap },
-    { who: hijos, t: 'Y la hemos liado: hemos perdido el último rollo. Sin él la película no tiene final.', draw: t => drawMovil(t, 3), on: sfx.tap },
-    { who: hijos, t: 'Menos mal que tú siempre estás preparada y tienes una copia de los rollos en casa.', draw: t => drawMovil(t, 4), on: sfx.tap },
-    { who: hijos, t: 'Tienes que volver a casa a por ella. Levántate y búscala.', draw: t => drawMovil(t, 5), on: sfx.tap, btn: 'Voy ▶' },
-  ], busca, drawPlato, 'EL ESTRENO');
+    { t: 'Dentro, el teatro está lleno. El presentador sale con el sobre.', draw: t => drawGala(t, 0) },
+    { who: 'El presentador', t: 'Y el Óscar a la mejor directora es para…', draw: t => drawGala(t, 1), on: redoble },
+  ], apagon, drawPlato, 'LOS ÓSCAR');
 }
-function busca() {
-  music.play('final'); sfx.win();
-  setScreen({ title: 'CONTINUARÁ…', draw: drawBusca,
-    html: `<h1 id="fin">BUSCA LA COPIA</h1>
-      <p>Está en tu casa. En la de verdad, no en la del juego.</p>
+function apagon() {
+  music.play(null); beep(60, .5, 'sawtooth', .08);
+  setScreen({ apagon: 1, title: '', draw: () => R(0, 0, W, H, '#000'),
+    html: `<p id="fin" style="color:#555;text-align:center;margin-top:30px">Se han apagado las luces…</p>
       <button class="b" data-a="r">Volver al principio</button>`,
     acts: { r: titulo } });
 }

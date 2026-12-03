@@ -79,12 +79,13 @@ const shots = process.argv[2];
   await page.waitForTimeout(800); await btn('▶'); await btn('▶');   // comentario del productor + rollo; lo siguiente ya es el final
   if (await reels() !== '1111') throw new Error('escena 4 no da rollo');
 
-  // Final animado: súplica del productor, limusina, alfombra roja, móvil y salto a buscar en casa.
-  // El juego no debe nombrar el destino.
+  // Final animado: gracias, nominación, limusina, alfombra roja, gala y apagón.
+  // El juego no debe nombrar el destino (lo desvela la imagen del marco digital).
   let texto = '', paso = 0;
   while (!await page.locator('#fin').count()) { texto += await page.locator('#panel').innerText(); await page.waitForTimeout(shots ? 1700 : 50); await shot('5' + String.fromCharCode(97 + paso++) + '-final'); await btn('▶'); }
-  for (const frag of ['gracias', 'estreno', 'limusina', 'vestido rojo', 'mensaje de tus hijos', 'copia de los rollos', 'búscala']) if (!texto.toLowerCase().includes(frag)) throw new Error('falta en el final: ' + frag);
-  await page.waitForTimeout(500); await shot('5z-busca');
+  for (const frag of ['gracias', 'nominan al óscar', 'limusina', 'vestido rojo', 'es para…']) if (!texto.toLowerCase().includes(frag)) throw new Error('falta en el final: ' + frag);
+  await page.waitForTimeout(300); await shot('5z-apagon');
+  if (!(await page.locator('#fin').innerText()).includes('apagado')) throw new Error('falta el apagón');
   if (/nueva york|new york/i.test(await page.content())) throw new Error('el juego delata el destino');
   const pistas = await page.evaluate(() => { const m = window.__g.music; return ['estudio', 'patio', 'cine', 'joyeria', 'final'].every(n => { m.play(n); return m.cur && m.cur.mel.total > 0 && m.cur.mel.total % m.cur.bass.total === 0 && m.cur.mel.notes.every(x => x.f > 60 && x.f < 2200); }); });
   if (!pistas) throw new Error('alguna pista de música está mal escrita');

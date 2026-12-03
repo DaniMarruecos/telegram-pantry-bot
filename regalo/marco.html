@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Imagen para el marco digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=VT323&display=swap" rel="stylesheet">
+<style>
+  /* Imagen de 1920×1080 para el marco digital. Fechas opcionales: marco.html?fechas=12-18 de marzo */
+  html,body{margin:0;background:#000}
+  #m{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:'Pixelify Sans','VT323',monospace;font-weight:600;color:#f4efe1}
+  canvas{position:absolute;inset:0;width:1920px;height:1080px;image-rendering:pixelated}
+  #txt{position:absolute;left:720px;right:90px;top:120px;text-align:center}
+  .a{font-size:64px;color:#ffcf4a;letter-spacing:2px}
+  .b{font-size:170px;line-height:1;margin:18px 0 44px;text-shadow:8px 8px 0 #7a3550}
+  .t{display:inline-block;background:#f4efe1;color:#1b1930;border-radius:18px;padding:34px 60px 38px;border-left:28px dashed #e2536b;text-align:left}
+  .t small{display:block;font-size:44px;color:#7a3550;letter-spacing:3px}
+  .t b{display:block;font-size:128px;line-height:1.05}
+  .t i{display:block;font-style:normal;font-size:52px;margin-top:6px}
+</style>
+</head>
+<body>
+<div id="m">
+  <canvas id="c" width="320" height="180"></canvas>
+  <div id="txt">
+    <div class="a">Y EL ÓSCAR ES PARA…</div>
+    <div class="b">LA TETONA</div>
+    <div class="t"><small>✈ BILLETES DE AVIÓN</small><b>NUEVA YORK</b><i id="f"></i></div>
+  </div>
+</div>
+<script>
+const ctx = document.getElementById('c').getContext('2d'), W = 320, H = 180;
+const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+const fechas = new URLSearchParams(location.search).get('fechas'); const f = document.getElementById('f');
+if (fechas) f.textContent = fechas; else f.remove();
+R(0, 0, W, H, '#151433');
+for (let i = 0; i < 70; i++) R((i * 53) % W, (i * 29) % 110, 1, 1, '#e8e4ff');
+// fuegos artificiales
+[[150, 22, '#e2536b'], [215, 14, '#ffcf4a'], [285, 26, '#6fd08c'], [120, 60, '#8fd3ff']].forEach(([cx, cy, c]) => { for (let r = 4; r <= 13; r += 4.5) for (let a = 0; a < 12; a++) R(cx + Math.cos(a * .5236) * r, cy + Math.sin(a * .5236) * r, 1, 1, c); });
+// skyline
+const hs = [34, 52, 30, 70, 44, 60, 28, 48, 38, 56, 32, 64, 40, 50, 30, 46, 58, 36, 44];
+hs.forEach((h, i) => { const x = i * 17 - 2; R(x, H - 14 - h, 15, h + 14, '#0a0920'); for (let y = H - 11 - h; y < H - 18; y += 5) for (let k = 0; k < 3; k++) if ((i * 7 + y + k * 3) % 4) R(x + 2 + k * 4, y, 2, 2, '#ffe9a0'); });
+R(49, H - 14 - 70 - 12, 3, 12, '#0a0920'); R(0, H - 14, W, 14, '#0d1b3a');
+// foco y estatuilla
+ctx.fillStyle = 'rgba(255,240,170,.13)'; ctx.beginPath(); ctx.moveTo(40, 0); ctx.lineTo(8, H); ctx.lineTo(112, H); ctx.fill();
+(function oscar(x, y, s) {
+  const g = '#ffcf4a', l = '#fff0a8', d = '#b8860b', P = (a, b, w, h, c) => R(x + a * s, y + b * s, w * s, h * s, c);
+  P(9, 0, 6, 7, g); P(10, 7, 4, 2, g); P(5, 9, 14, 4, g); P(7, 13, 10, 16, g); P(8, 29, 8, 8, g); P(9, 37, 6, 20, g); P(8, 57, 8, 2, g);
+  P(11, 13, 2, 30, d); P(9, 17, 6, 2, d); P(11, 37, 1, 20, d); P(15, 9, 4, 4, d); P(15, 13, 2, 16, d);
+  P(9, 0, 2, 7, l); P(5, 9, 3, 4, l); P(7, 13, 2, 16, l); P(9, 37, 1, 20, l);
+  P(4, 59, 16, 5, g); P(4, 59, 16, 1, l); P(2, 64, 20, 9, '#1a1a1a'); P(2, 67, 20, 2, g);
+})(36, 16, 2);
+</script>
+</body>
+</html>

@@ -25,3 +25,5 @@ Los arreglos 1-3 y 6 se aplicaron después del dictamen; el test de humo ampliad
 **Cambios posteriores sin re-revisar (misma sesión):** reescritura de textos, canvas a todo el
 ancho con modo `compact`, sprite de la protagonista y pruebas de maquetación en 5 tamaños de
 móvil añadidas al test de humo (en verde). No cambia la lógica de las escenas.
+Segunda tanda sin re-revisar: escena 1 pasa a ser un juego de parejas, protagonista de perfil
+con entrada animada, música de fondo original. Test de humo actualizado y en verde.

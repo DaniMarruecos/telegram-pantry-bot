@@ -20,7 +20,7 @@ const shots = process.argv[2];
     const ancho = async donde => { const c = await pg.locator('canvas').boundingBox(); if (c.width < Math.min(w, h - 245) - 1) throw new Error(`${w}x${h} ${donde}: canvas pequeño (${c.width})`); };
     const entra = async n => { await pg.locator('#panel button', { hasText: 'Seguir rodando' }).click(); await pg.locator('#panel button', { hasText: 'Plató ' + n }).click(); while (await pg.locator('#panel button').count() === 1 && await pg.locator('#panel button', { hasText: '▶' }).count()) await pg.locator('#panel button').click(); };
     await pg.locator('#panel button', { hasText: 'Seguir rodando' }).click(); await visible('estudio', 'Plató 4'); await pg.reload();
-    await entra(1); await ancho('patio'); await visible('patio', 'Toca una ventana');
+    await entra(1); await ancho('patio');
     await pg.reload(); await entra(2); await visible('cola', 'Falso');
     await pg.reload(); await entra(3); await ancho('escaparate'); await visible('escaparate', 'Pista');
     await pg.reload(); await entra(4); await ancho('callejón'); await visible('callejón', 'CHAS');
@@ -37,15 +37,19 @@ const shots = process.argv[2];
   const reels = () => page.evaluate(() => window.__g.reels.join(''));
 
   await shot('00-titulo');
-  await btn('Empezar'); await shot('01-intro'); await skip(); await shot('02-plato');
+  await btn('Empezar'); for (let i = 0; i < 4; i++) await btn('▶');
+  await page.waitForTimeout(1900); await shot('01-entrada-a'); await page.waitForTimeout(1600); await shot('01-entrada-b');
+  await skip(); await shot('02-plato');
 
-  // Escena 1: ventana equivocada primero, luego las correctas (vecinos 3 y 4)
+  // Escena 1 (parejas): una pareja equivocada primero (debe cerrarse sola) y luego todas las buenas
   await btn('Plató 1'); await skip();
-  const win = i => [9 + (i % 3) * 58 + 23, 24 + Math.floor(i / 3) * 76 + 27];
-  await tap(...win(0)); await btn('Es este');
-  if (!(await page.locator('#panel').innerText()).includes('Ese no es')) throw new Error('escena 1: no avisa del fallo');
-  await shot('10-patio');
-  for (const i of [3, 4]) { await tap(...win(i)); await btn('Es este'); }
+  const card = i => [9 + (i % 3) * 58 + 23, 16 + Math.floor(i / 3) * 41 + 16];
+  const mazo = await page.evaluate(() => window.__g.mem.cards.map(c => c.k));
+  const mal = mazo.findIndex(k => k !== mazo[0]);
+  await tap(...card(0)); await tap(...card(mal)); await shot('10-patio'); await page.waitForTimeout(1100);
+  if (await page.evaluate(() => window.__g.mem.cards.some(c => c.open))) throw new Error('escena 1: la pareja equivocada no se cierra');
+  for (const k of [...new Set(mazo)]) { await tap(...card(mazo.indexOf(k))); await tap(...card(mazo.lastIndexOf(k))); }
+  await page.waitForTimeout(900);
   await skip(); if (await reels() !== '1000') throw new Error('escena 1 no da rollo');
 
   // Escena 2: responde siempre la primera opción (hay fallos a propósito) y debe terminar igual
@@ -87,6 +91,8 @@ const shots = process.argv[2];
   await page.waitForTimeout(600); await shot('51-premio');
   const ny = await page.evaluate(() => ['Nueva York', 'NEW YORK', 'ny', 'N.Y.', 'Nueva-York', 'nyc', 'Nueva York, EEUU', 'la Gran Manzana'].every(window.__g.esNY) && !['Boston', '', 'York'].some(window.__g.esNY));
   if (!ny) throw new Error('validación de la ciudad incorrecta');
+  const pistas = await page.evaluate(() => { const m = window.__g.music; return ['estudio', 'patio', 'cine', 'joyeria', 'final'].every(n => { m.play(n); return m.cur && m.cur.mel.total > 0 && m.cur.mel.total % m.cur.bass.total === 0 && m.cur.mel.notes.every(x => x.f > 60 && x.f < 2200); }); });
+  if (!pistas) throw new Error('alguna pista de música está mal escrita');
   if (errors.length) throw new Error('errores JS: ' + errors.join(' | '));
   await browser.close();
   console.log('OK: partida completa sin errores');

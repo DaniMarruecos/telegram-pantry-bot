@@ -148,8 +148,8 @@ Decisiones de Dani ya tomadas:
   desastrosa; cada misión es volver a rodar una escena y da un rollo. Ambientado en
   "Hollywood" a propósito, para no delatar el destino. **Nada de claquetas ni "¡acción!".**
 - Personaje: mujer de mediana edad, melena canosa, mucho pecho.
-- Escenas (homenajes sin nombrar la película): 1) La ventana indiscreta — deducción con
-  pistas; 2) Annie Hall — verdadero/falso de cine + preguntas personales con 3 opciones
+- Escenas (homenajes sin nombrar la película): 1) La ventana indiscreta — **buscar parejas**
+  (ventanas con persiana; la deducción con pistas no convenció y se quitó); 2) Annie Hall — verdadero/falso de cine + preguntas personales con 3 opciones
   ("mensaje de tus hijos"); 3) Desayuno con diamantes — fallos de raccord (diferencias);
   4) West Side Story — ritmo. King Kong descartado (delata el destino).
 - Fácil: sin vidas, sin tiempo, sin game over.
@@ -160,6 +160,15 @@ Decisiones de Dani ya tomadas:
   ancho; en el quiz y al escribir la ciudad se recorta (`compact`) para dejar sitio al texto.
   El test comprueba 5 tamaños de móvil (320×568 a 412×915).
 - El pecho exagerado de la protagonista es una broma familiar pedida por Dani; no rebajarlo.
+  Por eso va **de perfil casi siempre** (`personSide`) y tiene una entrada a lo grande en la
+  intro (`drawEntrada`: puertas, focos, alfombra roja, confeti).
+- **Música de fondo:** Dani pidió las BSO reales de las películas. No se pueden usar (derechos
+  de autor), así que hay melodías originales de 8 bits por escena (`TRACKS`), escritas sin
+  poder oírlas: pendiente de que Dani diga si suenan bien.
+- **Final:** Dani quiere que el productor prevea un éxito y la invite al preestreno, y que el
+  destino se desvele con más intriga, por narrativa y sin ser evidente. Se le han dado
+  opciones (limusina que va al aeropuerto + panel de salidas; invitación para rascar; cartel
+  de la película por piezas; mensaje de los hijos que lleva a un sobre real). **Sin decidir.**
 
 Pendiente (preguntado a Dani, sin respuesta aún):
 - **El final es PROVISIONAL** (estreno → créditos "Rodada en… ???" → escribe la ciudad →

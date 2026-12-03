@@ -107,7 +107,7 @@ function T(s, x, y, c = '#fff', size = 8, align = 'left') {
   ctx.textBaseline = 'top'; ctx.fillText(s, Math.round(x), Math.round(y));
 }
 function panel(html) { panelEl.innerHTML = html; panelEl.scrollTop = 0; }
-function setScreen(o) { $('#stage').classList.toggle('compact', !!o.compact); $('#stage').classList.toggle('top', o.compact === 'top'); drawFn = o.draw || (() => {}); tapFn = o.tap || null; acts = o.acts || {}; if (o.html != null) panel(o.html); $('#hudT').textContent = o.title || 'SALVAR LA PELÍCULA'; hud(); }
+function setScreen(o) { $('#stage').classList.toggle('compact', !!o.compact); $('#stage').classList.toggle('top', o.compact === 'top'); if (o.music !== undefined) music.play(o.music); drawFn = o.draw || (() => {}); tapFn = o.tap || null; acts = o.acts || {}; if (o.html != null) panel(o.html); $('#hudT').textContent = o.title || 'SALVAR LA PELÍCULA'; hud(); }
 function hud() { $('#reels').textContent = G.reels.map(r => r ? '●' : '○').join(''); }
 panelEl.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
@@ -122,7 +122,11 @@ cv.addEventListener('click', e => {
 
 /* ---------- sonido (mini sintetizador) ---------- */
 let ac = null, muted = false;
-function audioInit() { if (ac || muted) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+function audioInit() {
+  if (muted) return;
+  try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+  music.kick();
+}
 function beep(f, d = .12, type = 'square', v = .06, when = 0) {
   if (!ac || muted) return;
   try {
@@ -140,7 +144,40 @@ const sfx = {
   tick: hi => beep(hi ? 330 : 220, .06, 'triangle', .07),
   win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .18, 'square', .06, i * .13)),
 };
-$('#mute').addEventListener('click', () => { muted = !muted; $('#mute').textContent = muted ? '×' : '♪'; if (!muted) audioInit(); });
+$('#mute').addEventListener('click', () => { muted = !muted; $('#mute').textContent = muted ? '×' : '♪'; if (muted) music.silence(); else audioInit(); });
+
+/* Música de fondo: melodías originales de 8 bits (no son las bandas sonoras reales, que tienen
+   derechos de autor). Cada pista: tempo + melodía + bajo, en corcheas. "C5:2" = nota de 2 pasos; "." = silencio. */
+const TRACKS = {
+  estudio: { bpm: 112, mel: 'E5 G5 C6 G5 E5 G5 A5 G5 F5 A5 C6 A5 F5 A5 G5:2 E5 G5 C6 G5 E5 G5 A5 G5 D5 F5 G5 B5 C6:4',
+             bass: 'C3:2 G3:2 C3:2 G3:2 F3:2 C3:2 F3:2 G3:2 C3:2 G3:2 C3:2 G3:2 G2:2 G3:2 C3:4' },
+  patio:   { bpm: 84,  mel: 'A4 . C5 . E5 . C5 . A4 . C5 . F5 . E5 . G#4 . B4 . E5 . B4 . A4 . . . E5:2 . .',
+             bass: 'A2:4 E3:4 F2:4 E3:4 E2:4 G#2:4 A2:4 E2:4' },
+  cine:    { bpm: 120, mel: 'C5 . F5 A5 . F5 C5 . D5 . G5 A#5 . G5 D5 . C5 . E5 G5 . A#5 A5 G5 F5:2 . C5 F5:4',
+             bass: 'F3 . C3 . F3 . C3 . G3 . D3 . G3 . D3 . C3 . G2 . C3 . E3 . F3 . C3 . F3:2 . .' },
+  joyeria: { bpm: 96,  mel: 'G5:4 E5:2 A5:4 G5:2 F5:2 E5:2 D5:2 E5:6 G5:4 E5:2 C6:4 B5:2 A5:2 G5:2 F5:2 G5:6',
+             bass: 'C3:2 G3:2 G3:2 F3:2 A3:2 A3:2 G2:2 G3:2 G3:2 C3:2 G3:2 G3:2 C3:2 G3:2 G3:2 A2:2 E3:2 E3:2 D3:2 A3:2 G3:2 C3:2 G3:2 G3:2' },
+  final:   { bpm: 126, mel: 'C5 E5 G5 C6:3 G5 . A5 F5 A5 C6:3 A5 . G5 E5 G5 B5:3 G5 . C6:6 . .',
+             bass: 'C3:4 G3:4 F3:4 C3:4 G3:4 D3:4 C3:4 G2:4' },
+};
+const NOTA = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+const parseLine = str => { const out = []; let pos = 0; str.split(' ').forEach(tok => { const [n, len] = tok.split(':'), L = +len || 1; if (n !== '.') { const m = n.match(/^([A-G]#?)(\d)$/); out.push({ pos, len: L, f: 440 * Math.pow(2, (NOTA[m[1]] + (+m[2] - 4) * 12 - 9) / 12) }); } pos += L; }); return { notes: out, total: pos }; };
+const music = {
+  name: null, cur: null, t0: 0, step: 0, timer: null,
+  play(name) { if (name === this.name) return; this.name = name; this.cur = null; if (name && TRACKS[name]) { const tr = TRACKS[name]; this.cur = { dt: 30 / tr.bpm, mel: parseLine(tr.mel), bass: parseLine(tr.bass) }; this.t0 = 0; } this.kick(); },
+  silence() { this.t0 = 0; },
+  kick() { if (!this.timer) this.timer = setInterval(() => this.tick(), 90); },
+  tick() {
+    const c = this.cur; if (!c || !ac || muted || ac.state !== 'running') { this.t0 = 0; return; }
+    if (!this.t0 || ac.currentTime - (this.t0 + this.step * c.dt) > 1) { this.t0 = ac.currentTime + .08; this.step = 0; }
+    while (this.t0 + this.step * c.dt < ac.currentTime + .25) {
+      const when = this.t0 + this.step * c.dt - ac.currentTime;
+      [[c.mel, 'square', .022], [c.bass, 'triangle', .05]].forEach(([ln, type, v]) => ln.notes.forEach(n => { if (n.pos === this.step % ln.total) beep(n.f, n.len * c.dt * .92, type, v, Math.max(0, when)); }));
+      this.step++;
+    }
+  },
+};
+window.__g.music = music;
 
 /* ---------- personajes (pixel art procedural) ---------- */
 const SKIN = '#f0c8a0';
@@ -169,6 +206,18 @@ function person(cx, by, o, s = 1, pose = '') {
   else if (o.style === 'calvo') { P(-4, -21, 1, 2, o.hair); P(3, -21, 1, 2, o.hair); }
   if (o.hat) { P(-5, -25, 10, 1, o.hat); P(-3, -28, 6, 3, o.hat); }
 }
+// Vista de perfil (dir = 1 mira a la derecha, -1 a la izquierda)
+function personSide(cx, by, o, s = 1, dir = 1, paso = 0) {
+  const P = (x, y, w, h, c) => R(dir > 0 ? cx + x * s : cx - (x + w) * s, by + y * s, w * s, h * s, c);
+  const dk = 'rgba(0,0,0,.28)', lt = 'rgba(255,255,255,.3)';
+  P(-2 - paso, -7, 2, 7, o.pants); P(0 + paso, -7, 2, 7, o.pants); P(-2 - paso, -1, 3, 1, '#111'); P(0 + paso, -1, 3, 1, '#111');
+  P(-3, -16, 5, 9, o.shirt);
+  if (o.bust) { P(2, -15, 4, 6, o.shirt); P(2, -14, 6, 4, o.shirt); P(2, -9, 4, 1, dk); P(6, -11, 2, 1, dk); P(4, -14, 3, 1, lt); P(6, -13, 1, 2, lt); }
+  P(-2, -15, 2, 7, o.shirt); P(-2, -15, 2, 7, dk); P(-2, -8, 2, 1, o.skin);
+  P(-3, -23, 6, 7, o.skin); P(3, -20, 1, 2, o.skin); P(1, -21, 1, 1, '#222'); P(2, -18, 1, 1, '#a4484a');
+  if (o.style === 'melena') { P(-4, -25, 7, 3, o.hair); P(-5, -24, 4, 10, o.hair); P(1, -23, 2, 1, o.hair); P(-5, -15, 3, 1, dk); }
+  else { P(-4, -24, 6, 2, o.hair); P(-4, -23, 2, 4, o.hair); }
+}
 function bricks(x, y, w, h, base = '#7a3b3b', mortar = '#5e2c2e') {
   R(x, y, w, h, base);
   for (let j = 0; j * 6 < h; j++) { R(x, y + j * 6, w, 1, mortar); for (let i = (j % 2) * 6; i < w; i += 12) R(x + i, y + j * 6, 1, Math.min(6, h - j * 6), mortar); }
@@ -176,10 +225,10 @@ function bricks(x, y, w, h, base = '#7a3b3b', mortar = '#5e2c2e') {
 function stars(t, n = 26) { for (let i = 0; i < n; i++) { const x = (i * 53) % W, y = (i * 29) % 70; if (((t / 400 | 0) + i) % 5) R(x, y, 1, 1, '#e8e4ff'); } }
 
 /* ---------- diálogos ---------- */
-function talk(lines, done, draw, title) {
+function talk(lines, done, draw, title, mus) {
   let i = 0;
   const show = () => {
-    const l = lines[i];
+    const l = lines[i]; if (l.on) l.on();
     setScreen({ draw: l.draw || draw, title,
       html: (l.who ? `<div class="who">${l.who}</div>` : '') + `<p>${l.t}</p><button class="b go" data-a="n">${i < lines.length - 1 ? 'Continuar ▶' : (l.btn || 'Continuar ▶')}</button>`,
       acts: { n: () => { sfx.tap(); if (++i < lines.length) show(); else done(); } } });
@@ -215,11 +264,28 @@ function drawPlato(t) {
   }
   R(12, 20, 3, 36, '#6a5a4a'); R(4, 14, 19, 12, '#b9b3a0');                              // depósito de agua
   R(134, 96, 3, 30, '#6a4a32'); for (let k = -2; k <= 2; k++) R(135 + k * 5, 90 + Math.abs(k) * 3, 6, 3, '#3f8f5a');  // palmera
-  person(70, 156, CAST.dir, 2); person(112, 156, CAST.prod, 2, (t / 700 | 0) % 2 ? '' : 'up');
+  personSide(70, 156, CAST.dir, 2, 1); person(112, 156, CAST.prod, 2, (t / 700 | 0) % 2 ? '' : 'up');
 }
 
+let entradaT0 = 0;
+function drawEntrada(t) {
+  const e = (t - entradaT0) / 1000, k = Math.max(0, Math.min(1, (e - 1.3) / 1.6));
+  R(0, 0, W, H, '#07060d'); R(0, 150, W, 30, '#1a1626');
+  const w = Math.max(0, Math.min(1, (e - .3))) * 76;                                    // puertas que se abren
+  R(88 - w / 2, 22, w + 4, 130, '#3b3658'); R(90 - w / 2, 26, w, 126, '#fff6c9');
+  ctx.fillStyle = '#a02c3f'; ctx.beginPath(); ctx.moveTo(70, 150); ctx.lineTo(110, 150); ctx.lineTo(150, 180); ctx.lineTo(30, 180); ctx.fill();   // alfombra roja
+  [[0, 1], [W, -1]].forEach(([x0, d], i) => { const a = Math.sin(e * 2.2 + i * 2) * 40; ctx.fillStyle = 'rgba(255,240,170,.16)'; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(90 + a - 26, 180); ctx.lineTo(90 + a + 26, 180); ctx.fill(); });
+  if (e > 1.3) {
+    const sc = 2 + k * 2.6, o = k < .4 ? { skin: '#111', hair: '#111', style: 'melena', shirt: '#111', pants: '#111', bust: 1 } : CAST.dir;
+    personSide(84, 150 + k * 26, o, sc, 1, k < 1 ? ((e * 6 | 0) % 2) : 0);
+  }
+  if (k >= 1) {
+    for (let i = 0; i < 30; i++) R((i * 47 + e * 9 * (1 + i % 3)) % W, (i * 31 + e * 34 * (1 + i % 2)) % 150, 2, 2, ['#ffcf4a', '#e2536b', '#6fd08c', '#8fd3ff', '#fff'][i % 5]);
+    R(0, 4, W, 18, (e * 3 | 0) % 2 ? '#ffcf4a' : '#fff6c9'); T('LA DIRECTORA', 90, 9, '#1b1930', 8, 'center');
+  }
+}
 function titulo() {
-  setScreen({ draw: t => { drawSala(t, 1); person(90, 176, CAST.dir, 3); },
+  setScreen({ music: 'estudio', draw: t => { drawSala(t, 1); personSide(84, 176, CAST.dir, 3, 1); },
     html: `<h1>SALVAR<br>LA PELÍCULA</h1><p>Una película que ha salido fatal y una directora que la va a arreglar.</p>
       <button class="b go" data-a="go">${G.intro ? 'Seguir rodando ▶' : 'Empezar ▶'}</button>
       ${G.intro ? '<button class="b" data-a="reset">Empezar de cero</button>' : ''}`,
@@ -232,7 +298,8 @@ function intro() {
     { t: 'Hoy la han visto por primera vez los que han puesto el dinero.', draw: t => drawSala(t, 1) },
     { who: 'El productor', t: '¡Es una mierda! ¡200 millones y es una mierda! No se entiende nada, los bailarines van cada uno a su bola y las cosas cambian de sitio de un plano a otro.', draw: drawDespacho },
     { who: 'El productor', t: 'Esto solo lo arregla una persona. Llamadla ya y pagadle lo que pida.', draw: drawDespacho },
-    { t: `Y así llega al estudio <b>${DIRECTORA}</b>, la mejor directora que hay.`, draw: drawPlato },
+    { t: 'Se abren las puertas del estudio…', draw: drawEntrada, on: () => { entradaT0 = performance.now(); music.play(null); for (let i = 0; i < 12; i++) beep(110, .05, 'square', .05, i * .1); setTimeout(sfx.win, 1300); setTimeout(sfx.win, 2900); } },
+    { t: `<b>${DIRECTORA}</b>. La mejor directora que hay.`, draw: drawEntrada, on: () => music.play('estudio') },
     { who: 'El productor', t: 'Hay que repetir cuatro escenas. Por cada escena que arregle, se lleva un rollo de película. Por favor, ayúdeme.', draw: drawPlato, btn: 'Empezar a rodar ▶' },
   ], () => { G.intro = 1; save(); plato(); });
 }
@@ -240,66 +307,57 @@ function plato() {
   const n = G.reels.filter(Boolean).length;
   if (n === 4) return finalIntro();
   const next = G.reels.indexOf(0);
-  setScreen({ draw: drawPlato, title: 'ESTUDIOS ATLAS',
+  setScreen({ music: 'estudio', draw: drawPlato, title: 'ESTUDIOS ATLAS',
     html: `<p style="margin-bottom:2px">Rollos: <b>${n} de 4</b>. Elige escena:</p>` +
       '<div class="grid">' + SCENES.map((s, i) => `<button class="b ${G.reels[i] ? 'ok' : ''}" data-a="s" data-v="${i}" ${i > next && !G.reels[i] ? 'disabled' : ''}>${G.reels[i] ? '✓' : i > next ? '🔒' : '▶'} Plató ${i + 1}<br><span class="small">${s.corto}</span></button>`).join('') + '</div>',
-    acts: { s: v => { sfx.tap(); const s = SCENES[+v]; talk(s.brief, s.run, s.bg, s.name.toUpperCase()); } } });
+    acts: { s: v => { sfx.tap(); const s = SCENES[+v]; talk(s.brief, () => { music.play(s.music); s.run(); }, s.bg, s.name.toUpperCase()); } } });
 }
 function sceneDone(i, lines, bg) {
-  G.reels[i] = 1; save(); hud(); sfx.win();
+  G.reels[i] = 1; save(); hud(); music.play(null); sfx.win();
   talk(lines.concat([{ t: '🎞️ <b>¡Rollo conseguido!</b>', btn: 'Volver al estudio ▶' }]), plato, bg, SCENES[i].name.toUpperCase());
 }
 
 /* ============================================================
-   ESCENA 1 — El patio de vecinos (deducción)
+   ESCENA 1 — El patio de vecinos (parejas)
    ============================================================ */
-const VECINOS = [   // luz, cortina, sombrero, planta, gato
-  { luz: 1, cor: 'roja',  hat: 0, pla: 1, gato: 0 },
-  { luz: 1, cor: 'azul',  hat: 1, pla: 0, gato: 1 },
-  { luz: 0, cor: 'verde', hat: 0, pla: 1, gato: 1 },
-  { luz: 1, cor: 'verde', hat: 1, pla: 1, gato: 0 },
-  { luz: 0, cor: 'roja',  hat: 1, pla: 0, gato: 0 },
-  { luz: 1, cor: 'azul',  hat: 1, pla: 1, gato: 0 },
-];
-const CORT = { roja: '#c8424f', azul: '#3f7fd6', verde: '#4fa862' };
-const CASOS = [
-  { quien: 3, pistas: [['Tiene la luz encendida.', v => v.luz], ['Lleva sombrero.', v => v.hat], ['No tiene gato.', v => !v.gato], ['Sus cortinas no son azules.', v => v.cor !== 'azul']] },
-  { quien: 4, pistas: [['Lleva sombrero.', v => v.hat], ['No tiene plantas en la ventana.', v => !v.pla], ['No tiene gato.', v => !v.gato]] },
-];
-const winRect = i => ({ x: 9 + (i % 3) * 58, y: 24 + (i / 3 | 0) * 76, w: 46, h: 54 });
-function drawPatio(t, sel = -1) {
-  R(0, 0, W, H, '#1a1c3a'); stars(t, 14); bricks(0, 14, W, H - 14);
-  VECINOS.forEach((v, i) => {
-    const r = winRect(i);
-    R(r.x - 2, r.y - 2, r.w + 4, r.h + 4, i === sel ? '#ffcf4a' : '#d8cfc0');
-    R(r.x, r.y, r.w, r.h, v.luz ? '#f6dc8f' : '#27304e');
-    ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
-    person(r.x + r.w / 2, r.y + r.h + 12, { skin: ['#f0c8a0', '#c98f66', '#e8b48c'][i % 3], hair: ['#3a2a20', '#d9a441', '#222', '#a4484a', '#555', '#7a4a2a'][i], style: i % 2 ? 'corto' : 'melena', shirt: ['#5a6fd0', '#d0a05a', '#7a5ad0', '#d05a8a', '#5ad0b0', '#d0d05a'][i], pants: '#333', hat: v.hat ? '#3b2f2f' : 0 }, 1.6);
-    if (!v.luz) R(r.x, r.y, r.w, r.h, 'rgba(20,24,50,.55)');
-    R(r.x, r.y, 7, r.h, CORT[v.cor]); R(r.x + r.w - 7, r.y, 7, r.h, CORT[v.cor]);
-    R(r.x + 2, r.y, 1, r.h, 'rgba(0,0,0,.25)'); R(r.x + r.w - 4, r.y, 1, r.h, 'rgba(0,0,0,.25)');
-    ctx.restore();
-    R(r.x - 3, r.y + r.h + 2, r.w + 6, 4, '#b9b0a0');
-    if (v.pla) { R(r.x + 3, r.y + r.h - 3, 8, 5, '#b5653a'); R(r.x + 4, r.y + r.h - 9, 2, 6, '#3fae5a'); R(r.x + 7, r.y + r.h - 11, 2, 8, '#3fae5a'); R(r.x + 2, r.y + r.h - 7, 2, 3, '#58c873'); }
-    if (v.gato) { const gx = r.x + r.w - 15, gy = r.y + r.h - 6; R(gx, gy, 9, 8, '#e8e8ee'); R(gx, gy - 3, 2, 3, '#e8e8ee'); R(gx + 7, gy - 3, 2, 3, '#e8e8ee'); R(gx + 2, gy + 2, 1, 1, '#222'); R(gx + 6, gy + 2, 1, 1, '#222'); R(gx + 9, gy + 3, 3, 2, '#e8e8ee'); }
-  });
+const COSAS = {
+  prismaticos: (x, y) => { R(x - 9, y - 5, 8, 12, '#2a2a35'); R(x + 1, y - 5, 8, 12, '#2a2a35'); R(x - 1, y - 2, 2, 4, '#555'); R(x - 8, y - 8, 6, 3, '#444'); R(x + 2, y - 8, 6, 3, '#444'); R(x - 8, y + 4, 6, 3, '#8fd3ff'); R(x + 2, y + 4, 6, 3, '#8fd3ff'); },
+  camara: (x, y) => { R(x - 12, y - 5, 14, 11, '#3a3a45'); R(x - 9, y - 8, 6, 3, '#3a3a45'); R(x + 2, y - 3, 10, 7, '#666'); R(x + 12, y - 4, 2, 9, '#222'); R(x - 10, y - 3, 3, 2, '#e2536b'); },
+  maleta: (x, y) => { R(x - 4, y - 9, 8, 4, '#5a3a1f'); R(x - 2, y - 7, 4, 2, '#f6dc8f'); R(x - 10, y - 5, 20, 13, '#8a5a32'); R(x - 6, y - 5, 2, 13, '#5a3a1f'); R(x + 4, y - 5, 2, 13, '#5a3a1f'); },
+  perro: (x, y) => { R(x - 8, y - 1, 14, 7, '#fff'); R(x + 4, y - 7, 7, 7, '#fff'); R(x + 4, y - 8, 2, 4, '#8a5a32'); R(x + 8, y - 5, 1, 1, '#222'); R(x + 11, y - 3, 1, 2, '#222'); R(x - 7, y + 6, 2, 4, '#fff'); R(x + 3, y + 6, 2, 4, '#fff'); R(x - 10, y - 4, 2, 5, '#fff'); R(x - 4, y, 4, 3, '#8a5a32'); },
+  flores: (x, y) => { R(x - 6, y + 3, 12, 7, '#b5653a'); R(x - 4, y - 4, 1, 7, '#3fae5a'); R(x, y - 7, 1, 10, '#3fae5a'); R(x + 4, y - 3, 1, 6, '#3fae5a'); R(x - 6, y - 7, 4, 4, '#e2536b'); R(x - 2, y - 10, 4, 4, '#ff9f1c'); R(x + 2, y - 6, 4, 4, '#ff8fb8'); },
+  piano: (x, y) => { R(x - 12, y - 6, 24, 8, '#222'); R(x - 12, y + 2, 24, 5, '#fff'); for (let k = 0; k < 6; k++) R(x - 10 + k * 4, y + 2, 2, 3, '#222'); R(x - 11, y + 7, 2, 4, '#222'); R(x + 9, y + 7, 2, 4, '#222'); },
+};
+const cardRect = i => ({ x: 9 + (i % 3) * 58, y: 16 + (i / 3 | 0) * 41, w: 46, h: 33 });
+function drawPatio(t, st) {
+  R(0, 0, W, H, '#1a1c3a'); stars(t, 14); bricks(0, 10, W, H - 10);
+  for (let i = 0; i < 12; i++) {
+    const r = cardRect(i), c = st && st.cards[i], vista = c && (c.open || c.done);
+    R(r.x - 2, r.y - 2, r.w + 4, r.h + 4, c && c.done ? '#6fd08c' : '#d8cfc0');
+    if (vista) { R(r.x, r.y, r.w, r.h, '#f6dc8f'); COSAS[c.k](r.x + r.w / 2, r.y + r.h / 2); }
+    else { R(r.x, r.y, r.w, r.h, '#4a5578'); for (let y = r.y + 2; y < r.y + r.h - 1; y += 4) R(r.x, y, r.w, 1, '#333c5a'); R(r.x + r.w / 2 - 1, r.y, 2, r.h, '#333c5a'); }
+    R(r.x - 3, r.y + r.h + 2, r.w + 6, 3, '#b9b0a0');
+  }
 }
 function scenePatio() {
-  let caso = 0, sel = -1;
-  const show = msg => {
-    const c = CASOS[caso];
-    setScreen({ title: 'EL PATIO DE VECINOS', draw: t => drawPatio(t, sel), tap: (x, y) => { VECINOS.forEach((v, i) => { const r = winRect(i); if (x >= r.x - 3 && x <= r.x + r.w + 3 && y >= r.y - 3 && y <= r.y + r.h + 8) { sel = i; sfx.tap(); show(); } }); },
-      html: `<div class="who">Caso ${caso + 1} de ${CASOS.length} · ¿Quién es el culpable?</div>
-        ${msg ? `<p style="color:var(--red);margin-bottom:4px">${msg}</p>` : ''}
-        <ul class="clues">${c.pistas.map(p => `<li>${p[0]}</li>`).join('')}</ul>
-        <button class="b go" data-a="ok" ${sel < 0 ? 'disabled' : ''}>${sel < 0 ? 'Toca una ventana' : 'Es este'}</button>`,
-      acts: { ok: () => {
-        if (sel === c.quien) { sfx.ok(); sel = -1; if (++caso < CASOS.length) show(); else sceneDone(0, [{ who: 'El productor', t: '¡Ahora sí se entiende! Yo antes creía que el culpable era el gato.' }], drawPatio); return; }
-        const falla = c.pistas.find(p => !p[1](VECINOS[sel])); sfx.no(); sel = -1;
-        show(`Ese no es. Mira: «${falla[0]}»`);
-      } } });
-  };
-  show();
+  const keys = Object.keys(COSAS), mazo = keys.concat(keys);
+  for (let i = mazo.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [mazo[i], mazo[j]] = [mazo[j], mazo[i]]; }
+  const st = { cards: mazo.map(k => ({ k, open: 0, done: 0 })), sel: [], lock: 0, pares: 0 };
+  window.__g.mem = st;
+  setScreen({ title: 'EL PATIO DE VECINOS', draw: t => drawPatio(t, st),
+    html: `<div class="who">Parejas: <span id="mp">0</span> de ${keys.length}</div>
+      <p>Toca dos ventanas para subir la persiana. Si sale lo mismo en las dos, se quedan abiertas.</p>`,
+    tap: (x, y) => {
+      if (st.lock) return;
+      const i = st.cards.findIndex((c, k) => { const r = cardRect(k); return x >= r.x - 3 && x <= r.x + r.w + 3 && y >= r.y - 3 && y <= r.y + r.h + 4; });
+      if (i < 0 || st.cards[i].open || st.cards[i].done) return;
+      st.cards[i].open = 1; st.sel.push(i); sfx.tap();
+      if (st.sel.length < 2) return;
+      const [a, b] = st.sel.map(k => st.cards[k]); st.sel = [];
+      if (a.k === b.k) { a.done = b.done = 1; st.pares++; sfx.ok(); const el = $('#mp'); if (el) el.textContent = st.pares;
+        if (st.pares === keys.length) { st.lock = 1; setTimeout(() => sceneDone(0, [{ who: 'El productor', t: '¡Ahora sí se entiende! Antes no se sabía ni quién vivía en cada piso.' }], t => drawPatio(t, st)), 700); } }
+      else { st.lock = 1; setTimeout(() => { a.open = b.open = 0; st.lock = 0; }, 900); }
+    } });
 }
 
 /* ============================================================
@@ -322,7 +380,7 @@ function drawCola(t, movil) {
   const cols = ['#d0a05a', '#5ad0b0', '#7a5ad0'];
   cols.forEach((c, i) => person(22 + i * 22, 170, { skin: i % 2 ? '#c98f66' : SKIN, hair: ['#222', '#d9a441', '#a4484a'][i], style: i % 2 ? 'melena' : 'corto', shirt: c, pants: '#333' }, 1.8));
   person(100, 172, CAST.sabio, 2, !movil && (t / 400 | 0) % 2 ? 'snap' : '');
-  person(146, 172, CAST.dir, 2);
+  personSide(150, 172, CAST.dir, 2, -1);
   if (movil) { R(128, 96, 36, 22, '#fff'); R(140, 118, 6, 5, '#fff'); R(132, 100, 28, 3, '#6fd08c'); R(132, 106, 20, 3, '#bbb'); R(132, 112, 24, 3, '#bbb'); }
   else { R(82, 100, 36, 20, '#fff'); R(96, 120, 6, 5, '#fff'); T('BLA', 100, 104, '#222', 6, 'center'); T('BLA', 100, 111, '#222', 6, 'center'); }
 }
@@ -423,7 +481,7 @@ function sceneCallejon() {
     draw: t => {
       while (st.t0 + st.k * RIT.beat < t + RIT.viaje + 200) { if (RIT.patron[st.k % RIT.patron.length]) st.notas.push({ t: st.t0 + st.k * RIT.beat, hit: 0 }); st.k++; }
       st.notas = st.notas.filter(n => n.t > t - 600);
-      const b = Math.floor((t - st.t0) / RIT.beat); if (b !== st.lastBeat && b >= 0) { st.lastBeat = b; if (!st.fin) sfx.tick(b % 4 === 0); }
+      const b = Math.floor((t - st.t0) / RIT.beat); if (b !== st.lastBeat && b >= 0) { st.lastBeat = b; if (!st.fin) { beep([146.8, 174.6, 196, 220, 146.8, 130.8, 110, 130.8][b % 8], .32, 'triangle', .09); if (b % 2) beep(2400, .02, 'square', .015); } }
       drawCallejon(t, st);
     },
     html: `<div class="who">Chasquidos: <span id="rc">0 de ${RIT.meta}</span></div><div class="bar"><i id="rb"></i></div>
@@ -433,10 +491,10 @@ function sceneCallejon() {
 }
 
 const SCENES = [
-  { name: 'El patio de vecinos', corto: 'El patio', run: scenePatio, bg: drawPatio, brief: [{ who: 'El productor', t: 'Escena de misterio en un patio de vecinos. Antes no se sabía quién era el culpable. Lea las pistas, mire las ventanas y señale al culpable.', btn: 'Rodar ▶' }] },
-  { name: 'La cola del cine', corto: 'El cine', run: sceneCola, bg: t => drawCola(t, 0), brief: [{ who: 'El productor', t: 'Aquí hay un pesado en la cola del cine que no para de hablar de películas. La mitad se lo inventa. Dígame si lo que dice es verdad o mentira.' }, { who: 'El productor', t: 'Y no apague el móvil, que sus hijos le están escribiendo.', btn: 'Rodar ▶' }] },
-  { name: 'El escaparate', corto: 'La joyería', run: sceneEscaparate, bg: drawEscaparate, brief: [{ who: 'El productor', t: 'Una mujer desayuna delante del escaparate de una joyería. El problema: entre la toma 1 y la toma 2 han cambiado cosas. Encuentre las diferencias.', btn: 'Rodar ▶' }] },
-  { name: 'El callejón', corto: 'El callejón', run: sceneCallejon, bg: t => drawCallejon(t, null), brief: [{ who: 'El productor', t: 'Número musical: dos bandas chasqueando los dedos en un callejón. Cada uno va a su ritmo. Márqueles usted el ritmo.', btn: 'Rodar ▶' }] },
+  { name: 'El patio de vecinos', corto: 'El patio', music: 'patio', run: scenePatio, bg: drawPatio, brief: [{ who: 'El productor', t: 'Escena de misterio en un patio de vecinos. La protagonista espía a los vecinos desde su ventana con unos prismáticos. Cada cosa tiene que salir en dos ventanas. Encuentre las parejas.', btn: 'Rodar ▶' }] },
+  { name: 'La cola del cine', corto: 'El cine', music: 'cine', run: sceneCola, bg: t => drawCola(t, 0), brief: [{ who: 'El productor', t: 'Aquí hay un pesado en la cola del cine que no para de hablar de películas. La mitad se lo inventa. Dígame si lo que dice es verdad o mentira.' }, { who: 'El productor', t: 'Y no apague el móvil, que sus hijos le están escribiendo.', btn: 'Rodar ▶' }] },
+  { name: 'El escaparate', corto: 'La joyería', music: 'joyeria', run: sceneEscaparate, bg: drawEscaparate, brief: [{ who: 'El productor', t: 'Una mujer desayuna delante del escaparate de una joyería. El problema: entre la toma 1 y la toma 2 han cambiado cosas. Encuentre las diferencias.', btn: 'Rodar ▶' }] },
+  { name: 'El callejón', corto: 'El callejón', music: null, run: sceneCallejon, bg: t => drawCallejon(t, null), brief: [{ who: 'El productor', t: 'Número musical: dos bandas chasqueando los dedos en un callejón. Cada uno va a su ritmo. Márqueles usted el ritmo.', btn: 'Rodar ▶' }] },
 ];
 
 /* ============================================================
@@ -460,6 +518,7 @@ function drawSkyline(t) {
   R(0, H - 30, W, 30, '#0d1b3a'); for (let i = 0; i < 12; i++) R((i * 31 + (t / 200 | 0) * 3) % W, H - 26 + (i % 4) * 6, 8, 1, '#3f7fd6');
 }
 function finalIntro() {
+  music.play('final');
   talk([
     { who: 'El productor', t: '¡Las cuatro! ¡Película salvada! Sabía que usted lo arreglaba.', draw: drawPlato },
     { t: 'Noche de estreno. El cine está lleno. Termina la película y salen los créditos.', draw: t => drawSala(t, 0) },

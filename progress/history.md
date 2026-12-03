@@ -532,3 +532,10 @@ andamiaje.
 **Verificación:** probado a mano los 3 caminos (sin código staged → pasa; código staged sin
 cierre → bloquea con checklist; `stop_hook_active` → pasa). Es cambio de harness: no toca
 `src/`/`tests/`, no requiere el reviewer de código.
+
+## 2026-12-03 — Juego-regalo "Salvar la película" (ajeno al bot)
+
+Primera versión jugable de un videojuego web para móvil que desvela un regalo (billetes a
+Nueva York): `regalo/index.html` + test de humo `regalo/smoke.test.js` (partida completa en
+verde). Cuatro escenas homenaje a cine clásico de NY y final provisional. No toca el bot.
+Detalle y pendientes en `progress/current.md`.

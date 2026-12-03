@@ -131,21 +131,32 @@ versionado). Skills/slash commands: diferidos, sin tripwire. Detalle en `SINTESI
 
 *Nota: "notas de voz" cancelado (2026-06-16, sesgado). "Añadir varios alimentos" implementado 2026-06-18 (cola secuencial).*
 
-## Juego-regalo "Luces, cámara…" (2026-12-03) — DISEÑO ACORDADO, SIN CONSTRUIR, ajeno al bot
+## Juego-regalo "Salvar la película" (2026-12-03) — PRIMERA VERSIÓN JUGABLE, ajeno al bot
 
-**Dani pidió no construir nada todavía** (no existe ningún fichero del juego). Plan: videojuego
-web de un solo fichero (`regalo/index.html`, sin dependencias, pixel art en canvas, pensado para
-móvil) para desvelar un regalo: billetes a Nueva York. **No toca `src/` ni el bot.**
+Regalo para la madre de Dani e Inma: billetes a Nueva York, desvelados con un videojuego web
+para móvil. **No toca `src/` ni el bot.** Todo vive en `regalo/`:
 
-- Narrativa: ella "rueda" 4 escenas homenaje a películas ambientadas en NY; cada una da un
-  rollo de película. Final: créditos "Rodada en… ???" → adivina la ciudad → aparecen los billetes.
-- Escenas (decididas por Dani): 1) La ventana indiscreta — deducción; 2) Annie Hall — verdadero/
-  falso de cultura cinéfila; 3) Desayuno con diamantes — encuentra las diferencias; 4) West Side
-  Story — ritmo fácil (sustituye a King Kong, descartado por delatar el destino).
-- La escena 2 mezcla preguntas de cine con preguntas personales de la pareja (las tiene que
-  dar Dani; no inventarlas).
-- Dificultad fácil: sin vidas, sin tiempo, sin game over.
-- Datos personales (nombre, fechas, mensaje) = constantes `CONFIG` al inicio del fichero;
-  pendientes de que Dani los dé.
-- Para arrancar la construcción falta el visto bueno de Dani + esos datos.
-- Se publicará además como artifact de claude.ai para tener enlace jugable en móvil.
+- `regalo/index.html` — el juego entero (un fichero, sin build; pixel art dibujado por código
+  en un canvas 180×180, textos y botones en HTML). Personalización en el objeto `CONFIG` del
+  principio (nombre, fechas, mensaje final, firma, preguntas personales).
+- `regalo/smoke.test.js` — juega la partida completa en un iPhone emulado
+  (`node regalo/smoke.test.js [carpeta_capturas]`; necesita Playwright, que el contenedor
+  cloud trae; no forma parte de pytest).
+
+Decisiones de Dani ya tomadas:
+- Narrativa: ella es una directora de renombre contratada para salvar una superproducción
+  desastrosa; cada misión es volver a rodar una escena y da un rollo. Ambientado en
+  "Hollywood" a propósito, para no delatar el destino. **Nada de claquetas ni "¡acción!".**
+- Personaje: mujer de mediana edad, melena canosa, mucho pecho.
+- Escenas (homenajes sin nombrar la película): 1) La ventana indiscreta — deducción con
+  pistas; 2) Annie Hall — verdadero/falso de cine + preguntas personales con 3 opciones
+  ("mensaje de tus hijos"); 3) Desayuno con diamantes — fallos de raccord (diferencias);
+  4) West Side Story — ritmo. King Kong descartado (delata el destino).
+- Fácil: sin vidas, sin tiempo, sin game over.
+
+Pendiente (preguntado a Dani, sin respuesta aún):
+- **El final es PROVISIONAL** (estreno → créditos "Rodada en… ???" → escribe la ciudad →
+  tarjeta de embarque). Dani dijo que no lo tienen claro.
+- Nombre de la madre, fechas, mensaje final y firma (`CONFIG` está con valores neutros).
+- Más preguntas personales (hay 2; Dani dará más).
+- Publicado como artifact privado de claude.ai; cada cambio hay que republicarlo.

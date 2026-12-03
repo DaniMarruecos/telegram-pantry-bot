@@ -165,15 +165,18 @@ Decisiones de Dani ya tomadas:
 - **Música de fondo:** Dani pidió las BSO reales de las películas. No se pueden usar (derechos
   de autor), así que hay melodías originales de 8 bits por escena (`TRACKS`), escritas sin
   poder oírlas: pendiente de que Dani diga si suenan bien.
-- **Final (decidido por Dani):** el productor dice que será un éxito y la invita al
-  preestreno; en el cine sale «Rodada en… ???», le vibra el móvil y varios "mensajes de tus
-  hijos" la mandan a mirar un escondite real (`CONFIG.escondite`), donde estará el sobre con
-  los billetes. **El juego nunca nombra Nueva York** (el test lo comprueba); fechas, mensaje y
-  firma van en el sobre, no en el juego.
+- **Final (decidido por Dani, todo en escenas animadas):** el productor da las gracias con
+  reverencias y le suplica de rodillas que vaya al estreno → limusina llega a la alfombra
+  roja → La Tetona sale con vestido rojo entre flashes → la película va a empezar (cuenta
+  atrás) → vibra el móvil con "mensajes de tus hijos" → pantalla "Busca el último rollo".
+  Fuera del juego, ella busca el sobre real por casa y los hijos dicen frío/caliente.
+  **El juego nunca nombra Nueva York** (el test lo comprueba); todo lo del viaje va en el sobre.
+  El texto de los mensajes (los hijos se colaron en el estreno y perdieron el último rollo)
+  es propuesta mía: a Dani su borrador no le convencía y **falta que valide este**.
 - **Nombre de la directora: "La Tetona"** (elegido por Dani; broma familiar).
 
 Pendiente (preguntado a Dani, sin respuesta aún):
 - Más preguntas personales (hay 4; la 4.ª con títulos y respuesta correcta por validar; Dani las va mandando de una en una).
-- Dónde esconderán el sobre (`CONFIG.escondite` está con "debajo del cojín del sofá" de relleno).
+- Validar el texto de los mensajes del final.
 - Que Dani oiga la música y diga si vale.
 - Publicado como artifact privado de claude.ai; cada cambio hay que republicarlo.

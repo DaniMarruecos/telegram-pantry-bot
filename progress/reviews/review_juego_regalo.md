@@ -29,3 +29,5 @@ Segunda tanda sin re-revisar: escena 1 pasa a ser un juego de parejas, protagoni
 con entrada animada, música de fondo original. Test de humo actualizado y en verde.
 Tercera tanda sin re-revisar: final sustituido por preestreno + mensajes de los hijos + sobre
 real (se elimina adivinar la ciudad y la tarjeta de embarque). Test de humo actualizado y en verde.
+Cuarta tanda sin re-revisar: preguntas personales 3 y 4; final rehecho en escenas animadas
+(súplica, limusina, alfombra roja, cuenta atrás, móvil, "busca el último rollo"). Test en verde.

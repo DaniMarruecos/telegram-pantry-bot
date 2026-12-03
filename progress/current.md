@@ -173,7 +173,7 @@ Decisiones de Dani ya tomadas:
 - **Nombre de la directora: "La Tetona"** (elegido por Dani; broma familiar).
 
 Pendiente (preguntado a Dani, sin respuesta aún):
-- Más preguntas personales (hay 2; Dani dijo que las manda).
+- Más preguntas personales (hay 3; Dani las va mandando de una en una).
 - Dónde esconderán el sobre (`CONFIG.escondite` está con "debajo del cojín del sofá" de relleno).
 - Que Dani oiga la música y diga si vale.
 - Publicado como artifact privado de claude.ai; cada cambio hay que republicarlo.

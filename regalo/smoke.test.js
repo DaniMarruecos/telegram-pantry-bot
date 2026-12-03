@@ -54,7 +54,8 @@ const shots = process.argv[2];
 
   // Escena 2: responde siempre la primera opción (hay fallos a propósito) y debe terminar igual
   await btn('Plató 2'); await skip();
-  for (let i = 0; i < 8; i++) { if (i === 2) await shot('20-cola-personal'); if (i === 0) await shot('21-cola'); await page.locator('#panel button[data-a="a"]').first().click(); await btn('Continuar'); }
+  const nPreg = await page.evaluate(() => 6 + CONFIG.preguntasPersonales.length);
+  for (let i = 0; i < nPreg; i++) { if (i === 2) await shot('20-cola-personal'); if (i === 0) await shot('21-cola'); await page.locator('#panel button[data-a="a"]').first().click(); await btn('Continuar'); }
   await skip(); if (await reels() !== '1100') throw new Error('escena 2 no da rollo');
 
   // Persistencia: recargar a mitad de partida conserva los rollos, y un guardado corrupto no rompe

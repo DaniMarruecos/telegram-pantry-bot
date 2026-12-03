@@ -153,6 +153,13 @@ Decisiones de Dani ya tomadas:
   ("mensaje de tus hijos"); 3) Desayuno con diamantes — fallos de raccord (diferencias);
   4) West Side Story — ritmo. King Kong descartado (delata el destino).
 - Fácil: sin vidas, sin tiempo, sin game over.
+- **Tono de los textos (2026-12-03, corrección de Dani):** castellano llano y corto, como
+  hablaría la familia. Nada de frases de adorno ("giro de guion", "de leyenda", "haga magia").
+  Las preguntas personales van casi literales a como las dictó Dani.
+- **Pantalla de juego a todo el ancho del móvil** (Dani la veía pequeña). El canvas ocupa el
+  ancho; en el quiz y al escribir la ciudad se recorta (`compact`) para dejar sitio al texto.
+  El test comprueba 5 tamaños de móvil (320×568 a 412×915).
+- El pecho exagerado de la protagonista es una broma familiar pedida por Dani; no rebajarlo.
 
 Pendiente (preguntado a Dani, sin respuesta aún):
 - **El final es PROVISIONAL** (estreno → créditos "Rodada en… ???" → escribe la ciudad →

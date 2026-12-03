@@ -6,6 +6,26 @@ const shots = process.argv[2];
 
 (async () => {
   const browser = await chromium.launch();
+
+  // Maquetación: en varios tamaños de móvil el canvas ocupa el ancho y el botón clave se ve sin hacer scroll
+  for (const [w, h] of [[320, 568], [360, 640], [375, 667], [390, 844], [412, 915]]) {
+    const pg = await (await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true })).newPage();
+    await pg.goto('file://' + path.join(__dirname, 'index.html'));
+    await pg.evaluate(() => localStorage.setItem('pelicula', '{"reels":[1,1,1,0],"intro":1}')); await pg.reload();
+    const visible = async (donde, txt) => {
+      const b = await pg.locator('#panel button', { hasText: txt }).first().boundingBox();
+      if (!b || b.y + b.height > h + 1) throw new Error(`${w}x${h} ${donde}: el botón «${txt}» queda fuera de la pantalla`);
+      if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error(`${w}x${h} ${donde}: desborda a lo ancho`);
+    };
+    const ancho = async donde => { const c = await pg.locator('canvas').boundingBox(); if (c.width < Math.min(w, h - 245) - 1) throw new Error(`${w}x${h} ${donde}: canvas pequeño (${c.width})`); };
+    const entra = async n => { await pg.locator('#panel button', { hasText: 'Seguir rodando' }).click(); await pg.locator('#panel button', { hasText: 'Plató ' + n }).click(); while (await pg.locator('#panel button').count() === 1 && await pg.locator('#panel button', { hasText: '▶' }).count()) await pg.locator('#panel button').click(); };
+    await pg.locator('#panel button', { hasText: 'Seguir rodando' }).click(); await visible('estudio', 'Plató 4'); await pg.reload();
+    await entra(1); await ancho('patio'); await visible('patio', 'Toca una ventana');
+    await pg.reload(); await entra(2); await visible('cola', 'Falso');
+    await pg.reload(); await entra(3); await ancho('escaparate'); await visible('escaparate', 'Pista');
+    await pg.reload(); await entra(4); await ancho('callejón'); await visible('callejón', 'CHAS');
+    await pg.context().close();
+  }
   const page = await (await browser.newContext({ ...devices['iPhone 13'] })).newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
@@ -23,7 +43,7 @@ const shots = process.argv[2];
   await btn('Plató 1'); await skip();
   const win = i => [9 + (i % 3) * 58 + 23, 24 + Math.floor(i / 3) * 76 + 27];
   await tap(...win(0)); await btn('Es este');
-  if (!(await page.locator('#panel').innerText()).includes('no puede ser')) throw new Error('escena 1: no avisa del fallo');
+  if (!(await page.locator('#panel').innerText()).includes('Ese no es')) throw new Error('escena 1: no avisa del fallo');
   await shot('10-patio');
   for (const i of [3, 4]) { await tap(...win(i)); await btn('Es este'); }
   await skip(); if (await reels() !== '1000') throw new Error('escena 1 no da rollo');
@@ -56,13 +76,13 @@ const shots = process.argv[2];
 
   // Final
   await skip(); await shot('50-estreno');
-  await page.fill('#resp', 'París'); await btn('Esa es');
+  await page.fill('#resp', 'París'); await btn('Comprobar');
   if (await page.locator('.ticket').count()) throw new Error('acepta una ciudad incorrecta');
   await page.fill('#resp', 'Roma'); await btn('pista');
   if (await page.inputValue('#resp') !== 'Roma') throw new Error('pedir pista borra lo escrito');
   await btn('pista'); await btn('pista');
-  if (!await page.locator('#panel button', { hasText: 'Enséñame la respuesta' }).count()) throw new Error('sin salida tras las 3 pistas');
-  await page.fill('#resp', 'nueva york'); await btn('Esa es');
+  if (!await page.locator('#panel button', { hasText: 'Ver la respuesta' }).count()) throw new Error('sin salida tras las 3 pistas');
+  await page.fill('#resp', 'nueva york'); await btn('Comprobar');
   if (!(await page.locator('.ticket').innerText()).includes('NUEVA YORK')) throw new Error('no aparecen los billetes');
   await page.waitForTimeout(600); await shot('51-premio');
   const ny = await page.evaluate(() => ['Nueva York', 'NEW YORK', 'ny', 'N.Y.', 'Nueva-York', 'nyc', 'Nueva York, EEUU', 'la Gran Manzana'].every(window.__g.esNY) && !['Boston', '', 'York'].some(window.__g.esNY));

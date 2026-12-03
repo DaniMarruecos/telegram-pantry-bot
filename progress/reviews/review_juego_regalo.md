@@ -21,3 +21,7 @@ Hallazgos (ninguno bloqueante) y qué se hizo:
 6. Baja — el test no cubría la persistencia. **Arreglado** (recarga, guardado corrupto).
 
 Los arreglos 1-3 y 6 se aplicaron después del dictamen; el test de humo ampliado pasa.
+
+**Cambios posteriores sin re-revisar (misma sesión):** reescritura de textos, canvas a todo el
+ancho con modo `compact`, sprite de la protagonista y pruebas de maquetación en 5 tamaños de
+móvil añadidas al test de humo (en verde). No cambia la lógica de las escenas.
